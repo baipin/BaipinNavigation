@@ -437,14 +437,58 @@
         .page-flow > .content-layout,
         .page-flow > .city-dashboard,
         .page-flow > #city-finance,
+        .page-flow > #epg-section,
         .page-flow > #city-ticker { width:100%; min-width:0; box-sizing:border-box; flex:0 0 auto; }
         .page-flow > .content-layout:first-of-type { order:1; }
         .page-flow > .city-dashboard { order:3; }
         .page-flow > #city-finance { order:4; }
+        .page-flow > #epg-section { order:4; }
         .page-flow > #city-ticker { order:2; }
         .page-flow > .content-layout:last-of-type { order:5; }
         .city-initial-hidden { display:none !important; }
         #city-finance, #city-ticker { max-width:1240px; width:100%; min-width:0; box-sizing:border-box; margin:0 auto 18px; padding:0 20px; }
+        #epg-section { max-width:1240px; width:100%; min-width:0; box-sizing:border-box; margin:0 auto 22px; padding:0 20px; }
+        .epg-card { min-width:0; overflow:hidden; margin-bottom:14px; border-radius:14px; background:#191919; border:1px solid rgba(255,255,255,.13); color:#f4f4f4; box-shadow:0 10px 28px rgba(0,0,0,.13); }
+        .epg-section-head { display:flex; align-items:center; gap:12px; min-height:58px; padding:8px 12px; }
+        .epg-section-head h2 { margin:0; font-size:1.18rem; font-weight:650; }
+        .epg-section-head small { color:rgba(255,255,255,.56); font-size:.7rem; }
+        .epg-head-spacer { flex:1; }
+        .epg-date-label { display:flex; align-items:center; gap:4px; color:rgba(255,255,255,.88); font-size:.78rem; white-space:nowrap; }
+        .epg-filter { min-width:104px; height:38px; padding:0 12px; border:1px solid #f49a38; border-radius:5px; background:#202020; color:#ff9b30; font:inherit; font-size:.8rem; }
+        .epg-scroll-actions { display:flex; gap:2px; }
+        .epg-scroll-actions mdui-button-icon { color:inherit; }
+        .epg-card-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 12px 4px; }
+        .epg-card-head h3 { margin:0; font-size:.9rem; font-weight:600; }
+        .epg-updated { color:rgba(255,255,255,.54); font-size:.67rem; }
+        .epg-timeline-scroll { max-width:100%; overflow:auto; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.3) transparent; overscroll-behavior-inline:contain; }
+        .epg-timeline-scroll::-webkit-scrollbar { width:5px; height:5px; }
+        .epg-timeline-scroll::-webkit-scrollbar-thumb { background:rgba(255,255,255,.3); border-radius:99px; }
+        .epg-timeline { --epg-channel-width:170px; --epg-slot-width:150px; min-width:calc(var(--epg-channel-width) + 12 * var(--epg-slot-width)); }
+        .epg-time-head,.epg-channel-row { display:grid; grid-template-columns:var(--epg-channel-width) minmax(0,1fr); width:100%; }
+        .epg-time-head { position:sticky; top:0; z-index:4; background:#101010; border-top:1px solid rgba(255,255,255,.24); border-bottom:1px solid rgba(255,255,255,.25); }
+        .epg-time-label { display:flex; align-items:center; height:48px; padding:0 10px; color:rgba(255,255,255,.85); font-size:.77rem; font-weight:600; }
+        .epg-time-axis { position:relative; display:grid; grid-template-columns:repeat(12,var(--epg-slot-width)); width:calc(12 * var(--epg-slot-width)); }
+        .epg-time-slot { position:relative; display:flex; align-items:center; min-width:0; padding-left:10px; border-left:1px solid rgba(255,255,255,.19); color:#eee; font-size:.74rem; white-space:nowrap; }
+        .epg-time-slot.is-current { background:#f28b2f; color:#181818; }
+        .epg-time-slot.is-current::after { content:""; position:absolute; bottom:-6px; margin-left:2px; border-width:6px 6px 0; border-style:solid; border-color:#f28b2f transparent transparent; }
+        .epg-channel-row { min-height:72px; border-bottom:1px solid rgba(255,255,255,.27); }
+        .epg-channel-cell { display:flex; flex-direction:column; justify-content:space-between; min-width:0; padding:7px 10px; background:#080808; border-right:1px solid rgba(255,255,255,.2); }
+        .epg-channel-number { color:#73b9ed; font-size:.67rem; }
+        .epg-channel-link { display:flex; align-items:center; justify-content:space-between; gap:6px; color:inherit; text-decoration:none; font-size:.82rem; font-weight:650; }
+        .epg-channel-link:hover,.epg-channel-link:focus-visible { color:#ffac54; }
+        .epg-channel-logo { display:block; max-width:78px; max-height:27px; object-fit:contain; }
+        .epg-channel-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .epg-free-tag { color:#ff9b30; font-size:.6rem; }
+        .epg-track { position:relative; width:calc(12 * var(--epg-slot-width)); min-height:71px; background:repeating-linear-gradient(to right,transparent 0,transparent calc(var(--epg-slot-width) - 1px),rgba(255,255,255,.18) calc(var(--epg-slot-width) - 1px),rgba(255,255,255,.18) var(--epg-slot-width)); }
+        .epg-program-block { position:absolute; top:0; bottom:0; overflow:hidden; min-width:2px; padding:7px 9px; border-right:1px solid rgba(255,255,255,.23); background:#242424; color:#f6f6f6; text-decoration:none; }
+        .epg-program-block:hover,.epg-program-block:focus-visible { z-index:2; background:#333; }
+        .epg-program-block.is-current { background:#2e2b27; box-shadow:inset 0 2px #f28b2f; }
+        .epg-program-title { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.8rem; font-weight:560; }
+        .epg-program-time { display:block; margin-top:5px; color:#a9b7c7; font-size:.67rem; white-space:nowrap; font-variant-numeric:tabular-nums; }
+        .epg-program-block.is-unavailable { position:absolute; left:0!important; width:min(360px,100%)!important; background:#202020; color:rgba(255,255,255,.52); }
+        .epg-time-axis::after,.epg-track::after { content:""; position:absolute; z-index:3; top:0; bottom:0; left:var(--epg-now-offset,0%); width:1px; background:rgba(255,148,45,.9); pointer-events:none; }
+        .epg-source-note { padding:9px 12px; color:rgba(255,255,255,.48); font-size:.65rem; }
+        .epg-source-note a { color:inherit; text-underline-offset:2px; }
         .city-finance-card, .city-ticker-card { border-radius:18px; background:rgba(12,25,28,.72); backdrop-filter:blur(20px); border:1px solid rgba(101,212,190,.18); color:#fff; box-shadow:0 16px 40px rgba(0,0,0,.12); }
         .city-finance-card { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); overflow:hidden; }
         .city-finance-item { padding:18px 20px; border-right:1px solid rgba(255,255,255,.12); min-width:0; }
@@ -460,7 +504,7 @@
         @keyframes cityTicker { from { transform:translateX(0); } to { transform:translateX(-100%); } }
         @media (max-width:1100px) { .city-boundary-list { grid-template-columns:repeat(2,minmax(0,1fr)); } .city-journey-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
         @media (max-width:900px) { .city-dashboard-grid { display:block; } .city-dashboard-grid > article { margin-bottom:18px; } .city-journey-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } .city-finance-card{grid-template-columns:repeat(2,minmax(0,1fr))}.city-finance-item:nth-child(2n){border-right:0} }
-        @media (max-width:600px) { .city-dashboard { padding:0 12px; width:100%; } .city-metrics, .city-journey-grid, .city-boundary-list { grid-template-columns:1fr; } .city-metric { min-height:96px; } .city-rail-grid { grid-template-columns:1fr; } .city-two-col { grid-template-columns:1fr; } .city-flight-columns { grid-template-columns:1fr; } .city-flight-list { max-height:240px; } .city-card { padding:16px; } .city-finance-value { white-space:normal; font-size:1.15rem; } .city-input { min-width:0; width:100%; } .city-form .city-button { flex:1 1 40%; } .city-bus-line-list { grid-template-columns:1fr; } #city-finance,#city-ticker{padding:0 12px}.city-finance-card{grid-template-columns:1fr}.city-finance-item{border-right:0;border-bottom:1px solid rgba(255,255,255,.12)}.city-finance-item:last-child{border-bottom:0} }
+        @media (max-width:600px) { .city-dashboard { padding:0 12px; width:100%; } .city-metrics, .city-journey-grid, .city-boundary-list { grid-template-columns:1fr; } .city-metric { min-height:96px; } .city-rail-grid { grid-template-columns:1fr; } .city-two-col { grid-template-columns:1fr; } .city-flight-columns { grid-template-columns:1fr; } .city-flight-list { max-height:240px; } .city-card { padding:16px; } .city-finance-value { white-space:normal; font-size:1.15rem; } .city-input { min-width:0; width:100%; } .city-form .city-button { flex:1 1 40%; } .city-bus-line-list { grid-template-columns:1fr; } #city-finance,#city-ticker,#epg-section{padding:0 12px}.city-finance-card{grid-template-columns:1fr}.city-finance-item{border-right:0;border-bottom:1px solid rgba(255,255,255,.12)}.city-finance-item:last-child{border-bottom:0}.epg-section-head{flex-wrap:wrap}.epg-section-head h2{font-size:1.05rem}.epg-filter{min-width:90px}.epg-timeline{--epg-channel-width:136px;--epg-slot-width:132px}.epg-channel-cell{padding:6px 8px}.epg-channel-link{font-size:.74rem}.epg-program-title{font-size:.74rem}.epg-time-slot{font-size:.69rem} }
 
 
         .app-site-footer { position:relative; }
@@ -1088,6 +1132,12 @@
         <article class="discover-panel"><div class="discover-header"><div><h2 id="discover-repo-title">热门 GitHub 仓库</h2><p id="discover-repo-caption">See Github Trends in 30 days</p></div><mdui-button-icon icon="open_in_new" data-discover-open="github" href="https://github.com/trending" target="_blank" rel="noopener noreferrer" aria-label="在新窗口打开 GitHub" title="在新窗口打开 GitHub"></mdui-button-icon><mdui-button-icon icon="refresh" data-discover-refresh="github" aria-label="刷新热门内容"></mdui-button-icon></div><div class="discover-track" id="discover-repos" aria-label="GitHub"></div><p class="discover-status" id="discover-repo-status" role="status"></p></article>
         <article class="discover-panel"><div class="discover-header"><div><h2 id="discover-video-title">热门影片</h2></div><div id="discover-platform" class="discover-platform" role="radiogroup" aria-label="影片平台"><span class="discover-platform-thumb" aria-hidden="true"></span><button type="button" role="radio" data-platform="bilibili" aria-checked="true" tabindex="0" aria-label="Bilibili" title="Bilibili"><span class="platform-icon platform-icon-bilibili" aria-hidden="true"></span></button><button type="button" role="radio" data-platform="youtube" aria-checked="false" tabindex="-1" aria-label="YouTube" title="YouTube"><span class="platform-icon platform-icon-youtube" aria-hidden="true"></span></button></div><mdui-button-icon icon="open_in_new" data-discover-open="video" href="https://www.bilibili.com/v/popular/all" target="_blank" rel="noopener noreferrer" aria-label="在新窗口打开 Bilibili" title="在新窗口打开 Bilibili"></mdui-button-icon><mdui-button-icon icon="refresh" data-discover-refresh="video" aria-label="刷新热门内容"></mdui-button-icon></div><div class="discover-track" id="discover-videos" aria-label="影片"></div><p class="discover-status" id="discover-video-status" role="status"></p></article>
         <article class="discover-panel" id="discover-music"><div class="discover-header"><div><h2 id="discover-music-title">热门音乐</h2><p id="discover-music-caption">Apple Music · 香港热门歌曲</p></div><mdui-segmented-button-group id="music-platform" selects="single" value="apple" aria-label="音乐来源"><mdui-segmented-button value="apple" aria-label="Apple Music" title="Apple Music"><span class="music-platform-icon music-platform-apple" aria-hidden="true"></span></mdui-segmented-button><mdui-segmented-button value="qq" aria-label="QQ 音乐" title="QQ 音乐"><span class="music-platform-icon music-platform-qq" aria-hidden="true"></span></mdui-segmented-button></mdui-segmented-button-group><select id="music-chart" class="music-chart" aria-label="音乐榜单"></select><mdui-button-icon id="music-back" icon="arrow_back" aria-label="返回上一批" hidden></mdui-button-icon><mdui-button-icon id="music-open" icon="open_in_new" href="https://music.apple.com/hk/new" target="_blank" rel="noopener noreferrer" aria-label="打开音乐平台"></mdui-button-icon><mdui-button-icon id="music-refresh" icon="refresh" aria-label="刷新热门音乐"></mdui-button-icon></div><div class="discover-track" id="discover-music-track" aria-label="热门音乐"></div><p class="discover-status" id="discover-music-status" role="status"></p></article>
+    </section>
+    <section id="epg-section" aria-label="香港电视与电台节目表" aria-busy="true">
+        <header class="epg-section-head"><div><h2 data-epg-main-title>节目表</h2><small data-epg-main-caption>香港频道 · 香港时间</small></div><div class="epg-head-spacer"></div><span class="epg-date-label"><span class="material-icons" aria-hidden="true">today</span><span data-epg-today>今天</span></span><select class="epg-filter" data-epg-filter aria-label="筛选频道"><option value="all">全部</option><option value="TVB">TVB</option><option value="HOY">HOY</option><option value="ViuTV">ViuTV</option><option value="Now">now</option><option value="RTHK">港台电视</option><option value="香港電台">香港电台</option><option value="新城">新城</option><option value="商業電台">商业电台</option></select><div class="epg-scroll-actions"><mdui-button-icon icon="chevron_left" data-epg-scroll="left" aria-label="时间轴向左"></mdui-button-icon><mdui-button-icon icon="chevron_right" data-epg-scroll="right" aria-label="时间轴向右"></mdui-button-icon></div></header>
+        <article class="epg-card" data-epg-panel="tv"><header class="epg-card-head"><h3 data-epg-title="tv">香港电视节目</h3><span class="epg-updated" data-epg-updated>--:--</span></header><div class="epg-timeline-scroll" data-epg-scroll-area="tv"><div class="epg-timeline" data-epg-timeline="tv"></div></div></article>
+        <article class="epg-card" data-epg-panel="radio"><header class="epg-card-head"><h3 data-epg-title="radio">香港电台节目</h3><span class="epg-updated" data-epg-updated>--:--</span></header><div class="epg-timeline-scroll" data-epg-scroll-area="radio"><div class="epg-timeline" data-epg-timeline="radio"></div></div></article>
+        <div class="epg-source-note" data-epg-source></div>
     </section>
     <section id="city-finance">
         <div class="city-finance-card">
@@ -4541,6 +4591,7 @@ function setBackgroundToCookie(value) {
     <script type="module" src="js/sync.js?v=transfer-v22"></script>
     <script type="module" src="js/transfer.js?v=transfer-v3"></script>
     <script type="module" src="js/calendar.js?v=expanded-v36"></script>
+    <script src="/js/epg.js?v=hk-radio-tv-v1"></script>
     <script type="module" src="/js/discover.js?v=batch-history-v13"></script>
     <script type="module" src="/js/music.js?v=charts-v2"></script>
     <script src="/js/background-view.js?v=hover-450-v5"></script>
