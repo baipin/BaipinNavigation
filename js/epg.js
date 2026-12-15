@@ -42,13 +42,17 @@
                 if(visibleTo<=visibleFrom)return '';
                 const left=(visibleFrom-start)/360*100,width=(visibleTo-visibleFrom)/360*100;
                 const current=hkMinute()>=from&&hkMinute()<to;
-                const href=kind==='radio'?'https://radio.baipon.com/':(item.href||row.href||'#');
+                const href=kind==='radio'?'https://radio.baipon.com/':(row.liveUrl||row.href||'#');
                 const time=`${fmtProgramTime(item.start)}–${fmtProgramTime(item.end)}`;
-                return `<a class="epg-program-block ${current?'is-current':''}" href="${esc(href)}" target="_blank" rel="noopener noreferrer" style="left:${left.toFixed(4)}%;width:${width.toFixed(4)}%" title="${esc(item.title||item.program)} · ${esc(time)}"><span class="epg-program-title">${esc(item.title||item.program)}</span><span class="epg-program-time">${esc(time)}</span></a>`;
+                if(current)return `<a class="epg-program-block is-current" href="${esc(href)}" target="_blank" rel="noopener noreferrer" style="left:${left.toFixed(4)}%;width:${width.toFixed(4)}%" title="${esc(item.title||item.program)} · ${esc(time)}"><span class="epg-program-title">${esc(item.title||item.program)}</span><span class="epg-program-time">${esc(time)}</span></a>`;
+                const baseDate=payload?.localTime?.slice(0,10)||new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Hong_Kong'});
+                const endDate=Number.isFinite(item.endMinute)&&item.endMinute>=1440?new Date(new Date(`${baseDate}T12:00:00+08:00`).getTime()+86400000).toISOString().slice(0,10):baseDate;
+                const event={title:`${name} · ${item.title||item.program}`,description:`${name} · ${time}`,start:new Date(`${baseDate}T${item.start}:00+08:00`).toISOString(),end:new Date(`${endDate}T${item.end}:00+08:00`).toISOString()};
+                return `<button type="button" class="epg-program-block epg-program-add" data-epg-event="${esc(JSON.stringify(event))}" style="left:${left.toFixed(4)}%;width:${width.toFixed(4)}%" title="${esc(item.title||item.program)} · ${esc(time)}"><span class="epg-program-title">${esc(item.title||item.program)}</span><span class="epg-program-time">${esc(time)}</span><span class="epg-program-add-hint">${esc(language()==='sc'?'加入日历':'加入日曆')}</span></button>`;
             }).join('');
             const fallback=!programList?`<div class="epg-program-block is-unavailable" style="left:0;width:100%"><span class="epg-program-title">${esc(row.program||text.unavailable)}</span></div>`:'';
             const logo=row.logo?`<img class="epg-channel-logo" src="${esc(row.logo)}" alt="" loading="lazy">`:'';
-            const channelHref=kind==='radio'?'https://radio.baipon.com/':(row.href||'#');
+            const channelHref=kind==='radio'?'https://radio.baipon.com/':(row.liveUrl||row.href||'#');
             const category=kind==='tv'?(language()==='sc'?'免費':'免費'):(row.group==='新城'?'新城':row.group==='商業電台'?(language()==='sc'?text.cr:text.cr):(language()==='sc'?text.rthkRadio:text.rthkRadio));
             return `<div class="epg-channel-row" data-epg-group="${esc(row.group||'')}" data-epg-group-sc="${esc(row.groupSc||'')}"><div class="epg-channel-cell"><span class="epg-channel-number">${esc(number||'')}</span><a class="epg-channel-link" href="${esc(channelHref)}" target="_blank" rel="noopener noreferrer">${logo}<span class="epg-channel-name">${esc(name)}</span><span aria-hidden="true">›</span></a><span class="epg-free-tag">${esc(category)}</span></div><div class="epg-track">${programList||fallback}</div></div>`;
         }).join('');
@@ -105,6 +109,7 @@
     }
     render();
     section.querySelector('[data-epg-filter]').addEventListener('change',applyFilter);
+    section.addEventListener('click',event=>{const control=event.target.closest('[data-epg-event]');if(!control)return;try{window.naviAddCalendarEvent?.(JSON.parse(control.dataset.epgEvent));}catch{}});
     section.querySelectorAll('[data-epg-scroll]').forEach(button=>button.addEventListener('click',()=>{
         const direction=button.dataset.epgScroll==='right'?1:-1;
         section.querySelectorAll('[data-epg-scroll-area]').forEach(area=>area.scrollBy({left:direction*520,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));

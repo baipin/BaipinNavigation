@@ -5,18 +5,18 @@ const RADIO_SOURCES={
     metro:'https://mobilecms.metroradio.com.hk/api/Programs/WeeklySchedule'
 };
 const TV_CHANNELS=[
-    {id:'翡翠台',name:'翡翠台',number:'81',group:'TVB'},
-    {id:'明珠台',name:'明珠台',number:'84',group:'TVB'},
-    {id:'TVB Plus',name:'TVB Plus',number:'82',group:'TVB'},
-    {id:'無綫新聞台',name:'無綫新聞台',aliases:['无线新闻台'],number:'83',group:'TVB'},
-    {id:'HOY資訊台',name:'HOY76',aliases:['HOY資訊台','HOY资讯台'],number:'76',group:'HOY'},
-    {id:'HOY TV',name:'HOY77',number:'77',group:'HOY'},
-    {id:'HOY國際財經台',name:'HOY78',aliases:['HOY國際財經台','HOY国际财经台','HOY 國際財經台','HOY 国际财经台'],number:'78',group:'HOY'},
-    {id:'ViuTV',name:'ViuTV',number:'099',group:'ViuTV'},
-    {id:'ViuTVsix',name:'ViuTV6',aliases:['ViuTVsix'],number:'096',group:'ViuTV'},
-    {id:'Now新聞台',name:'now新聞台',aliases:['Now新聞台','Now新闻台'],number:'332',group:'Now'},
-    {id:'港台電視31',name:'RTHK 31',aliases:['港台電視31','港台电视31'],number:'31',group:'RTHK'},
-    {id:'港台電視32',name:'RTHK 32',aliases:['港台電視32','港台电视32'],number:'32',group:'RTHK'}
+    {id:'翡翠台',name:'翡翠台',number:'81',group:'TVB',liveUrl:'https://www.mytvsuper.com/tc/live/81/翡翠台/'},
+    {id:'明珠台',name:'明珠台',number:'84',group:'TVB',liveUrl:'https://www.mytvsuper.com/tc/live/84/明珠台/'},
+    {id:'TVB Plus',name:'TVB Plus',number:'82',group:'TVB',liveUrl:'https://www.mytvsuper.com/tc/live/82/TVB-Plus/'},
+    {id:'無綫新聞台',name:'無綫新聞台',aliases:['无线新闻台'],number:'83',group:'TVB',liveUrl:'https://www.mytvsuper.com/tc/live/83/無綫新聞台/'},
+    {id:'HOY資訊台',name:'HOY76',aliases:['HOY資訊台','HOY资讯台'],number:'76',group:'HOY',liveUrl:'https://hoy.tv/live?channel_no=76'},
+    {id:'HOY TV',name:'HOY77',number:'77',group:'HOY',liveUrl:'https://hoy.tv/live?channel_no=77'},
+    {id:'HOY國際財經台',name:'HOY78',aliases:['HOY國際財經台','HOY国际财经台','HOY 國際財經台','HOY 国际财经台'],number:'78',group:'HOY',liveUrl:'https://hoy.tv/live?channel_no=78'},
+    {id:'ViuTV',name:'ViuTV',number:'099',group:'ViuTV',liveUrl:'https://viu.tv/ch/99'},
+    {id:'ViuTVsix',name:'ViuTV6',aliases:['ViuTVsix'],number:'096',group:'ViuTV',liveUrl:'https://viu.tv/ch/96'},
+    {id:'Now新聞台',name:'now新聞台',aliases:['Now新聞台','Now新闻台'],number:'332',group:'Now',liveUrl:'https://news.now.com/home/live'},
+    {id:'港台電視31',name:'RTHK 31',aliases:['港台電視31','港台电视31'],number:'31',group:'RTHK',liveUrl:'https://www.rthk.hk/tv/dtt31'},
+    {id:'港台電視32',name:'RTHK 32',aliases:['港台電視32','港台电视32'],number:'32',group:'RTHK',liveUrl:'https://www.rthk.hk/tv/dtt32'}
 ];
 const RADIO_CHANNELS=[
     {id:'rthk1',name:'香港電台第一台',nameSc:'香港电台第一台',number:'港台一台',group:'香港電台',groupSc:'香港电台',provider:'rthk',sourceId:'radio1'},
