@@ -110,12 +110,13 @@
     }
     render();
     section.querySelector('[data-epg-filter]').addEventListener('change',applyFilter);
-        const programDialog=section.querySelector('#epg-program-dialog');let activeProgram=null;
-        const programDialogLabels=()=>{section.querySelector('[data-epg-dialog-watch]').textContent=strings[language()].watch;section.querySelector('[data-epg-dialog-calendar]').textContent=strings[language()].addCalendar;};
+        const programDialog=document.getElementById('epg-program-dialog');let activeProgram=null;
+        programDialog.querySelector('[data-epg-dialog-close]').addEventListener('click',()=>{programDialog.open=false;});
+        const programDialogLabels=()=>{programDialog.querySelector('[data-epg-dialog-watch]').textContent=strings[language()].watch;programDialog.querySelector('[data-epg-dialog-calendar]').textContent=strings[language()].addCalendar;};
         programDialogLabels();
-        section.querySelector('[data-epg-dialog-watch]').addEventListener('click',()=>{if(activeProgram?.watchUrl){const link=document.createElement('a');link.href=activeProgram.watchUrl;link.target='_blank';link.rel='noopener noreferrer';link.click();}programDialog.open=false;});
-        section.querySelector('[data-epg-dialog-calendar]').addEventListener('click',()=>{if(activeProgram?.calendarEvent)window.naviAddCalendarEvent?.(activeProgram.calendarEvent);programDialog.open=false;});
-        section.addEventListener('click',event=>{const control=event.target.closest('[data-epg-program]');if(!control)return;try{activeProgram=JSON.parse(control.dataset.epgProgram);section.querySelector('[data-epg-dialog-title]').textContent=activeProgram.title;section.querySelector('[data-epg-dialog-channel]').textContent=[activeProgram.channelNumber,activeProgram.channel].filter(Boolean).join(' · ');section.querySelector('[data-epg-dialog-time]').textContent=activeProgram.time;section.querySelector('[data-epg-dialog-description]').textContent=activeProgram.current?strings[language()].currentProgram:strings[language()].scheduledProgram;programDialogLabels();programDialog.open=true;}catch{}});
+        programDialog.querySelector('[data-epg-dialog-watch]').addEventListener('click',()=>{if(activeProgram?.watchUrl){const link=document.createElement('a');link.href=activeProgram.watchUrl;link.target='_blank';link.rel='noopener noreferrer';link.click();}programDialog.open=false;});
+        programDialog.querySelector('[data-epg-dialog-calendar]').addEventListener('click',()=>{if(activeProgram?.calendarEvent)window.naviAddCalendarEvent?.(activeProgram.calendarEvent);programDialog.open=false;});
+        section.addEventListener('click',event=>{const control=event.target.closest('[data-epg-program]');if(!control)return;try{activeProgram=JSON.parse(control.dataset.epgProgram);programDialog.querySelector('[data-epg-dialog-title]').textContent=activeProgram.title;programDialog.querySelector('[data-epg-dialog-channel]').textContent=[activeProgram.channelNumber,activeProgram.channel].filter(Boolean).join(' · ');programDialog.querySelector('[data-epg-dialog-time]').textContent=activeProgram.time;programDialog.querySelector('[data-epg-dialog-description]').textContent=activeProgram.current?strings[language()].currentProgram:strings[language()].scheduledProgram;programDialogLabels();programDialog.open=true;}catch{}});
     section.querySelectorAll('[data-epg-scroll]').forEach(button=>button.addEventListener('click',()=>{
         const direction=button.dataset.epgScroll==='right'?1:-1;
         section.querySelectorAll('[data-epg-scroll-area]').forEach(area=>area.scrollBy({left:direction*520,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));

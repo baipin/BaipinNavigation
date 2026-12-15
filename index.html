@@ -488,6 +488,9 @@
         #epg-program-dialog { --z-index:2800; }
         #epg-program-dialog::part(panel) { width:min(480px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); border:1px solid rgba(255,255,255,.18); border-radius:24px; background:rgba(20,20,22,.92); color:#fff; backdrop-filter:blur(24px) saturate(140%); -webkit-backdrop-filter:blur(24px) saturate(140%); box-shadow:0 18px 54px rgba(0,0,0,.38); }
         #epg-program-dialog::part(headline) { color:#fff; }
+        .epg-program-dialog-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; }
+        .epg-program-dialog-heading [data-epg-dialog-title] { min-width:0; overflow-wrap:anywhere; }
+        .epg-program-dialog-heading mdui-button-icon { flex:none; color:inherit; }
         #epg-program-dialog::part(actions) { display:flex; align-items:center; gap:8px; }
         .epg-program-dialog-content { display:grid; gap:14px; padding:4px 0 12px; color:rgba(255,255,255,.9); }
         .epg-program-dialog-channel,.epg-program-dialog-time { display:flex; align-items:center; gap:10px; }
@@ -1155,12 +1158,6 @@
         <article class="epg-card" data-epg-panel="tv"><header class="epg-card-head"><h3 data-epg-title="tv">香港电视节目</h3><span class="epg-updated" data-epg-updated>--:--</span></header><div class="epg-timeline-scroll" data-epg-scroll-area="tv"><div class="epg-timeline" data-epg-timeline="tv"></div></div><details class="epg-now-free"><summary><span data-epg-now-free-title>now免费频道</span><span class="epg-now-free-count" data-epg-now-free-count></span><mdui-icon name="expand_more" aria-hidden="true"></mdui-icon></summary><div class="epg-timeline-scroll" data-epg-scroll-area="nowfree"><div class="epg-timeline" data-epg-timeline="nowfree"></div></div></details><details class="epg-now-free epg-mytv-free"><summary><span data-epg-mytv-free-title>MyTV SUPER 免费频道</span><span class="epg-now-free-count" data-epg-mytv-free-count></span><mdui-icon name="expand_more" aria-hidden="true"></mdui-icon></summary><div class="epg-timeline-scroll" data-epg-scroll-area="mytvfree"><div class="epg-timeline" data-epg-timeline="mytvfree"></div></div></details></article>
         <article class="epg-card" data-epg-panel="radio"><header class="epg-card-head"><h3 data-epg-title="radio">香港电台节目</h3><span class="epg-updated" data-epg-updated>--:--</span></header><div class="epg-timeline-scroll" data-epg-scroll-area="radio"><div class="epg-timeline" data-epg-timeline="radio"></div></div></article>
         <div class="epg-source-note" data-epg-source></div>
-        <mdui-dialog id="epg-program-dialog" close-on-overlay-click>
-            <div slot="headline" data-epg-dialog-title>节目详情</div>
-            <div class="epg-program-dialog-content"><div class="epg-program-dialog-channel"><span class="material-icons" aria-hidden="true">live_tv</span><strong data-epg-dialog-channel></strong></div><div class="epg-program-dialog-time"><span class="material-icons" aria-hidden="true">schedule</span><span data-epg-dialog-time></span></div><p class="epg-program-dialog-description" data-epg-dialog-description></p></div>
-            <mdui-button slot="action" variant="text" icon="play_arrow" data-epg-dialog-watch>观看直播</mdui-button>
-            <mdui-button slot="action" variant="filled" icon="event_available" data-epg-dialog-calendar>加入日历</mdui-button>
-        </mdui-dialog>
     </section>
     <section id="city-finance">
         <div class="city-finance-card">
@@ -1184,6 +1181,14 @@
     </div>
 </div>
     </div>
+
+    <!-- Page-level dialog: glass containers must not constrain the viewport overlay. -->
+        <mdui-dialog id="epg-program-dialog" close-on-overlay-click>
+            <div slot="headline" class="epg-program-dialog-heading"><span data-epg-dialog-title>节目详情</span><mdui-button-icon icon="close" data-epg-dialog-close aria-label="关闭" title="关闭"></mdui-button-icon></div>
+            <div class="epg-program-dialog-content"><div class="epg-program-dialog-channel"><span class="material-icons" aria-hidden="true">live_tv</span><strong data-epg-dialog-channel></strong></div><div class="epg-program-dialog-time"><span class="material-icons" aria-hidden="true">schedule</span><span data-epg-dialog-time></span></div><p class="epg-program-dialog-description" data-epg-dialog-description></p></div>
+            <mdui-button slot="action" variant="text" icon="play_arrow" data-epg-dialog-watch>观看直播</mdui-button>
+            <mdui-button slot="action" variant="filled" icon="event_available" data-epg-dialog-calendar>加入日历</mdui-button>
+        </mdui-dialog>
 
     <!-- 全屏模式 -->
     <div id="fullscreen-market">
@@ -4614,7 +4619,7 @@ function setBackgroundToCookie(value) {
     <script type="module" src="js/sync.js?v=transfer-v22"></script>
     <script type="module" src="js/transfer.js?v=transfer-v3"></script>
     <script type="module" src="js/calendar.js?v=expanded-v37"></script>
-    <script src="/js/epg.js?v=hk-radio-tv-v4"></script>
+    <script src="/js/epg.js?v=viewport-dialog-v5"></script>
     <script type="module" src="/js/discover.js?v=batch-history-v13"></script>
     <script type="module" src="/js/music.js?v=charts-v2"></script>
     <script src="/js/background-view.js?v=hover-450-v5"></script>
