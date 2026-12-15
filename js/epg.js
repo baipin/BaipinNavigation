@@ -2,8 +2,8 @@
     const section=document.getElementById('epg-section');
     if(!section)return;
     const strings={
-        sc:{title:'节目表',caption:'香港频道 · 香港时间',today:'今天',tv:'香港电视节目',radio:'香港电台节目',all:'全部',source:'电视节目取自公开节目表；港台及新城节目取自官方时刻表。广播频道名称链接至百品电台。',unavailable:'暂未接入可读取的节目表',empty:'这段时间没有节目资料',loading:'正在读取节目表…',updated:'更新',rthkTv:'港台电视',rthkRadio:'香港电台',cr:'商业电台'},
-        tc:{title:'節目表',caption:'香港頻道 · 香港時間',today:'今天',tv:'香港電視節目',radio:'香港電台節目',all:'全部',source:'電視節目取自公開節目表；港台及新城節目取自官方時刻表。廣播頻道名稱連結至百品電台。',unavailable:'暫未接入可讀取的節目表',empty:'這段時間沒有節目資料',loading:'正在讀取節目表…',updated:'更新',rthkTv:'港台電視',rthkRadio:'香港電台',cr:'商業電台'}
+        sc:{title:'节目表',caption:'香港频道 · 香港时间',today:'今天',tv:'香港电视节目',radio:'香港电台节目',all:'全部',source:'电视节目取自公开节目表；港台及新城节目取自官方时刻表。广播频道名称链接至百品电台。',unavailable:'暂未接入可读取的节目表',empty:'这段时间没有节目资料',loading:'正在载入节目表…',failed:'暂时无法读取节目表',retry:'重试',updated:'更新',rthkTv:'港台电视',rthkRadio:'香港电台',cr:'商业电台'},
+        tc:{title:'節目表',caption:'香港頻道 · 香港時間',today:'今天',tv:'香港電視節目',radio:'香港電台節目',all:'全部',source:'電視節目取自公開節目表；港台及新城節目取自官方時刻表。廣播頻道名稱連結至百品電台。',unavailable:'暫未接入可讀取的節目表',empty:'這段時間沒有節目資料',loading:'正在載入節目表…',failed:'暫時無法讀取節目表',retry:'重試',updated:'更新',rthkTv:'港台電視',rthkRadio:'香港電台',cr:'商業電台'}
     };
     const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
     const language=()=>document.documentElement.lang==='zh-CN'?'sc':'tc';
@@ -12,7 +12,7 @@
     const fmtAxis=minute=>{const absolute=((minute%1440)+1440)%1440,hour=Math.floor(absolute/60),min=absolute%60,ampm=hour<12?'AM':'PM',display=(hour%12)||12;return `${display}:${String(min).padStart(2,'0')} ${ampm}`;};
     const fmtProgramTime=value=>{const match=String(value||'').match(/^(\d{2}):(\d{2})$/);if(!match)return value||'';const hour=Number(match[1]),minute=Number(match[2]);return `${String(hour%12||12).padStart(2,'0')}:${String(minute).padStart(2,'0')}${hour<12?'AM':'PM'}`;};
     const nowStart=()=>Math.floor(hkMinute()/30)*30;
-    let payload=null,loading=false,lastError=false;
+    let payload=null,loading=false,lastError=false,sectionVisible=false;
     const groups={
         '香港電台':['香港電台','香港电台'],
         '新城':['新城'],
@@ -74,12 +74,17 @@
         if(filter)for(const option of filter.options){const labels={all:text.all,RTHK:text.rthkTv,'香港電台':text.rthkRadio,'新城':'新城','商業電台':text.cr};if(labels[option.value])option.textContent=labels[option.value];}
         section.querySelector('[data-epg-source]').innerHTML=`${esc(text.source)} · <a href="https://epg.wwwsta.com/category/hongkong/" target="_blank" rel="noopener noreferrer">EPG</a> · <a href="https://radio.baipon.com/" target="_blank" rel="noopener noreferrer">radio.baipon.com</a>`;
         if(!payload){
-            for(const kind of ['tv','radio'])section.querySelector(`[data-epg-timeline="${kind}"]`).innerHTML=`<div class="epg-status">${esc(lastError?text.empty:text.loading)}</div>`;
+            const status=lastError
+                ?`<span class="material-icons" aria-hidden="true">cloud_off</span><span>${esc(text.failed)}</span><mdui-button variant="tonal" data-epg-retry>${esc(text.retry)}</mdui-button>`
+                :`<mdui-circular-progress aria-label="${esc(text.loading)}"></mdui-circular-progress><span>${esc(text.loading)}</span>`;
+            for(const kind of ['tv','radio']){const container=section.querySelector(`[data-epg-timeline="${kind}"]`);container.classList.add('is-status');container.innerHTML=`<div class="epg-status-panel" role="status">${status}</div>`;}
+            if(lastError)section.setAttribute('aria-busy','false');
             return;
         }
         const start=nowStart();
         for(const [kind,rows] of [['tv',payload.television||[]],['radio',payload.radio||[]]]){
             const container=section.querySelector(`[data-epg-timeline="${kind}"]`);
+            container.classList.remove('is-status');
             const scrollArea=section.querySelector(`[data-epg-scroll-area="${kind}"]`),scrollLeft=scrollArea.scrollLeft;
             container.innerHTML=timelineMarkup(kind,rows,start);
             const panel=section.querySelector(`[data-epg-panel="${kind}"]`);
@@ -91,25 +96,27 @@
         applyFilter();updateCurrentLines();
     }
     async function refresh(){
-        if(loading||document.hidden||!window.naviWidgets?.ready('epg'))return;
+        if(loading||document.hidden||!sectionVisible||!window.naviWidgets?.enabled('epg'))return;
         loading=true;section.setAttribute('aria-busy','true');
+        if(!payload&&lastError){lastError=false;render();}
         try{const response=await fetch('/api/epg',{cache:'no-store'}),result=await response.json();if(!response.ok)throw Error(result.error||'EPG unavailable');payload=result;lastError=false;}
         catch{lastError=true;}
         finally{loading=false;render();}
     }
-    render();window.naviWidgets?.run('epg',refresh);
+    render();
     section.querySelector('[data-epg-filter]').addEventListener('change',applyFilter);
     section.querySelectorAll('[data-epg-scroll]').forEach(button=>button.addEventListener('click',()=>{
         const direction=button.dataset.epgScroll==='right'?1:-1;
         section.querySelectorAll('[data-epg-scroll-area]').forEach(area=>area.scrollBy({left:direction*520,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
     }));
-    const reloadTimer=setInterval(()=>window.naviWidgets?.run('epg',refresh),5*60*1000);
+    const reloadTimer=setInterval(refresh,5*60*1000);
     let lastClockStart=nowStart();
-    const clockTimer=setInterval(()=>{if(!payload||!window.naviWidgets?.ready('epg'))return;const start=nowStart();if(start!==lastClockStart){lastClockStart=start;render();}else updateCurrentLines();},60*1000);
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.naviWidgets?.run('epg',refresh);});
-    window.addEventListener('scroll',()=>{if(window.naviWidgets?.ready('epg'))window.naviWidgets?.run('epg',refresh);},{passive:true});
-    window.addEventListener('resize',()=>{if(window.naviWidgets?.ready('epg'))window.naviWidgets?.run('epg',refresh);},{passive:true});
+    const clockTimer=setInterval(()=>{if(!payload||document.hidden||!sectionVisible)return;const start=nowStart();if(start!==lastClockStart){lastClockStart=start;render();}else updateCurrentLines();},60*1000);
+    const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const entry of entries){sectionVisible=entry.isIntersecting;if(sectionVisible)refresh();}},{rootMargin:'180px 0px'}):null;
+    if(observer)observer.observe(section);else{sectionVisible=true;refresh();}
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sectionVisible)refresh();});
     new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-    document.addEventListener('navi-widgets-change',event=>{if(event.detail?.id==='epg'&&event.detail.enabled)window.naviWidgets?.run('epg',refresh);});
-    window.addEventListener('pagehide',()=>{clearInterval(reloadTimer);clearInterval(clockTimer);},{once:true});
+    document.addEventListener('navi-widgets-change',event=>{if(event.detail?.id==='epg'&&event.detail.enabled&&sectionVisible)refresh();});
+    section.addEventListener('click',event=>{if(event.target.closest('[data-epg-retry]'))refresh();});
+    window.addEventListener('pagehide',()=>{clearInterval(reloadTimer);clearInterval(clockTimer);observer?.disconnect();},{once:true});
 })();
