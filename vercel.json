@@ -13,6 +13,10 @@
       "destination": "/api/sync?content=music"
     },
     {
+      "source": "/api/epg",
+      "destination": "/api/sync?content=epg"
+    },
+    {
       "source": "/api/feishu/callback",
       "destination": "/api/sync?provider=feishu&action=callback"
     },

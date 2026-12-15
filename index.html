@@ -439,12 +439,6 @@
         .page-flow > #city-finance,
         .page-flow > #epg-section,
         .page-flow > #city-ticker { width:100%; min-width:0; box-sizing:border-box; flex:0 0 auto; }
-        .page-flow > .content-layout:first-of-type { order:1; }
-        .page-flow > .city-dashboard { order:3; }
-        .page-flow > #city-finance { order:4; }
-        .page-flow > #epg-section { order:4; }
-        .page-flow > #city-ticker { order:2; }
-        .page-flow > .content-layout:last-of-type { order:5; }
         .city-initial-hidden { display:none !important; }
         #city-finance, #city-ticker { max-width:1240px; width:100%; min-width:0; box-sizing:border-box; margin:0 auto 18px; padding:0 20px; }
         #epg-section { max-width:1240px; width:100%; min-width:0; box-sizing:border-box; margin:0 auto 22px; padding:0 20px; }
@@ -991,73 +985,6 @@
         </div>
     </section>
     <div class="page-flow">
-    <section id="city-ticker">
-        <div class="city-ticker-card"><span class="city-ticker-label">CITY FEED</span><span class="city-ticker-window"><span class="city-ticker-track" id="city-ticker-track">正在匯集交通、新聞及市場資料…</span></span></div>
-    </section>
-    <section class="city-dashboard" aria-label="香港实时城市仪表盘">
-        <div class="city-dashboard-grid">
-            <article class="city-card">
-                <div class="city-card-head">
-                    <div><div class="city-card-title">香港行车时间监测</div><div class="city-card-caption">运输署行车时间 · 海底隧道与机场方向</div></div>
-                    <span class="city-live" id="city-traffic-live">同步中</span>
-                </div>
-                <div class="city-journey-grid" id="city-journey-grid"><div class="city-card-caption">正在读取官方行车时间…</div></div>
-                <div class="city-source">实时交通消息与行车时间 <span id="city-journey-updated">等待数据</span></div>
-            </article>
-            <article class="city-card">
-                <div class="city-card-head"><div><div class="city-card-title">港铁网络</div><div class="city-card-caption">点击线路查看港铁服务详情</div></div><span class="city-live" id="city-rail-live">实时</span></div>
-                <div class="city-rail-grid" id="city-rails"></div>
-                <div class="city-mtr-arrivals"><div class="city-mtr-controls"><select id="city-mtr-station" class="city-mtr-select" aria-label="港铁站点"></select><button class="city-button" id="city-mtr-nearby">附近站</button></div><div class="city-mini-list" id="city-mtr-arrivals">正在读取下一班列车…</div></div>
-            </article>
-            <article class="city-card" id="city-flights">
-                <div class="city-card-head"><div><div class="city-card-title" data-city-i18n="airportTitle">香港機場航班</div><div class="city-card-caption" data-city-i18n="airportCaption">即時抵達與離港資料</div></div><button type="button" class="city-refresh-btn material-icons" id="city-flights-refresh" title="刷新航班">refresh</button></div>
-                <div class="city-flight-columns">
-                    <div class="city-flight-column"><div class="city-flight-column-title">抵達 ARRIVALS</div><div class="city-flight-list" id="city-flight-arrivals-list"><div class="city-card-caption">正在讀取…</div></div></div>
-                    <div class="city-flight-column"><div class="city-flight-column-title">出發 DEPARTURES</div><div class="city-flight-list" id="city-flight-departures-list"><div class="city-card-caption">正在讀取…</div></div></div>
-                </div>
-                <div class="city-card-caption" id="city-flight-note">資料更新時間 --</div>
-            </article>
-            <article class="city-card city-initial-hidden">
-                <div class="city-card-head"><div><div class="city-card-title">出发时间</div><div class="city-card-caption">热门通道与机场路线</div></div><span class="city-live" id="city-journey-live">实时</span></div>
-                <div class="city-list" id="city-journeys"><div class="city-card-caption">正在读取运输署行车时间…</div></div>
-            </article>
-            <article class="city-card">
-                <div class="city-card-head"><div><div class="city-card-title">最新交通消息</div><div class="city-card-caption">运输署特别交通消息</div></div><span class="city-live" id="city-news-live">同步中</span></div>
-                <div class="city-news" id="city-news"><div class="city-card-caption">正在读取交通消息…</div></div>
-            </article>
-            <article class="city-card">
-                <div class="city-card-head"><div><div class="city-card-title">巴士到站</div><div class="city-card-caption">附近站点，或直接查询路线与站点</div></div><span class="city-live" id="city-bus-live">待查询</span></div>
-                <div class="city-form">
-                    <input class="city-input" id="city-bus-route" placeholder="路线，例如 60X / 962X" aria-label="巴士路线">
-                    <div class="city-bus-stop-field"><input class="city-input" id="city-bus-stop" placeholder="站点名称或 KMB 站点 ID" aria-label="巴士站点"><div id="city-bus-suggestions" class="city-bus-suggestions" hidden></div></div>
-                    <button class="city-button" id="city-bus-search">查询</button>
-                    <button class="city-button" id="city-bus-nearby">附近</button>
-                </div>
-                <div class="city-mini-list" id="city-bus-results"><div class="city-card-caption">输入路线后查询；允许定位后可寻找附近九巴站点。</div></div>
-            </article>
-            <article class="city-card city-initial-hidden">
-                <div class="city-card-head"><div><div class="city-card-title">空气与降雨</div><div class="city-card-caption">AQHI 空气质素健康指数 · 香港天文台逐小时雨量</div></div><span class="city-live" id="city-air-live">同步中</span></div>
-                <div class="city-two-col">
-                    <div class="city-stat-box"><label id="city-aqhi-legacy-place">AQHI · 中环</label><strong id="city-aqhi-legacy">--</strong><div class="city-card-caption" id="city-aqhi-legacy-risk">读取中</div></div>
-                    <div class="city-stat-box"><label id="city-rain-place">附近雨量</label><strong id="city-rain">--</strong><div class="city-card-caption" id="city-rain-time">读取中</div></div>
-                </div>
-                <div class="city-location" id="city-location">可开启定位，以选择最近的雨量站；未授权时使用中环作为默认参考。</div>
-                <button class="city-button" id="city-location-btn" style="margin-top:12px">使用我的位置</button>
-            </article>
-            <article class="city-card">
-                <div class="city-card-head"><div><div class="city-card-title">急症室等候时间</div><div class="city-card-caption">医院管理局 · 甲类 T3 / 乙丙类 T45 中位数</div></div><span class="city-live" id="city-aed-live">同步中</span></div>
-                <div class="city-mini-list city-scroll" id="city-aed"><div class="city-card-caption">正在读取急症室资料…</div></div>
-            </article>
-            <article class="city-card">
-                <div class="city-card-head"><div><div class="city-card-title">本月公众假期</div><div class="city-card-caption">1823 香港公众假期日历</div></div><span class="city-live" id="city-holiday-live">同步中</span></div>
-                <div class="city-mini-list" id="city-holidays"><div class="city-card-caption">正在读取公众假期…</div></div>
-            </article>
-            <article class="city-card">
-                <div class="city-card-head"><div><div class="city-card-title">陆路口岸轮候时间</div><div class="city-card-caption">入境处 · 香港居民 / 访客 · 入境及出境</div></div><span class="city-live" id="city-boundary-live">同步中</span></div>
-                <div class="city-boundary-list" id="city-boundary"><div class="city-card-caption">正在读取口岸轮候时间…</div></div>
-            </article>
-        </div>
-    </section>
     <div class="content-layout">
         <main class="card-glass" id="main-container">
             <div style="display:flex; align-items:center; justify-content:space-between;">
@@ -1128,6 +1055,73 @@
             </div>
         </aside>
     </div>
+    <section id="city-ticker">
+        <div class="city-ticker-card"><span class="city-ticker-label">CITY FEED</span><span class="city-ticker-window"><span class="city-ticker-track" id="city-ticker-track">正在匯集交通、新聞及市場資料…</span></span></div>
+    </section>
+    <section class="city-dashboard" aria-label="香港实时城市仪表盘">
+        <div class="city-dashboard-grid">
+            <article class="city-card">
+                <div class="city-card-head">
+                    <div><div class="city-card-title">香港行车时间监测</div><div class="city-card-caption">运输署行车时间 · 海底隧道与机场方向</div></div>
+                    <span class="city-live" id="city-traffic-live">同步中</span>
+                </div>
+                <div class="city-journey-grid" id="city-journey-grid"><div class="city-card-caption">正在读取官方行车时间…</div></div>
+                <div class="city-source">实时交通消息与行车时间 <span id="city-journey-updated">等待数据</span></div>
+            </article>
+            <article class="city-card">
+                <div class="city-card-head"><div><div class="city-card-title">港铁网络</div><div class="city-card-caption">点击线路查看港铁服务详情</div></div><span class="city-live" id="city-rail-live">实时</span></div>
+                <div class="city-rail-grid" id="city-rails"></div>
+                <div class="city-mtr-arrivals"><div class="city-mtr-controls"><select id="city-mtr-station" class="city-mtr-select" aria-label="港铁站点"></select><button class="city-button" id="city-mtr-nearby">附近站</button></div><div class="city-mini-list" id="city-mtr-arrivals">正在读取下一班列车…</div></div>
+            </article>
+            <article class="city-card" id="city-flights">
+                <div class="city-card-head"><div><div class="city-card-title" data-city-i18n="airportTitle">香港機場航班</div><div class="city-card-caption" data-city-i18n="airportCaption">即時抵達與離港資料</div></div><button type="button" class="city-refresh-btn material-icons" id="city-flights-refresh" title="刷新航班">refresh</button></div>
+                <div class="city-flight-columns">
+                    <div class="city-flight-column"><div class="city-flight-column-title">抵達 ARRIVALS</div><div class="city-flight-list" id="city-flight-arrivals-list"><div class="city-card-caption">正在讀取…</div></div></div>
+                    <div class="city-flight-column"><div class="city-flight-column-title">出發 DEPARTURES</div><div class="city-flight-list" id="city-flight-departures-list"><div class="city-card-caption">正在讀取…</div></div></div>
+                </div>
+                <div class="city-card-caption" id="city-flight-note">資料更新時間 --</div>
+            </article>
+            <article class="city-card city-initial-hidden">
+                <div class="city-card-head"><div><div class="city-card-title">出发时间</div><div class="city-card-caption">热门通道与机场路线</div></div><span class="city-live" id="city-journey-live">实时</span></div>
+                <div class="city-list" id="city-journeys"><div class="city-card-caption">正在读取运输署行车时间…</div></div>
+            </article>
+            <article class="city-card">
+                <div class="city-card-head"><div><div class="city-card-title">最新交通消息</div><div class="city-card-caption">运输署特别交通消息</div></div><span class="city-live" id="city-news-live">同步中</span></div>
+                <div class="city-news" id="city-news"><div class="city-card-caption">正在读取交通消息…</div></div>
+            </article>
+            <article class="city-card">
+                <div class="city-card-head"><div><div class="city-card-title">巴士到站</div><div class="city-card-caption">附近站点，或直接查询路线与站点</div></div><span class="city-live" id="city-bus-live">待查询</span></div>
+                <div class="city-form">
+                    <input class="city-input" id="city-bus-route" placeholder="路线，例如 60X / 962X" aria-label="巴士路线">
+                    <div class="city-bus-stop-field"><input class="city-input" id="city-bus-stop" placeholder="站点名称或 KMB 站点 ID" aria-label="巴士站点"><div id="city-bus-suggestions" class="city-bus-suggestions" hidden></div></div>
+                    <button class="city-button" id="city-bus-search">查询</button>
+                    <button class="city-button" id="city-bus-nearby">附近</button>
+                </div>
+                <div class="city-mini-list" id="city-bus-results"><div class="city-card-caption">输入路线后查询；允许定位后可寻找附近九巴站点。</div></div>
+            </article>
+            <article class="city-card city-initial-hidden">
+                <div class="city-card-head"><div><div class="city-card-title">空气与降雨</div><div class="city-card-caption">AQHI 空气质素健康指数 · 香港天文台逐小时雨量</div></div><span class="city-live" id="city-air-live">同步中</span></div>
+                <div class="city-two-col">
+                    <div class="city-stat-box"><label id="city-aqhi-legacy-place">AQHI · 中环</label><strong id="city-aqhi-legacy">--</strong><div class="city-card-caption" id="city-aqhi-legacy-risk">读取中</div></div>
+                    <div class="city-stat-box"><label id="city-rain-place">附近雨量</label><strong id="city-rain">--</strong><div class="city-card-caption" id="city-rain-time">读取中</div></div>
+                </div>
+                <div class="city-location" id="city-location">可开启定位，以选择最近的雨量站；未授权时使用中环作为默认参考。</div>
+                <button class="city-button" id="city-location-btn" style="margin-top:12px">使用我的位置</button>
+            </article>
+            <article class="city-card">
+                <div class="city-card-head"><div><div class="city-card-title">急症室等候时间</div><div class="city-card-caption">医院管理局 · 甲类 T3 / 乙丙类 T45 中位数</div></div><span class="city-live" id="city-aed-live">同步中</span></div>
+                <div class="city-mini-list city-scroll" id="city-aed"><div class="city-card-caption">正在读取急症室资料…</div></div>
+            </article>
+            <article class="city-card">
+                <div class="city-card-head"><div><div class="city-card-title">本月公众假期</div><div class="city-card-caption">1823 香港公众假期日历</div></div><span class="city-live" id="city-holiday-live">同步中</span></div>
+                <div class="city-mini-list" id="city-holidays"><div class="city-card-caption">正在读取公众假期…</div></div>
+            </article>
+            <article class="city-card">
+                <div class="city-card-head"><div><div class="city-card-title">陆路口岸轮候时间</div><div class="city-card-caption">入境处 · 香港居民 / 访客 · 入境及出境</div></div><span class="city-live" id="city-boundary-live">同步中</span></div>
+                <div class="city-boundary-list" id="city-boundary"><div class="city-card-caption">正在读取口岸轮候时间…</div></div>
+            </article>
+        </div>
+    </section>
     <section id="discover" aria-label="热门内容">
         <article class="discover-panel"><div class="discover-header"><div><h2 id="discover-repo-title">热门 GitHub 仓库</h2><p id="discover-repo-caption">See Github Trends in 30 days</p></div><mdui-button-icon icon="open_in_new" data-discover-open="github" href="https://github.com/trending" target="_blank" rel="noopener noreferrer" aria-label="在新窗口打开 GitHub" title="在新窗口打开 GitHub"></mdui-button-icon><mdui-button-icon icon="refresh" data-discover-refresh="github" aria-label="刷新热门内容"></mdui-button-icon></div><div class="discover-track" id="discover-repos" aria-label="GitHub"></div><p class="discover-status" id="discover-repo-status" role="status"></p></article>
         <article class="discover-panel"><div class="discover-header"><div><h2 id="discover-video-title">热门影片</h2></div><div id="discover-platform" class="discover-platform" role="radiogroup" aria-label="影片平台"><span class="discover-platform-thumb" aria-hidden="true"></span><button type="button" role="radio" data-platform="bilibili" aria-checked="true" tabindex="0" aria-label="Bilibili" title="Bilibili"><span class="platform-icon platform-icon-bilibili" aria-hidden="true"></span></button><button type="button" role="radio" data-platform="youtube" aria-checked="false" tabindex="-1" aria-label="YouTube" title="YouTube"><span class="platform-icon platform-icon-youtube" aria-hidden="true"></span></button></div><mdui-button-icon icon="open_in_new" data-discover-open="video" href="https://www.bilibili.com/v/popular/all" target="_blank" rel="noopener noreferrer" aria-label="在新窗口打开 Bilibili" title="在新窗口打开 Bilibili"></mdui-button-icon><mdui-button-icon icon="refresh" data-discover-refresh="video" aria-label="刷新热门内容"></mdui-button-icon></div><div class="discover-track" id="discover-videos" aria-label="影片"></div><p class="discover-status" id="discover-video-status" role="status"></p></article>
