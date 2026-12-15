@@ -2,8 +2,8 @@
     const section=document.getElementById('epg-section');
     if(!section)return;
     const strings={
-        sc:{title:'节目表',caption:'香港频道 · 香港时间',today:'今天',tv:'香港电视节目',radio:'香港电台节目',all:'全部',source:'电视节目取自公开节目表；港台及新城节目取自官方时刻表。广播频道名称链接至百品电台。',unavailable:'暂未接入可读取的节目表',empty:'这段时间没有节目资料',loading:'正在载入节目表…',failed:'暂时无法读取节目表',retry:'重试',updated:'更新',rthkTv:'港台电视',rthkRadio:'香港电台',cr:'商业电台'},
-        tc:{title:'節目表',caption:'香港頻道 · 香港時間',today:'今天',tv:'香港電視節目',radio:'香港電台節目',all:'全部',source:'電視節目取自公開節目表；港台及新城節目取自官方時刻表。廣播頻道名稱連結至百品電台。',unavailable:'暫未接入可讀取的節目表',empty:'這段時間沒有節目資料',loading:'正在載入節目表…',failed:'暫時無法讀取節目表',retry:'重試',updated:'更新',rthkTv:'港台電視',rthkRadio:'香港電台',cr:'商業電台'}
+        sc:{title:'节目表',caption:'香港频道 · 香港时间',today:'今天',tv:'香港电视节目',radio:'香港电台节目',nowFree:'now免费频道',myTvFree:'MyTV SUPER 免费频道',all:'全部',source:'电视节目取自公开节目表；港台及新城节目取自官方时刻表。广播频道名称链接至百品电台。',unavailable:'暂未接入可读取的节目表',empty:'这段时间没有节目资料',loading:'正在载入节目表…',failed:'暂时无法读取节目表',retry:'重试',updated:'更新',rthkTv:'港台电视',rthkRadio:'香港电台',cr:'商业电台',watch:'观看直播',addCalendar:'加入日历',currentProgram:'正在播放',scheduledProgram:'节目时段'},
+        tc:{title:'節目表',caption:'香港頻道 · 香港時間',today:'今天',tv:'香港電視節目',radio:'香港電台節目',nowFree:'now免費頻道',myTvFree:'MyTV SUPER 免費頻道',all:'全部',source:'電視節目取自公開節目表；港台及新城節目取自官方時刻表。廣播頻道名稱連結至百品電台。',unavailable:'暫未接入可讀取的節目表',empty:'這段時間沒有節目資料',loading:'正在載入節目表…',failed:'暫時無法讀取節目表',retry:'重試',updated:'更新',rthkTv:'港台電視',rthkRadio:'香港電台',cr:'商業電台',watch:'觀看直播',addCalendar:'加入日曆',currentProgram:'正在播放',scheduledProgram:'節目時段'}
     };
     const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
     const language=()=>document.documentElement.lang==='zh-CN'?'sc':'tc';
@@ -44,16 +44,15 @@
                 const current=hkMinute()>=from&&hkMinute()<to;
                 const href=kind==='radio'?'https://radio.baipon.com/':(row.liveUrl||row.href||'#');
                 const time=`${fmtProgramTime(item.start)}–${fmtProgramTime(item.end)}`;
-                if(current)return `<a class="epg-program-block is-current" href="${esc(href)}" target="_blank" rel="noopener noreferrer" style="left:${left.toFixed(4)}%;width:${width.toFixed(4)}%" title="${esc(item.title||item.program)} · ${esc(time)}"><span class="epg-program-title">${esc(item.title||item.program)}</span><span class="epg-program-time">${esc(time)}</span></a>`;
                 const baseDate=payload?.localTime?.slice(0,10)||new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Hong_Kong'});
                 const endDate=Number.isFinite(item.endMinute)&&item.endMinute>=1440?new Date(new Date(`${baseDate}T12:00:00+08:00`).getTime()+86400000).toISOString().slice(0,10):baseDate;
-                const event={title:`${name} · ${item.title||item.program}`,description:`${name} · ${time}`,start:new Date(`${baseDate}T${item.start}:00+08:00`).toISOString(),end:new Date(`${endDate}T${item.end}:00+08:00`).toISOString()};
-                return `<button type="button" class="epg-program-block epg-program-add" data-epg-event="${esc(JSON.stringify(event))}" style="left:${left.toFixed(4)}%;width:${width.toFixed(4)}%" title="${esc(item.title||item.program)} · ${esc(time)}"><span class="epg-program-title">${esc(item.title||item.program)}</span><span class="epg-program-time">${esc(time)}</span><span class="epg-program-add-hint">${esc(language()==='sc'?'加入日历':'加入日曆')}</span></button>`;
+                const program={channel:name,channelNumber:number,title:item.title||item.program,time,current,watchUrl:href,calendarEvent:{title:`${name} · ${item.title||item.program}`,description:`${name} · ${time}`,start:new Date(`${baseDate}T${item.start}:00+08:00`).toISOString(),end:new Date(`${endDate}T${item.end}:00+08:00`).toISOString()}};
+                return `<button type="button" class="epg-program-block ${current?'is-current':'epg-program-upcoming'}" data-epg-program="${esc(JSON.stringify(program))}" style="left:${left.toFixed(4)}%;width:${width.toFixed(4)}%" title="${esc(item.title||item.program)} · ${esc(time)}"><span class="epg-program-title">${esc(item.title||item.program)}</span><span class="epg-program-time">${esc(time)}</span></button>`;
             }).join('');
             const fallback=!programList?`<div class="epg-program-block is-unavailable" style="left:0;width:100%"><span class="epg-program-title">${esc(row.program||text.unavailable)}</span></div>`:'';
             const logo=row.logo?`<img class="epg-channel-logo" src="${esc(row.logo)}" alt="" loading="lazy">`:'';
             const channelHref=kind==='radio'?'https://radio.baipon.com/':(row.liveUrl||row.href||'#');
-            const category=kind==='tv'?(language()==='sc'?'免費':'免費'):(row.group==='新城'?'新城':row.group==='商業電台'?(language()==='sc'?text.cr:text.cr):(language()==='sc'?text.rthkRadio:text.rthkRadio));
+            const category=kind==='nowfree'?text.nowFree:kind==='mytvfree'?'免費':kind==='tv'?'免費':(row.group==='新城'?'新城':row.group==='商業電台'?text.cr:text.rthkRadio);
             return `<div class="epg-channel-row" data-epg-group="${esc(row.group||'')}" data-epg-group-sc="${esc(row.groupSc||'')}"><div class="epg-channel-cell"><span class="epg-channel-number">${esc(number||'')}</span><a class="epg-channel-link" href="${esc(channelHref)}" target="_blank" rel="noopener noreferrer">${logo}<span class="epg-channel-name">${esc(name)}</span><span aria-hidden="true">›</span></a><span class="epg-free-tag">${esc(category)}</span></div><div class="epg-track">${programList||fallback}</div></div>`;
         }).join('');
         return `<div class="epg-timeline-inner">${axis}<div class="epg-time-body">${rowMarkup||`<div class="epg-status">${esc(text.empty)}</div>`}</div></div>`;
@@ -62,6 +61,7 @@
         const filter=section.querySelector('[data-epg-filter]')?.value||'all';
         section.querySelectorAll('.epg-channel-row').forEach(row=>{const match=matchesFilter({group:row.dataset.epgGroup,groupSc:row.dataset.epgGroupSc},filter);row.hidden=!match;});
         section.querySelectorAll('[data-epg-panel]').forEach(panel=>panel.hidden=!panel.querySelector('.epg-channel-row:not([hidden])'));
+        const nowFree=section.querySelector('.epg-now-free');if(nowFree)nowFree.hidden=filter!=='all';
     }
     function updateCurrentLines(){
         const start=nowStart(),now=hkMinute(),offset=(now-start)/360*100;
@@ -74,6 +74,8 @@
         section.querySelector('[data-epg-today]').textContent=text.today;
         section.querySelector('[data-epg-title="tv"]').textContent=text.tv;
         section.querySelector('[data-epg-title="radio"]').textContent=text.radio;
+        section.querySelector('[data-epg-now-free-title]').textContent=text.nowFree;
+        section.querySelector('[data-epg-mytv-free-title]').textContent=text.myTvFree;
         const filter=section.querySelector('[data-epg-filter]');
         if(filter)for(const option of filter.options){const labels={all:text.all,RTHK:text.rthkTv,'香港電台':text.rthkRadio,'新城':'新城','商業電台':text.cr};if(labels[option.value])option.textContent=labels[option.value];}
         section.querySelector('[data-epg-source]').innerHTML=`${esc(text.source)} · <a href="https://epg.wwwsta.com/category/hongkong/" target="_blank" rel="noopener noreferrer">EPG</a> · <a href="https://radio.baipon.com/" target="_blank" rel="noopener noreferrer">radio.baipon.com</a>`;
@@ -81,19 +83,18 @@
             const status=lastError
                 ?`<span class="material-icons" aria-hidden="true">cloud_off</span><span>${esc(text.failed)}</span><mdui-button variant="tonal" data-epg-retry>${esc(text.retry)}</mdui-button>`
                 :`<mdui-circular-progress aria-label="${esc(text.loading)}"></mdui-circular-progress><span>${esc(text.loading)}</span>`;
-            for(const kind of ['tv','radio']){const container=section.querySelector(`[data-epg-timeline="${kind}"]`);container.classList.add('is-status');container.innerHTML=`<div class="epg-status-panel" role="status">${status}</div>`;}
+            for(const kind of ['tv','nowfree','mytvfree','radio']){const container=section.querySelector(`[data-epg-timeline="${kind}"]`);container.classList.add('is-status');container.innerHTML=`<div class="epg-status-panel" role="status">${status}</div>`;}
             if(lastError)section.setAttribute('aria-busy','false');
             return;
         }
         const start=nowStart();
-        for(const [kind,rows] of [['tv',payload.television||[]],['radio',payload.radio||[]]]){
+        const nowFreeRows=payload.televisionMore||[],myTvRows=payload.televisionMyTv||[];section.querySelector('[data-epg-now-free-count]').textContent=nowFreeRows.length?`(${nowFreeRows.length})`:'';section.querySelector('[data-epg-mytv-free-count]').textContent=myTvRows.length?`(${myTvRows.length})`:'';
+        for(const [kind,rows] of [['tv',payload.television||[]],['nowfree',nowFreeRows],['mytvfree',myTvRows],['radio',payload.radio||[]]]){
             const container=section.querySelector(`[data-epg-timeline="${kind}"]`);
             container.classList.remove('is-status');
             const scrollArea=section.querySelector(`[data-epg-scroll-area="${kind}"]`),scrollLeft=scrollArea.scrollLeft;
             container.innerHTML=timelineMarkup(kind,rows,start);
-            const panel=section.querySelector(`[data-epg-panel="${kind}"]`);
-            const stamp=panel.querySelector('[data-epg-updated]');stamp.textContent=`${text.updated} ${localTime(payload.updatedAt)}`;
-            panel.hidden=false;
+            if(kind==='tv'||kind==='radio'){const panel=section.querySelector(`[data-epg-panel="${kind}"]`);const stamp=panel.querySelector('[data-epg-updated]');stamp.textContent=`${text.updated} ${localTime(payload.updatedAt)}`;panel.hidden=false;}
             scrollArea.scrollLeft=scrollLeft;
         }
         section.setAttribute('aria-busy','false');
@@ -109,7 +110,12 @@
     }
     render();
     section.querySelector('[data-epg-filter]').addEventListener('change',applyFilter);
-    section.addEventListener('click',event=>{const control=event.target.closest('[data-epg-event]');if(!control)return;try{window.naviAddCalendarEvent?.(JSON.parse(control.dataset.epgEvent));}catch{}});
+        const programDialog=section.querySelector('#epg-program-dialog');let activeProgram=null;
+        const programDialogLabels=()=>{section.querySelector('[data-epg-dialog-watch]').textContent=strings[language()].watch;section.querySelector('[data-epg-dialog-calendar]').textContent=strings[language()].addCalendar;};
+        programDialogLabels();
+        section.querySelector('[data-epg-dialog-watch]').addEventListener('click',()=>{if(activeProgram?.watchUrl){const link=document.createElement('a');link.href=activeProgram.watchUrl;link.target='_blank';link.rel='noopener noreferrer';link.click();}programDialog.open=false;});
+        section.querySelector('[data-epg-dialog-calendar]').addEventListener('click',()=>{if(activeProgram?.calendarEvent)window.naviAddCalendarEvent?.(activeProgram.calendarEvent);programDialog.open=false;});
+        section.addEventListener('click',event=>{const control=event.target.closest('[data-epg-program]');if(!control)return;try{activeProgram=JSON.parse(control.dataset.epgProgram);section.querySelector('[data-epg-dialog-title]').textContent=activeProgram.title;section.querySelector('[data-epg-dialog-channel]').textContent=[activeProgram.channelNumber,activeProgram.channel].filter(Boolean).join(' · ');section.querySelector('[data-epg-dialog-time]').textContent=activeProgram.time;section.querySelector('[data-epg-dialog-description]').textContent=activeProgram.current?strings[language()].currentProgram:strings[language()].scheduledProgram;programDialogLabels();programDialog.open=true;}catch{}});
     section.querySelectorAll('[data-epg-scroll]').forEach(button=>button.addEventListener('click',()=>{
         const direction=button.dataset.epgScroll==='right'?1:-1;
         section.querySelectorAll('[data-epg-scroll-area]').forEach(area=>area.scrollBy({left:direction*520,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
