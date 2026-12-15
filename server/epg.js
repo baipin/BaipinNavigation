@@ -1,3 +1,4 @@
+import {myTvFreeRows,myTvSource} from './mytv-epg.js';
 const TV_GUIDE='https://epg.wwwsta.com/category/hongkong/';
 const RADIO_HOME='https://radio.baipon.com/';
 const NOWPLAYER='https://nowplayer.now.com/tvguide/channeldetail/';
@@ -6,6 +7,11 @@ const RADIO_SOURCES={
     metro:'https://mobilecms.metroradio.com.hk/api/Programs/WeeklySchedule'
 };
 const TV_CHANNELS=[
+    {id:'Now新聞台',name:'now新聞台',nameSc:'now新闻台',aliases:['Now新聞台','Now新闻台'],number:'332',group:'Now',liveUrl:'https://news.now.com/home/live'},
+    {id:'翡翠台',name:'翡翠台',number:'81',group:'TVB',liveUrl:'https://www.mytvsuper.com/tc/live/81/翡翠台/'},
+    {id:'明珠台',name:'明珠台',number:'84',group:'TVB',liveUrl:'https://www.mytvsuper.com/tc/live/84/明珠台/'},
+    {id:'TVB Plus',name:'TVB Plus',number:'82',group:'TVB',liveUrl:'https://www.mytvsuper.com/tc/live/82/TVB-Plus/'},
+    {id:'無綫新聞台',name:'無綫新聞台',aliases:['无线新闻台'],number:'83',group:'TVB',liveUrl:'https://www.mytvsuper.com/tc/live/83/無綫新聞台/'},
     {id:'HOY資訊台',name:'HOY76',aliases:['HOY資訊台','HOY资讯台'],number:'76',group:'HOY',liveUrl:'https://hoy.tv/live?channel_no=76'},
     {id:'HOY TV',name:'HOY77',number:'77',group:'HOY',liveUrl:'https://hoy.tv/live?channel_no=77'},
     {id:'HOY國際財經台',name:'HOY78',aliases:['HOY國際財經台','HOY国际财经台','HOY 國際財經台','HOY 国际财经台'],number:'78',group:'HOY',liveUrl:'https://hoy.tv/live?channel_no=78'},
@@ -13,12 +19,6 @@ const TV_CHANNELS=[
     {id:'ViuTVsix',name:'ViuTV6',aliases:['ViuTVsix'],number:'096',group:'ViuTV',liveUrl:'https://viu.tv/ch/96'},
     {id:'港台電視31',name:'RTHK 31',aliases:['港台電視31','港台电视31'],number:'31',group:'RTHK',liveUrl:'https://www.rthk.hk/tv/dtt31'},
     {id:'港台電視32',name:'RTHK 32',aliases:['港台電視32','港台电视32'],number:'32',group:'RTHK',liveUrl:'https://www.rthk.hk/tv/dtt32'}
-];
-const MYTV_FREE_CHANNELS=[
-    {id:'翡翠台',name:'翡翠台',number:'81',group:'MyTV SUPER免費',liveUrl:'https://www.mytvsuper.com/tc/live/81/翡翠台/'},
-    {id:'明珠台',name:'明珠台',number:'84',group:'MyTV SUPER免費',liveUrl:'https://www.mytvsuper.com/tc/live/84/明珠台/'},
-    {id:'TVB Plus',name:'TVB Plus',number:'82',group:'MyTV SUPER免費',liveUrl:'https://www.mytvsuper.com/tc/live/82/TVB-Plus/'},
-    {id:'無綫新聞台',name:'無綫新聞台',aliases:['无线新闻台'],number:'83',group:'MyTV SUPER免費',liveUrl:'https://www.mytvsuper.com/tc/live/83/無綫新聞台/'}
 ];
 const NOW_FREE_CHANNELS=[
     {id:'NowPanda',name:'熊貓 TV',nameSc:'熊猫 TV',number:'200',nowId:'200',group:'now免費',groupSc:'now免费'},
@@ -113,8 +113,7 @@ async function tvRows(){
         const current=schedule.find(row=>activeAt(row.startMinute,row.endMinute,minute))||schedule[0];
         return {...channel,start:current.start,end:current.end,program:current.title||item.title||'節目名稱未提供',next:item.next.replace(/^接下來\s*[^：:]+[：:]\s*/,''),schedule,logo:item.logo?new URL(item.logo,TV_GUIDE).href:'',status:activeAt(range.start,range.end,minute)?'live':'schedule',href};
     }));
-    const [television,televisionMyTv]=await Promise.all([loadChannels(TV_CHANNELS),loadChannels(MYTV_FREE_CHANNELS)]);
-    return {television,televisionMyTv};
+    return loadChannels(TV_CHANNELS);
 }
 function nowPlayerMinutes(value){
     const match=String(value||'').match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
@@ -213,12 +212,12 @@ export default async function handler(req,res){
     if(req.method!=='GET'){res.setHeader('Allow','GET');return res.status(405).json({error:'Method not allowed'});}
     try{
         const clock=currentHK();
-        const [tv,radioRthk,nowFree]=await Promise.allSettled([tvRows(),rthkRows(clock.minute),nowPlayerRows(clock)]);
+        const [tv,radioRthk,nowFree,myTv]=await Promise.allSettled([tvRows(),rthkRows(clock.minute),nowPlayerRows(clock),myTvFreeRows(clock)]);
         const radioMetro=await metroRows(clock.date,clock.minute);
         const radio=radioRthk.status==='fulfilled'?radioRthk.value:RADIO_CHANNELS.filter(item=>item.provider==='rthk').map(item=>({...item,program:'當前節目資料暫不可用',start:'',end:'',status:'unavailable',url:RADIO_HOME}));
         for(const station of RADIO_CHANNELS.filter(item=>!item.provider))radio.push({...station,program:'電台未提供可讀取的即時節目表',start:'',end:'',status:'unavailable',url:RADIO_HOME});
         res.setHeader('Cache-Control','public, max-age=30, s-maxage=60, stale-while-revalidate=120');
         const fallbackNowFree=NOW_FREE_CHANNELS.map(channel=>({...channel,start:'',end:'',program:'Now TV 節目表暫不可用',schedule:[],status:'unavailable',liveUrl:NOWPLAYER+channel.nowId+'/1?isfromchannel=true&lang=zh'}));
-        return res.status(200).json({updatedAt:clock.now,localTime:clock.date+' '+String(Math.floor(clock.minute/60)).padStart(2,'0')+':'+String(clock.minute%60).padStart(2,'0'),television:tv.status==='fulfilled'?tv.value.television:[],televisionMyTv:tv.status==='fulfilled'?tv.value.televisionMyTv:[],televisionMore:nowFree.status==='fulfilled'?nowFree.value:fallbackNowFree,radio:[...radio,...radioMetro],sources:{television:TV_GUIDE,rthk:RADIO_SOURCES.rthk,metro:RADIO_SOURCES.metro,nowFree:NOWPLAYER},errors:{television:tv.status==='rejected',nowFree:nowFree.status==='rejected',radio:radioRthk.status==='rejected'}});
+        return res.status(200).json({updatedAt:clock.now,localTime:clock.date+' '+String(Math.floor(clock.minute/60)).padStart(2,'0')+':'+String(clock.minute%60).padStart(2,'0'),television:tv.status==='fulfilled'?tv.value:[],televisionMyTv:myTv.status==='fulfilled'?myTv.value:[],televisionMore:nowFree.status==='fulfilled'?nowFree.value:fallbackNowFree,radio:[...radio,...radioMetro],sources:{television:TV_GUIDE,rthk:RADIO_SOURCES.rthk,metro:RADIO_SOURCES.metro,nowFree:NOWPLAYER,myTv:myTvSource},errors:{television:tv.status==='rejected',myTv:myTv.status==='rejected',nowFree:nowFree.status==='rejected',radio:radioRthk.status==='rejected'}});
     }catch{return res.status(502).json({error:'節目表暫時無法讀取'});}
 }
