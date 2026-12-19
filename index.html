@@ -215,6 +215,14 @@
         .weather-header { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; padding: 15px; border-radius: 20px; }
         .weather-header, .home-world-weather-row { background:rgba(128,128,128,.05); }
         #weather-icon-img { width: 56px; height: 56px; }
+        .weather-extremes { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin:10px 0 14px; padding:10px 14px; border-radius:14px; background:rgba(128,128,128,.09); color:var(--text-main); font-size:.82rem; }
+        .weather-extremes-caption { flex-basis:100%; font-size:.7rem; opacity:.65; }
+        .weather-extreme { display:inline-flex; align-items:center; gap:5px; font-variant-numeric:tabular-nums; }
+        .weather-extreme .material-icons { font-size:19px; }
+        .weather-extreme-high .material-icons { color:#b74d32; }
+        .weather-extreme-low .material-icons { color:#2879aa; }
+        .mdui-theme-dark .weather-extreme-high .material-icons { color:#ffae96; }
+        .mdui-theme-dark .weather-extreme-low .material-icons { color:#8ed4ff; }
         .temp-display { font-size: 2.2rem; font-weight: 900; }
         .hum-display { font-size: 0.85rem; opacity: 0.8; }
         .weather-details p { margin: 8px 0; font-size: 0.95rem; line-height: 1.6; }
@@ -1041,6 +1049,7 @@
                         <div class="hum-display">相对湿度: <span id="curr-hum">--</span>%</div>
                     </div>
                 </div>
+                <div class="weather-extremes" data-weather-extremes aria-live="polite"></div>
                 <div class="weather-details">
                     <div id="weather-info">正在从香港天文台获取天气预报…</div>
                     <div id="warning-info" style="color:#ff5252; font-weight:bold; margin-top:10px;"></div>
@@ -1365,7 +1374,8 @@
     <script src="js/weather-warning-dialog.js?v=material-table-v3"></script>
     <script type="module" src="js/weather-extra.js?v=cyclone-external-link-v2"></script>
     <script src="js/aqhi-detail.js?v=aqhi-map-v1"></script>
-    <script src="js/weather-detail.js?v=imagery-loading-v8"></script>
+    <script src="js/weather-extremes.js?v=daily-v1"></script>
+    <script src="js/weather-detail.js?v=daily-extremes-v9"></script>
     <script src="js/aed-wait.js?v=wait-colors-v2"></script>
     <script src="js/weather-upgrades.js?v=warning-details-v1"></script>
     <script>
