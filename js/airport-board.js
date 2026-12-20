@@ -57,8 +57,8 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
             autoScrollTimer=setInterval(()=>{
                 if(!toggle.checked||document.hidden||autoScrollAnimating)return;
                 const targets=lists().filter(list=>list.scrollHeight>list.clientHeight+8);if(!targets.length)return;
-                autoScrollAnimating=true;targets.forEach(list=>{const step=Math.max(42,list.clientHeight-8);[...list.querySelectorAll('.city-flight-row:not(.city-flight-table-head)')].forEach((row,index)=>row.style.setProperty('--flight-row-delay',`${Math.min(index,10)*28}ms`));const next=list.scrollTop+step;list.classList.add('is-auto-paging');list.scrollTo({top:next>=list.scrollHeight-list.clientHeight-4?0:next,behavior:'smooth'});setTimeout(()=>list.classList.remove('is-auto-paging'),950);});
-                setTimeout(()=>{autoScrollAnimating=false;},1100);
+                autoScrollAnimating=true;targets.forEach(list=>{const step=Math.max(42,list.clientHeight-8);[...list.querySelectorAll('.city-flight-row:not(.city-flight-table-head)')].forEach((row,index)=>row.style.setProperty('--flight-row-delay',`${Math.min(index,10)*28}ms`));const next=list.scrollTop+step;list.classList.add('is-auto-paging');setTimeout(()=>{list.scrollTo({top:next>=list.scrollHeight-list.clientHeight-4?0:next,behavior:'smooth'});list.classList.remove('is-auto-paging');},700);});
+                setTimeout(()=>{autoScrollAnimating=false;},1500);
             },7000);
         };
         let cityFlightMeasureFrame=0;
