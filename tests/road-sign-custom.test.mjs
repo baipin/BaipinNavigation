@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+import {customSignIcons,customSignMessage} from '../js/road-sign-custom.js';
+import {normalizeSignPreferences} from '../js/road-sign-preferences.js';
+import {sanitizePreset} from '../js/preset-schema.js';
+const old=normalizeSignPreferences({custom:[{english:'HELLO',chinese:'你好'}]});
+assert.equal(old.windThreshold,41);assert.equal(old.custom[0].icon,'none');assert.equal(old.custom[0].flash,false);
+const plain=customSignMessage(old.custom[0]);assert.equal(plain.textOnly,true);assert.equal(plain.artwork,undefined);assert.equal(plain.flash,false);
+const chosen={english:'SLOW DOWN',chinese:'慢駛',icon:'speed50',flash:true};
+const message=customSignMessage(chosen);assert.equal(message.artwork,'/img/road-sign/speed-50.svg');assert.equal(message.textOnly,false);assert.equal(message.flash,true);assert.notEqual(message.artworkSingle,true);
+assert.equal(customSignMessage({...chosen,icon:'none'}).textOnly,true);assert.equal(customSignMessage({...chosen,icon:'none'}).flash,true);
+const saved=sanitizePreset({localStorage:{navi_road_sign:JSON.stringify({custom:[chosen],windThreshold:41})}});const restored=JSON.parse(saved.localStorage.navi_road_sign);assert.equal(restored.custom[0].icon,'speed50');assert.equal(restored.custom[0].flash,true);
+assert.throws(()=>normalizeSignPreferences({custom:[{...chosen,icon:'https://example.com/icon.svg'}]}));assert.throws(()=>normalizeSignPreferences({custom:[{...chosen,flash:'yes'}]}));
+for(const [,, ,path] of customSignIcons)if(path)assert.ok(existsSync(new URL('..'+path,import.meta.url)),path);
+const settings=readFileSync(new URL('../js/road-sign-settings.js',import.meta.url),'utf8');assert.match(settings,/wind\.setAttribute\('value',String\(draft\.windThreshold\)\)/);assert.match(settings,/draft\.windThreshold=draft\.windThreshold\?\?41/);
+const script=readFileSync(new URL('../js/road-sign.js',import.meta.url),'utf8');assert.match(script,/preferences\.custom\.map\(customSignMessage\)/);assert.match(script,/current\.source==='custom'\?current\.flash/);assert.doesNotMatch(script,/current\?\.textOnly\|\|currentSource==='custom'/);
+console.log('PASS: default 41 field, legacy presets, centered no-icon messages, paired artwork, independent flashing, safe icons and preset round trip.');

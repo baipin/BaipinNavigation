@@ -1,10 +1,11 @@
+import {customSignMessage} from './road-sign-custom.js';
 import {activeSignWarnings,generalMessages,warningMessage,rainfallAdvisory,strongWindAdvisory,randomGeneralMessageIndex,generalSignMessage} from './road-sign-model.js?v=16';
 import {transportMessages} from './road-sign-transport.js?v=9';
 import {holidayMessages} from './road-sign-holidays.js?v=2';
 import {ledTraditional} from './road-sign-text.js';
 import {mountRoadSign} from './road-sign-template.js?v=2';
-import {loadSignPreferences,signPreferenceKey} from './road-sign-preferences.js';
-import {installSignSettings} from './road-sign-settings.js?v=3';
+import {loadSignPreferences,signPreferenceKey} from './road-sign-preferences.js?v=2';
+import {installSignSettings} from './road-sign-settings.js?v=4';
 import {clearSignCalendar,refreshSignCalendar,signCalendarMessages} from './road-sign-calendar.js';
 const card=document.getElementById('road-sign-widget');
 mountRoadSign(card);
@@ -40,13 +41,13 @@ function render(){
     const generalRow=generalMessages[general];
     const rain=rainfallAdvisory(rainfall);
     const wind=strongWindAdvisory(summary,Date.now(),windReadings,preferences.windThreshold);
-    const custom=preferences.custom.map(row=>({english:row.english?[row.english]:[],chinese:row.chinese,source:'custom'}));
+    const custom=preferences.custom.map(customSignMessage);
     const queue=[...warnings,...(wind?[wind]:[]),...(rain?[rain]:[]),...transportMessages(),...(Date.now()<advisoriesExpire?advisories:[]),...holidayMessages(),...signCalendarMessages(),...custom,...(loaded?[generalSignMessage(generalRow)]:[])].filter(item=>preferences.enabled[item.source]),current=queue[index%Math.max(1,queue.length)],warning=current?.warning;
     currentWarning=warning||null;
     currentSource=current?.source||null;
-    board.classList.toggle('road-sign-text-only',current?.textOnly||currentSource==='custom'||(currentSource==='general'&&!current.artwork));
+    board.classList.toggle('road-sign-text-only',current?.textOnly||(currentSource==='general'&&!current.artwork));
     board.classList.toggle('road-sign-paired-symbols',!!current?.artwork&&!current.artworkSingle);
-    board.classList.toggle('has-warning',!!current&&!['general','holiday','calendar','custom'].includes(current.source));symbol.replaceChildren();rightSymbol.replaceChildren();message.replaceChildren();
+    board.classList.toggle('has-warning',!!current&&(current.source==='custom'?current.flash:!['general','holiday','calendar'].includes(current.source)));symbol.replaceChildren();rightSymbol.replaceChildren();message.replaceChildren();
     const english=document.createElement('div'),chinese=document.createElement('div');english.className='road-sign-english';chinese.className='road-sign-chinese';
     if(current){
         if(current.artwork){const img=document.createElement('img');img.src=current.artwork;img.alt=current.artworkAlt||'80';symbol.append(img);if(!current.artworkSingle){const right=img.cloneNode(true);right.src=current.artworkRight||current.artwork;right.alt=current.artworkRightAlt||img.alt;rightSymbol.append(right);}}
