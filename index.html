@@ -3108,6 +3108,7 @@ function setBackgroundToCookie(value) {
         let cityTickerRevision = 0;
         async function updateCityTicker() {
             const revision = ++cityTickerRevision;
+            const language = cityCurrentLanguage(), sc = language === 'sc';
             const entries = [];
             let settings={};try {settings=JSON.parse(localStorage.getItem('navi_city_feed')) || {};} catch {}
             const enabled=key=>settings[key]!==false;
@@ -3120,19 +3121,19 @@ function setBackgroundToCookie(value) {
                     try {
                         const response=await fetch('https://open.er-api.com/v6/latest/HKD?_='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(8000)});
                         if(!response.ok) return [];
-                        const data=await response.json();return data.rates?.CNY ? ['港币人民币：HK$1 = ¥'+data.rates.CNY.toFixed(4)] : [];
+                        const data=await response.json();return data.rates?.CNY ? [(sc?'港币人民币：':'港幣人民幣：')+'HK$1 = ¥'+data.rates.CNY.toFixed(4)] : [];
                     } catch {return [];}
                 })() : [],
                 enabled('ticker') && enabled('trafficNews') ? (async()=> {
-                    try {const xml=await cityXml(cityApi.traffic);return [...xml.getElementsByTagName('message')].slice(0,10).map(node=>cityText(node,'ChinShort') || cityText(node,'EngShort'));}
+                    try {const xml=await cityXml('https://resource.data.one.gov.hk/td/' + language + '/specialtrafficnews.xml');return [...xml.getElementsByTagName('message')].slice(0,10).map(node=>cityText(node,'ChinShort') || cityText(node,'EngShort'));}
                     catch {return [];}
                 })() : [],
                 hko
             ]);
             entries.push(...news,...fx,...traffic);
             if(weatherReport) entries.push(weatherReport);
-            if (!entries.length) entries.push(enabled('rss') && rssSources.length ? '暂无可用城市资讯，稍后会自动更新。' : '未选择走马灯内容，可在 CITY FEED 设置中调整。');
-            if (revision !== cityTickerRevision) return;
+            if (!entries.length) entries.push(enabled('rss') && rssSources.length ? (sc?'暂无可用城市资讯，稍后会自动更新。':'暫無可用城市資訊，稍後會自動更新。') : (sc?'未选择走马灯内容，可在 CITY FEED 设置中调整。':'未選擇跑馬燈內容，可在 CITY FEED 設定中調整。'));
+            if (revision !== cityTickerRevision || language !== cityCurrentLanguage()) return;
             if (typeof window.cityFeedSetHeadlines === 'function') window.cityFeedSetHeadlines(entries);
             else document.getElementById('city-ticker-track').innerHTML = entries.map((entry) => `<span>${cityEsc(entry)}</span>`).join('');
         }
@@ -4026,6 +4027,8 @@ function setBackgroundToCookie(value) {
             cityApplyFixedLanguage(language === 'sc' ? 'sc' : 'tc');
             const stamp = document.getElementById('update-time');
             if (stamp) stamp.textContent = stamp.textContent.replace(/^(?:更新时间|更新時間)/, naviUiText('更新时间','更新時間'));
+            if(typeof window.cityFeedSetHeadlines==='function')window.cityFeedSetHeadlines([naviUiText('正在更新城市资讯…','正在更新城市資訊…')]);
+            void updateCityTicker();
             cityRefreshLocalizedHko();
             updateCityNews();
         };
