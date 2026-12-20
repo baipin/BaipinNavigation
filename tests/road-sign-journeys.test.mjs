@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {journeyMessage} from '../js/road-sign-journeys.js';
+const slow=journeyMessage({name:'告士打道（近稅務大樓）',direction:'往紅磡海底隧道',status:'較慢',time:'15 分鐘'});
+assert.deepEqual(slow.english,['GLOUCESTER ROAD','TO CROSS-HARBOUR TUNNEL','SLOW TRAFFIC','15 MIN']);
+assert.ok(slow.chinese.includes('車多慢駛'));
+assert.ok(!slow.chinese.includes('近稅務大樓'));
+const congestion=journeyMessage({name:'大埔公路',direction:'往九龙（经狮子山隧道）',status:'挤塞',time:'20 分钟'},true);
+assert.ok(congestion.english.includes('TO LION ROCK TUNNEL'));
+assert.ok(congestion.english.includes('CONGESTED'));
+assert.ok(congestion.chinese.includes('交通挤塞'));
+assert.ok(!congestion.english.join(' ').includes('INCIDENT'));
+console.log('PASS: bilingual route-specific traffic wording preserves reported slow/congested states.');

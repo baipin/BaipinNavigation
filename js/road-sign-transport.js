@@ -1,10 +1,11 @@
 // Read actual states rendered by the existing official-data widgets. Do not
 // interpret unavailable data or MTR non-service hours as a service incident.
+import {journeyMessage} from './road-sign-journeys.js?v=1';
 export function transportMessages(root=document){
     const text=node=>node?.textContent?.replace(/\s+/g,' ').trim()||'';
     const messages=[];
     for(const row of root.querySelectorAll('#city-journey-grid .city-journey-card.slow,#city-journey-grid .city-journey-card.amber')){
-        messages.push({english:['TRAFFIC ADVISORY'],chinese:[text(row.querySelector('.city-journey-name')),text(row.querySelector('.city-journey-direction')),text(row.querySelector('.city-journey-status')),text(row.querySelector('.city-journey-value'))].filter(Boolean).join(' · '),symbol:'traffic',source:'traffic'});
+        messages.push(journeyMessage({name:text(row.querySelector('.city-journey-name')),direction:text(row.querySelector('.city-journey-direction')),status:text(row.querySelector('.city-journey-status')),time:text(row.querySelector('.city-journey-value'))},root.documentElement?.lang==='zh-CN'));
     }
     for(const row of root.querySelectorAll('#city-rails .city-rail')){
         const status=row.querySelector('.city-rail-status');
