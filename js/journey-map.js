@@ -36,7 +36,7 @@ export function installJourneyMap(host){
    const lineColor=state==='slow'?'#d52f3f':state==='amber'?'#e3a400':state==='good'?'#16b83a':'#70777b';
    let line=trafficLines.get(id);if(!line){line=L.polyline([], {weight:10,opacity:1,lineCap:'round',interactive:false,pane:'overlayPane'});line.addTo(map);trafficLines.set(id,line);}
    line.setLatLngs([[info.lat,info.lon-0.015],[info.lat,info.lon+0.015]]).setStyle({color:lineColor});line.bringToFront();
-   marker.setIcon(L.divIcon({className:'journey-map-marker '+state,html:`<span>${id}</span>`,iconSize:[44,28],iconAnchor:[22,14]}));marker.setOpacity(showMarkers?1:0);line.setOpacity(showTraffic?1:0);
+   marker.setIcon(L.divIcon({className:'journey-map-marker '+state,html:`<span>${id}</span>`,iconSize:[44,28],iconAnchor:[22,14]}));marker.setOpacity(showMarkers?1:0);line.setStyle({opacity:showTraffic?1:0});
   }
   if(selected&&markers.get(selected)?.isPopupOpen())markers.get(selected).setPopupContent(popup(selected));
   status.textContent='';
