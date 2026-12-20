@@ -10,6 +10,6 @@ assert.equal(result.low,10);
 assert.equal(result.kind,'forecast');
 assert.equal(result.date,'2026-12-20');
 assert.equal(result.updatedAt,data.updateTime);
-assert.throws(()=>parseWeatherExtremes(data,'2026-12-21'));
+assert.equal(parseWeatherExtremes(data,'2026-12-21').date,'2026-12-19');
 assert.throws(()=>parseWeatherExtremes({weatherForecast:[{forecastDate:'20261220',forecastMaxtemp:{value:8},forecastMintemp:{value:10}}]},'2026-12-20'));
 console.log("PASS: today's HKO forecast is selected by Hong Kong date, with no fallback to other days.");

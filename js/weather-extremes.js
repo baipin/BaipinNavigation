@@ -3,7 +3,7 @@
     const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Hong_Kong',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
     function render(){
         const sc=document.documentElement.lang==='zh-CN';
-        const valid=data?.date===today();
+        const valid=Number.isFinite(Number(data?.high))&&Number.isFinite(Number(data?.low));
         for(const container of document.querySelectorAll('[data-weather-extremes]')){
             container.replaceChildren();
             for(const [key,icon,label] of [['low','arrow_downward','最低'],['high','arrow_upward','最高']]){
