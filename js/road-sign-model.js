@@ -15,14 +15,215 @@ export function warningMessage(warning,simple=false){
     if(code==='WMSGNL')return {english:['STRONG WIND','SLOW DOWN'],chinese:simple?'强风，请慢驶':'強風，請慢駛'};
     return {english:['WEATHER WARNING',code],chinese:warning.name||code};
 }
+export function rainfallAdvisory(data,simple=false){
+    // Explicit local trigger, not an HKO warning threshold: at least 5 mm in
+    // the official past-hour district readings. Never infer observed rain
+    // from a future forecast or from a missing measurement.
+    const readings=data?.rainfall?.data||[];
+    const wet=readings.some(row=>row.unit==='mm'&&Number.isFinite(Number(row.max))&&Number(row.max)>=5);
+    return wet?{english:['SLIPPERY ROAD','DRIVE CAREFULLY'],chinese:simple?'路面湿滑，小心驾驶':'路面濕滑，小心駕駛',symbol:'water_drop',source:'rain'}:null;
+}
 export function activeSignWarnings(summary,now=Date.now()){
     return Object.entries(summary||{}).filter(([,w])=>w&&w.actionCode!=='CANCEL'&&(!w.expireTime||Date.parse(w.expireTime)>now)).map(([key,w])=>({...w,key,icon:warningIcons[w.code]||warningIcons[key]}));
 }
+// Full general-message category from tollauto.github.io/fvms/.
 export const generalMessages=[
-    ['KEEP YOUR DISTANCE','保持安全車距','保持安全车距','social_distance'],
-    ['DRIVE WITH CARE','小心駕駛　安全抵達','小心驾驶　安全抵达','directions_car'],
-    ['NO MOBILE PHONE','專注駕駛　勿用手機','专注驾驶　勿用手机','phonelink_off'],
-    ['USE SEAT BELTS','繫好安全帶','系好安全带','airline_seat_recline_normal'],
-    ['IF YOU DRINK, DO NOT DRIVE','切勿酒後駕駛','切勿酒后驾驶','no_drinks'],
-    ['OBSERVE SPEED LIMIT','遵守車速限制','遵守车速限制','speed']
+  [
+    "24 HRS SPEED CAMERAS",
+    "24 小時車速偵察",
+    "24 小时车速侦察",
+    "directions_car"
+  ],
+  [
+    "BEWARE! SPEED LIMIT\nCAN BE CHANGED\nNO SPEEDING",
+    "留意可變車速限制切勿超速",
+    "留意可变车速限制切勿超速",
+    "directions_car"
+  ],
+  [
+    "CHANGE LANE\nCAREFULLY",
+    "切勿胡亂切線",
+    "切勿胡乱切线",
+    "directions_car"
+  ],
+  [
+    "DO NOT USE\nHANDHELD PHONE\nWHILE DRIVING",
+    "駕駛時勿用手提電話",
+    "驾驶时勿用手提电话",
+    "directions_car"
+  ],
+  [
+    "DRIVE ATTENTIVELY\nNO MOBILE PHONE",
+    "專注駕駛 勿用手機",
+    "专注驾驶 勿用手机",
+    "directions_car"
+  ],
+  [
+    "DRIVE CAREFULLY &\nARRIVE SAFELY",
+    "小心駕駛，安全抵達",
+    "小心驾驶，安全抵达",
+    "directions_car"
+  ],
+  [
+    "DRIVE WITH CARE",
+    "小心駕駛",
+    "小心驾驶",
+    "directions_car"
+  ],
+  [
+    "GIVE WAY TO BUS",
+    "請讓巴士",
+    "请让巴士",
+    "directions_car"
+  ],
+  [
+    "IF YOU DRINK,\nDO NOT DRIVE",
+    "切勿酒後駕駛",
+    "切勿酒后驾驶",
+    "directions_car"
+  ],
+  [
+    "IF YOU DRINK, DON'T DRIVE!",
+    "切勿酒後駕駛",
+    "切勿酒后驾驶",
+    "directions_car"
+  ],
+  [
+    "KEEP LEFT ON\nEXPRESSWAY",
+    "快速公路 需靠左駛",
+    "快速公路 需靠左驶",
+    "directions_car"
+  ],
+  [
+    "KEEP YOUR DISTANCE",
+    "請勿緊隨前車",
+    "请勿紧随前车",
+    "directions_car"
+  ],
+  [
+    "OBEY LANE SIGNALS",
+    "遵守行車線訊號",
+    "遵守行车线讯号",
+    "directions_car"
+  ],
+  [
+    "OBSERVE SPEED LIMIT",
+    "注意車速限制",
+    "注意车速限制",
+    "directions_car"
+  ],
+  [
+    "OVERLOADING\nCAUSES ACCIDENTS",
+    "超載易生意外",
+    "超载易生意外",
+    "directions_car"
+  ],
+  [
+    "ROAD WORKS\nDRIVE CAREFULLY",
+    "道路工程 小心駕駛",
+    "道路工程 小心驾驶",
+    "directions_car"
+  ],
+  [
+    "SEAT BELTS\nSAVE LIVES",
+    "安全帶可保障性命",
+    "安全带可保障性命",
+    "directions_car"
+  ],
+  [
+    "SLIPPERY ROAD\nDRIVE CAREFULLY",
+    "路面濕滑，小心駕駛",
+    "路面湿滑，小心驾驶",
+    "directions_car"
+  ],
+  [
+    "SLIPPERY ROAD !\nDRIVE WITH CARE",
+    "路面濕滑！小心駕駛",
+    "路面湿滑！小心驾驶",
+    "directions_car"
+  ],
+  [
+    "TAIL LIFT MUST BE\nCLOSED PROPERLY",
+    "尾板必須摺合妥當",
+    "尾板必须折合妥当",
+    "directions_car"
+  ],
+  [
+    "TEST",
+    "測試",
+    "测试",
+    "directions_car"
+  ],
+  [
+    "TIREDNESS CAN KILL",
+    "疲勞駕駛 易生意外",
+    "疲劳驾驶 易生意外",
+    "directions_car"
+  ],
+  [
+    "TRAFFIC RESUMED NORMAL",
+    "交通回復正常",
+    "交通回复正常",
+    "directions_car"
+  ],
+  [
+    "TURN ON RADIO",
+    "留意電台廣播",
+    "留意电台广播",
+    "directions_car"
+  ],
+  [
+    "USE DIPPED HEADLIGHT",
+    "請用低燈",
+    "请用近光灯",
+    "directions_car"
+  ],
+  [
+    "USE HEADLAMPS\nIN POOR VISIBILITY",
+    "能見度低時用大燈",
+    "能见度低时用大灯",
+    "directions_car"
+  ],
+  [
+    "USE SEATBELTS",
+    "繫安全帶",
+    "系安全带",
+    "directions_car"
+  ],
+  [
+    "WATCH OUT PEDESTRIANS\nNO SPEEDING",
+    "小心行人 切勿超速",
+    "小心行人 切勿超速",
+    "directions_car"
+  ],
+  [
+    "ZERO ACCIDENTS\nON THE ROAD\nHONG KONG'S GOAL",
+    "路上零意外 香港人人愛",
+    "路上零意外 香港人人爱",
+    "directions_car"
+  ],
+  [
+    "NO SPEEDING",
+    "切勿超速！",
+    "切勿超速！",
+    "directions_car"
+  ],
+  [
+    "WAIT FOR HELP AT A SAFE\nPLACE WHEN BREAKDOWN",
+    "壞車時在安全地方等候救援",
+    "故障时在安全地方等候救援",
+    "directions_car"
+  ],
+  [
+    "WATCH OUT PEDESTRIANS\nNO SPEEDING",
+    "小心行人 切勿超速",
+    "小心行人 切勿超速",
+    "directions_car"
+  ],
+  [
+    "COMMERCIAL VEHICLES\n50% TOLL IN EFFECT",
+    "商用車隧道費減半已實施",
+    "商用车隧道费减半已实施",
+    "directions_car"
+  ]
 ];

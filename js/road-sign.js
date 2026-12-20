@@ -1,4 +1,4 @@
-import {activeSignWarnings,generalMessages,warningMessage} from './road-sign-model.js?v=3';
+import {activeSignWarnings,generalMessages,warningMessage,rainfallAdvisory} from './road-sign-model.js?v=4';
 import {transportMessages} from './road-sign-transport.js?v=2';
 import {holidayMessages} from './road-sign-holidays.js?v=1';
 import {mountRoadSign} from './road-sign-template.js?v=1';
@@ -10,12 +10,14 @@ const simple=()=>document.documentElement.lang==='zh-CN';
 const t=(sc,tc)=>simple()?sc:tc;
 let summary={},loaded=false,failed=false,updated='',index=0,general=Math.floor(Math.random()*generalMessages.length),busy=false,expanded=false;
 let currentWarning=null,currentSource=null;
+let rainfall=null;
 function render(){
     card.querySelector('[data-sign-title]').textContent=t('道路信息牌','道路訊息牌');
     const open=card.querySelector('[data-sign-open]');open.hidden=!!document.body.dataset.roadSignPage;open.setAttribute('aria-label',t('在新分页开启','在新分頁開啟'));open.href='/road-sign.html?lang='+(simple()?'sc':'tc');
     const warnings=activeSignWarnings(summary).map(w=>({warning:w,...warningMessage(w,simple()),source:'weather'}));
     const generalRow=generalMessages[general];
-    const queue=[...warnings,...transportMessages(),...holidayMessages(document,simple()),...(loaded?[{english:[generalRow[0]],chinese:generalRow[simple()?2:1],symbol:generalRow[3],source:'general'}]:[])],current=queue[index%Math.max(1,queue.length)],warning=current?.warning;
+    const rain=rainfallAdvisory(rainfall,simple());
+    const queue=[...warnings,...(rain?[rain]:[]),...transportMessages(),...holidayMessages(document,simple()),...(loaded?[{english:[generalRow[0]],chinese:generalRow[simple()?2:1],symbol:generalRow[3],source:'general'}]:[])],current=queue[index%Math.max(1,queue.length)],warning=current?.warning;
     currentWarning=warning||null;
     currentSource=current?.source||null;
     board.classList.toggle('has-warning',!!current&&!['general','holiday'].includes(current.source));symbol.replaceChildren();message.replaceChildren();
@@ -35,8 +37,9 @@ function render(){
 async function refresh(){
     if(busy||document.hidden||!window.naviWidgets?.enabled('roadsign'))return;
     busy=true;card.setAttribute('aria-busy','true');
+    const rainRequest=fetch('https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=tc',{cache:'no-store',signal:AbortSignal.timeout(12000)}).then(r=>{if(!r.ok)throw Error('rain');return r.json();}).then(data=>{rainfall=data;}).catch(()=>{rainfall=null;});
     try{const r=await fetch('https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang='+(simple()?'sc':'tc'),{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('weather');summary=await r.json();loaded=true;failed=false;updated=new Date().toLocaleTimeString(simple()?'zh-CN':'zh-HK',{timeZone:'Asia/Hong_Kong',hour:'2-digit',minute:'2-digit',hour12:false});}
-    catch{failed=true;}finally{busy=false;card.removeAttribute('aria-busy');render();}
+    catch{failed=true;}finally{await rainRequest;busy=false;card.removeAttribute('aria-busy');render();}
 }
 const dialog=document.createElement('dialog');dialog.className='road-sign-fullscreen';document.body.append(dialog);
 const anchor=document.createComment('road sign home');card.before(anchor);
