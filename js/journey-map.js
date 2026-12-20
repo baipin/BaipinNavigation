@@ -12,7 +12,7 @@ function loadLeaflet(){
 const node=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e;};
 export function installJourneyMap(host){
  const title=node('h2');const caption=node('p');const canvas=node('div');canvas.className='journey-map-canvas';canvas.setAttribute('aria-label','香港行車時間顯示器地圖');const status=node('p');status.className='journey-map-status';status.setAttribute('role','status');const controls=node('div');controls.className='journey-map-region-controls';const switches=node('div');switches.className='journey-map-layer-switches';const legend=node('div');legend.className='journey-map-traffic-legend';legend.innerHTML='<span><i class="good"></i>暢順</span><span><i class="amber"></i>稍慢</span><span><i class="slow"></i>擠塞／封閉</span>';host.append(title,caption,controls,canvas,switches,legend,status);
- let map=null,L,rows=[],pending=false,selected=null,showMarkers=true,showTraffic=true;const markers=new Map(),trafficLines=new Map();
+ let map=null,L,rows=[],officialRoadStatus=[],pending=false,selected=null,showMarkers=true,showTraffic=true;const markers=new Map(),trafficLines=new Map();
  const sc=()=>document.documentElement.lang==='zh-CN';const t=(a,b)=>sc()?a:b;
  const names=s=>sc()?(journeySimplified[s]||s):s;
  for(const [key,scLabel,tcLabel] of [['all','全部','全部'],['H','香港岛','香港島'],['K','九龙','九龍'],['N','新界','新界'],['SJ','策略干线','策略幹線']]){
@@ -30,18 +30,18 @@ export function installJourneyMap(host){
   controls.querySelectorAll('button').forEach(button=>button.textContent=t(button.dataset.labelSc,button.dataset.labelTc));switches.querySelectorAll('button').forEach(button=>button.textContent=t(button.dataset.labelSc,button.dataset.labelTc));
   if(!map)return;
   const active=new Set([...Object.keys(journeyLocationInfo),...rows.map(r=>r.location)]);
-  for(const [id,marker] of markers)if(!active.has(id)){marker.remove();markers.delete(id);trafficLines.get(id)?.remove();trafficLines.delete(id);}
+  for(const [id,marker] of markers)if(!active.has(id)){marker.remove();markers.delete(id);}
+  for(const [id,line] of trafficLines)if(!id.startsWith('official-')){line.remove();trafficLines.delete(id);}
   for(const id of active){const info=journeyLocationInfo[id];if(!info)continue;const group=rows.filter(r=>r.location===id),state=group.some(r=>['slow','congested','closed'].includes(r.state))?'slow':group.some(r=>r.state==='amber')?'amber':group.some(r=>r.state==='good')?'good':'unavailable';
    let marker=markers.get(id);if(!marker){marker=L.marker([info.lat,info.lon],{title:id+' '+(group[0]?.name||info.english),keyboard:true});marker.addTo(map);marker.bindPopup(()=>popup(id),{maxWidth:320});marker.on('click',()=>selected=id);markers.set(id,marker);}
-   const lineColor=state==='slow'?'#d52f3f':state==='amber'?'#e3a400':state==='good'?'#16b83a':'#70777b';
-   let line=trafficLines.get(id);if(!line){line=L.polyline([], {weight:10,opacity:1,lineCap:'round',interactive:false,pane:'overlayPane'});line.addTo(map);trafficLines.set(id,line);}
-   line.setLatLngs([[info.lat,info.lon-0.015],[info.lat,info.lon+0.015]]).setStyle({color:lineColor});line.bringToFront();
-   marker.setIcon(L.divIcon({className:'journey-map-marker '+state,html:`<span>${id}</span>`,iconSize:[44,28],iconAnchor:[22,14]}));marker.setOpacity(showMarkers?1:0);line.setStyle({opacity:showTraffic?1:0});
+   marker.setIcon(L.divIcon({className:'journey-map-marker '+state,html:`<span>${id}</span>`,iconSize:[44,28],iconAnchor:[22,14]}));marker.setOpacity(showMarkers?1:0);
   }
+  for(const [id,line] of trafficLines)if(id.startsWith('official-')){line.remove();trafficLines.delete(id);}
+  officialRoadStatus.forEach((road,index)=>{let paths;try{paths=JSON.parse(road.paths);}catch{return;}if(!Array.isArray(paths)||!paths.length)return;const color=road.road_saturation_level==='TRAFFIC GOOD'?'#00e51b':road.road_saturation_level==='TRAFFIC AVERAGE'?'#ffe500':road.road_saturation_level==='TRAFFIC BAD'?'#f01818':'#3b82f6';const id='official-'+index;const line=L.polyline(paths.map(point=>Array.isArray(point)?[Number(point[1]),Number(point[0])]:point),{weight:5,opacity:showTraffic?1:0,lineCap:'round',lineJoin:'round',interactive:false,pane:'overlayPane'}).addTo(map);trafficLines.set(id,line);line.bringToFront();});
   if(selected&&markers.get(selected)?.isPopupOpen())markers.get(selected).setPopupContent(popup(selected));
   status.textContent='';
  }
  async function start(){if(map||pending)return;pending=true;status.textContent=t('正在载入地图…','正在載入地圖…');try{L=await loadLeaflet();map=L.map(canvas,{scrollWheelZoom:true}).setView([22.36,114.15],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);paint();if(markers.size)map.fitBounds(L.latLngBounds([...markers.values()].map(m=>m.getLatLng())),{padding:[24,24],maxZoom:12});new ResizeObserver(()=>map.invalidateSize()).observe(canvas);}catch{map=null;status.textContent=t('地图暂时无法载入，请点击地图区域重试。','地圖暫時無法載入，請點擊地圖區域重試。');canvas.onclick=()=>{canvas.onclick=null;void start();};}finally{pending=false;}}
  const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();void start();}},{rootMargin:'200px'});observer.observe(host);
- return {update(value){rows=value;paint();},async select(id){await start();selected=id;const marker=markers.get(id);if(marker){if(matchMedia('(max-width:999px)').matches)host.scrollIntoView({behavior:'smooth',block:'start'});map.setView(marker.getLatLng(),14);marker.openPopup();}}};
+ return {update(value,roadStatus=[]){rows=value;officialRoadStatus=Array.isArray(roadStatus)?roadStatus:[];paint();},async select(id){await start();selected=id;const marker=markers.get(id);if(marker){if(matchMedia('(max-width:999px)').matches)host.scrollIntoView({behavior:'smooth',block:'start'});map.setView(marker.getLatLng(),14);marker.openPopup();}}};
 }
