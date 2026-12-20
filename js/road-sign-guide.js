@@ -3,7 +3,7 @@ const host=document.getElementById('road-sign-guide');
 const t=(sc,tc)=>document.documentElement.lang==='zh-CN'?sc:tc;
 function node(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e;}
 function render(){
- host.replaceChildren();host.append(node('h2',t('显示屏使用说明','顯示屏使用說明')),node('p',t('本页是道路信息牌模拟器，并非官方道路指示。请以现场交通标志、官方公告及实际路况为准。LED 始终使用繁体中文及大写英文。','本頁是道路訊息牌模擬器，並非官方道路指示。請以現場交通標誌、官方公告及實際路況為準。LED 始終使用繁體中文及大寫英文。')));
+ host.replaceChildren();host.append(node('h2',t('显示屏使用说明','顯示屏使用說明')),node('p',t('本页是道路信息牌模拟器，并非官方道路指示。请以现场交通标志、官方公告及实际路况为准。','本頁是道路訊息牌模擬器，並非官方道路指示。請以現場交通標誌、官方公告及實際路況為準。')));
  const sections=[
   [t('一、天气与观测触发','一、天氣與觀測觸發'),[
    [t('天气警告','天氣警告'),t('香港天文台仍生效的寒冷、酷热、霜冻、雷暴、火灾危险、山泥倾泻、海啸、新界北部水浸、强烈季候风、黄／红／黑色暴雨，以及一、三、八、九、十号热带气旋信号。取消或到期的警告不显示；使用对应天文台图标。','香港天文台仍生效的寒冷、酷熱、霜凍、雷暴、火災危險、山泥傾瀉、海嘯、新界北部水浸、強烈季候風、黃／紅／黑色暴雨，以及一、三、八、九、十號熱帶氣旋信號。取消或到期的警告不顯示；使用對應天文台圖示。')],

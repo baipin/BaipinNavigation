@@ -12,3 +12,16 @@ body { width:100%; min-width:0; }
     .election-candidate>span { min-width:0; overflow-wrap:anywhere; }
     .election-candidate>strong { flex:none; }
 }
+/* Keep wide inner tracks from expanding Safari's page layout viewport. */
+html { max-width:100%; }
+body { max-width:100%; overflow-x:hidden; }
+main,.content-layout,.city-dashboard,.city-dashboard-grid,.city-card,.airport-page,#road-sign-widget,.road-sign-guide { min-width:0; box-sizing:border-box; }
+body>main { overflow-wrap:anywhere; }
+@supports (overflow:clip) { body { overflow-x:clip; } }
+@media (max-width:900px),(pointer:coarse) {
+    /* MDUI inputs live in shadow roots: ordinary input rules do not reach them. */
+    mdui-text-field::part(input),mdui-text-field::part(textarea),mdui-select::part(input) { font-size:16px!important; }
+    mdui-text-field { min-width:0; max-width:100%; }
+    .city-flight-columns,.city-flight-column,.epg-card,.epg-scroll,.road-sign-custom-list,.road-sign-custom-tools { min-width:0; max-width:100%; }
+    .legal-toolbar { flex-shrink:0; }
+}

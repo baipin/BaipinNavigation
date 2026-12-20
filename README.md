@@ -137,3 +137,5 @@ node tests/site-history.test.mjs
 運輸署以「青嶼幹線」發布的整體強風限速亦納入青馬橋條件；同一道路連續重複的標題、強風原因與限速敘述合併判讀，避免丟失上下文。獨立頁的使用說明與一般訊息清單由 `js/road-sign-guide.js` 提供，隨機清單直接使用共用訊息庫。
 
 自訂訊息可在每則內容下方選擇本地圖示及閃燈。未選圖示時文字居中，選取後左右各顯示一個；閃燈開關獨立控制四角燈，仍尊重減少動態效果偏好。舊預設自動補為 `icon: none`、`flash: false`，不改變原有外觀，兩項設定隨預設同步及匯入匯出。風速欄位以 value 屬性及元件值預填 41（或已保存的門檻）。
+
+香港機場航班獨立頁：`/airport-flights.html`。首頁、放大對話框及內頁共用 `js/airport-board.js` 與 `airport-flights.css`，每 30 秒於可見時更新。香港時間 20:00 起另請求翌日抵達與離港資料，跨日列顯示日期；翌日來源失敗仍保留當日航班。資料路由沿用 `/api/sync?content=airport-flights`，不增加 Serverless Function。
