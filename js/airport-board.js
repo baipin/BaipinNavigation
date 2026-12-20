@@ -19,7 +19,10 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
         const routeMeta=document.createElement('small');routeMeta.textContent=(row.no||'--')+'  ·  '+(row.date||'--');route.append(from,path,to,routeMeta);content.append(route);
         const status=String(row.status||'').trim(),parsed=status.match(/(\d{2}:\d{2})(?:\s*\((\d{2}\/\d{2}\/\d{4})\))?/),statusInfo=window.naviFlightStatus(status,sc),flightStatus=statusInfo.text;
         const clockMinutes=value=>{const match=String(value||'').match(/(\d{2}):(\d{2})/);return match?Number(match[1])*60+Number(match[2]):null;};
-        const scheduledMinutes=clockMinutes(row.time),reportedMinutes=clockMinutes(parsed?.[1]);
+        const dateMinutes=(date,time)=>{const minutes=clockMinutes(time);if(minutes===null)return null;const match=String(date||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return match?Date.UTC(Number(match[1]),Number(match[2])-1,Number(match[3]),0,minutes):minutes;};
+        const reportedDate=parsed?.[2]?parsed[2].split('/').reverse().join('-'):row.date;
+        let scheduledMinutes=dateMinutes(row.date,row.time),reportedMinutes=dateMinutes(reportedDate,parsed?.[1]);
+        if(scheduledMinutes!==null&&reportedMinutes!==null&&reportedMinutes<scheduledMinutes&&typeof scheduledMinutes==='number'&&scheduledMinutes<2000)reportedMinutes+=24*60;
         const delayed=scheduledMinutes!==null&&reportedMinutes!==null&&reportedMinutes>scheduledMinutes;
         route.classList.toggle('is-delayed',delayed);path.classList.toggle('is-delayed',delayed);routeMeta.classList.toggle('is-delayed',delayed);route.classList.add('airport-flight-state-'+statusInfo.state);
         const actual=/\b(?:Arr|At|Dep)\b|已抵達|已到達|已起飛|已登機|抵達|到達|起飛/i.test(status);
