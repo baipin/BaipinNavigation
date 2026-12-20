@@ -29,7 +29,8 @@ async function refresh(){if(pending||document.hidden||(!full&&window.naviWidgets
 grid.addEventListener('click',event=>{const button=event.target.closest('[data-journey-map-select]');if(button)void mapController?.select(button.dataset.journeyMapSelect);});
 window.naviJourneyMonitor={refresh};window.updateCityJourneys=refresh;
 const open=document.createElement('mdui-button-icon');open.icon='open_in_new';open.href='/journey-time.html';open.target='_blank';open.rel='noopener noreferrer';open.title=t('开启完整行车时间监测','開啟完整行車時間監測');open.setAttribute('aria-label',open.title);open.className='journey-open-page';
-if(!full)grid.closest('article')?.querySelector('.city-card-head')?.append(open);
+const refreshButton=document.createElement('mdui-button-icon');refreshButton.icon='refresh';refreshButton.setAttribute('data-journey-refresh','');refreshButton.setAttribute('aria-label',t('刷新行车时间','重新整理行車時間'));refreshButton.className='journey-refresh-button';
+if(!full){const head=grid.closest('article')?.querySelector('.city-card-head');if(head){const actions=document.createElement('div');actions.className='journey-actions';actions.append(open,refreshButton);head.append(actions);}}
 document.querySelector('[data-journey-refresh]')?.addEventListener('click',refresh);
 new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 void refresh();if(full)setInterval(refresh,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh();});
