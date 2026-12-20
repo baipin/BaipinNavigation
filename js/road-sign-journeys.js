@@ -29,6 +29,6 @@ export function journeyMessage({name,direction,status,time,locationCode,destinat
     const duration=String(time||'').replace(/分鐘|分钟/g,'MINS').replace(/\s+/g,' ').trim();
     const traffic=(closed?'CLOSED':congested?'CONGESTED':'SLOW TRAFFIC')+(duration?': '+duration:'');
     const english=[road||'ROAD TRAFFIC',...(destination?['TO '+destination]:[]),traffic];
-    const label=closed?'封閉':congested?'交通擠塞':'車多慢駛';
+    const label=closed?'封閉':congested?'交通擠塞':'慢車';
     return {english,chinese:[shortName,direction,label,time].filter(Boolean).join(' '),artwork:'/img/road-sign/traffic-queue.svg',artworkAlt:'車龍',artworkSingle:true,source:'traffic'};
 }
