@@ -10,7 +10,7 @@ assert.ok(generalMessages.length>1);
 assert.equal(generalMessages.length,32);
 for(let n=0;n<100;n++){
     const picked=randomGeneralMessageIndex(-1,()=>n/100);
-    assert.ok(!/^SLIPPERY ROAD/i.test(generalMessages[picked][0]));
+    assert.ok(!/^(?:SLIPPERY ROAD|TRAFFIC RESUMED NORMAL)/i.test(generalMessages[picked][0]));
     assert.notEqual(randomGeneralMessageIndex(picked,()=>n/100),picked);
 }
 assert.equal(rainfallAdvisory({rainfall:{data:[{unit:'mm',max:5}]}}).chinese,'路面濕滑，小心駕駛');
