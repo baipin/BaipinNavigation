@@ -11,7 +11,7 @@ function loadLeaflet(){
 }
 const node=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e;};
 export function installJourneyMap(host){
- const title=node('h2');const caption=node('p');const canvas=node('div');canvas.className='journey-map-canvas';canvas.setAttribute('aria-label','香港行車時間顯示器地圖');const status=node('p');status.className='journey-map-status';status.setAttribute('role','status');const controls=node('div');controls.className='journey-map-region-controls';const switches=node('div');switches.className='journey-map-layer-switches';const legend=node('div');legend.className='journey-map-traffic-legend';legend.innerHTML='<span><i class="good"></i>暢順</span><span><i class="amber"></i>稍慢</span><span><i class="slow"></i>擠塞／封閉</span>';host.append(title,caption,controls,canvas,switches,legend,status);
+ const title=node('h2');const caption=node('p');const canvas=node('div');canvas.className='journey-map-canvas';canvas.setAttribute('aria-label','香港行車時間顯示器地圖');const status=node('p');status.className='journey-map-status';status.setAttribute('role','status');const controls=node('div');controls.className='journey-map-region-controls';const switches=node('div');switches.className='journey-map-layer-switches';const legend=node('div');legend.className='journey-map-traffic-legend';legend.innerHTML='<span><i class="good"></i>暢順</span><span><i class="amber"></i>稍慢</span><span><i class="slow"></i>擠塞／封閉</span><span><i class="unavailable"></i>暫時無法取得</span>';host.append(title,caption,controls,canvas,switches,legend,status);
  let map=null,L,rows=[],officialRoadStatus=[],pending=false,selected=null,showMarkers=true,showTraffic=true;const markers=new Map(),trafficLines=new Map();
  const sc=()=>document.documentElement.lang==='zh-CN';const t=(a,b)=>sc()?a:b;
  const names=s=>sc()?(journeySimplified[s]||s):s;
@@ -19,7 +19,7 @@ export function installJourneyMap(host){
   const button=node('button');button.type='button';button.dataset.mapRegion=key;button.dataset.labelSc=scLabel;button.dataset.labelTc=tcLabel;
   button.onclick=async()=>{await start();if(!map)return;const visible=[...markers].filter(([id])=>key==='all'||id.startsWith(key)).map(([,marker])=>marker.getLatLng());if(visible.length)map.fitBounds(L.latLngBounds(visible),{padding:[35,35],maxZoom:14});};controls.append(button);
  }
- for(const [kind,label] of [['markers','時間顯示器標記'],['traffic','路況條']]){const button=node('button',label);button.type='button';button.className='journey-map-toggle is-on';button.dataset.mapToggle=kind;button.dataset.labelSc=kind==='markers'?'时间显示器标记':'路况条';button.dataset.labelTc=label;button.setAttribute('aria-pressed','true');button.onclick=()=>{if(kind==='markers')showMarkers=!showMarkers;else showTraffic=!showTraffic;button.classList.toggle('is-on',kind==='markers'?showMarkers:showTraffic);button.setAttribute('aria-pressed',String(kind==='markers'?showMarkers:showTraffic));paint();};switches.append(button);}
+ for(const [kind,label,icon] of [['markers','時間顯示器標記','location_on'],['traffic','路況條','traffic']]){const button=node('button');button.type='button';button.className='journey-map-toggle is-on';button.innerHTML=`<span class="material-icons" aria-hidden="true">${icon}</span>`;button.title=label;button.setAttribute('aria-label',label);button.dataset.mapToggle=kind;button.dataset.labelSc=kind==='markers'?'时间显示器标记':'路况条';button.dataset.labelTc=label;button.setAttribute('aria-pressed','true');button.onclick=()=>{if(kind==='markers')showMarkers=!showMarkers;else showTraffic=!showTraffic;button.classList.toggle('is-on',kind==='markers'?showMarkers:showTraffic);button.setAttribute('aria-pressed',String(kind==='markers'?showMarkers:showTraffic));paint();};switches.append(button);}
  function popup(id){
   const group=rows.filter(r=>r.location===id),wrap=node('div');wrap.className='journey-map-popup';wrap.append(node('strong',id+' '+names(group[0]?.name||'')));
   for(const r of group){const line=node('p','往'+names(r.destination)+' · '+names(stateLabels[r.state])+(r.minutes!==null?' · '+r.minutes+' '+t('分钟','分鐘'):''));line.className=r.state;wrap.append(line);}
@@ -27,7 +27,7 @@ export function installJourneyMap(host){
  }
  function paint(){
   title.textContent=t('显示器地图','顯示器地圖');caption.textContent=t('点选标记查看该显示器的全部方向。绿：畅顺；黄：稍慢；红：较慢／挤塞／封闭；灰：资料不可用。每个标记按该显示器最繁忙的方向着色。','點選標記查看該顯示器的全部方向。綠：暢順；黃：稍慢；紅：較慢／擠塞／封閉；灰：資料不可用。每個標記按該顯示器最繁忙的方向着色。');
-  controls.querySelectorAll('button').forEach(button=>button.textContent=t(button.dataset.labelSc,button.dataset.labelTc));switches.querySelectorAll('button').forEach(button=>button.textContent=t(button.dataset.labelSc,button.dataset.labelTc));
+  controls.querySelectorAll('button').forEach(button=>button.textContent=t(button.dataset.labelSc,button.dataset.labelTc));switches.querySelectorAll('button').forEach(button=>{const label=t(button.dataset.labelSc,button.dataset.labelTc);button.title=label;button.setAttribute('aria-label',label);});
   if(!map)return;
   const active=new Set([...Object.keys(journeyLocationInfo),...rows.map(r=>r.location)]);
   for(const [id,marker] of markers)if(!active.has(id)){marker.remove();markers.delete(id);}
