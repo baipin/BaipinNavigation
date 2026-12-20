@@ -88,7 +88,10 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
             layer.style.top=(top+header)+'px';
             layer.style.height=height+'px';
             const offset=incoming[0].offsetTop-next-header;
+            // Offscreen rows may never have been measured by the observer.
+            measureFlightRows(incoming);
             for(const row of incoming){
+                row.classList.add('flight-turning-in');
                 const copy=row.cloneNode(true);
                 copy.removeAttribute('data-flight-detail');
                 copy.removeAttribute('data-flight-time');
@@ -98,7 +101,19 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
             layer.firstElementChild.style.marginTop=offset+'px';
             current.forEach(row=>row.classList.add('flight-turning-out'));
             list.append(layer);
-            list.classList.add('is-auto-paging');
+            // cloneNode copies markup but not the marquee's playback position.
+            // Run both tracks together so removing the preview keeps the same frame.
+            const tracks=row=>row.querySelectorAll('.is-marquee .city-flight-code-track');
+            const playback=[];
+            incoming.forEach((row,i)=>{
+                const copies=tracks(layer.children[i]);
+                tracks(row).forEach((track,j)=>{
+                    const original=track.getAnimations()[0];
+                    const preview=copies[j].getAnimations()[0];
+                    if(original&&preview)playback.push([preview,original.currentTime]);
+                });
+            });
+            for(const [preview,time] of playback)preview.currentTime=time;
             const flips=[];
             const flip=(rows,entering)=>rows.forEach((row,i)=>{
                 Array.from(row.children).forEach((cell,j)=>{
@@ -114,18 +129,22 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
             });
             flip(current,false);
             flip(Array.from(layer.children),true);
-            const cleanup=()=>{
+            const releaseRows=()=>incoming.forEach(row=>row.classList.remove('flight-turning-in'));
+            const cleanup=(completed=false)=>{
                 flips.forEach(animation=>animation.cancel());
                 current.forEach(row=>row.classList.remove('flight-turning-out'));
                 layer.remove();
-                list.classList.remove('is-auto-paging');
+                if(completed){
+                    list.scrollTop=next;
+                    // Keep playback running until IntersectionObserver takes over.
+                    requestAnimationFrame(()=>requestAnimationFrame(releaseRows));
+                }else releaseRows();
                 pageTurns.delete(list);
             };
             pageTurns.set(list,cleanup);
             Promise.all(flips.map(animation=>animation.finished)).then(()=>{
                 if(pageTurns.get(list)!==cleanup)return;
-                cleanup();
-                list.scrollTop=next;
+                cleanup(true);
             },()=>{if(pageTurns.get(list)===cleanup)cleanup();});
         };
         const installFlightAutoScroll=()=>{
@@ -156,22 +175,25 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
             cityFlightRowObserver.disconnect();cityFlightVisibleRows.clear();
             document.querySelectorAll('#city-flights [data-flight-time]').forEach(row=>{row.classList.remove('flight-row-visible');cityFlightRowObserver.observe(row);});
         };
+        const measureFlightRows=rows=>{
+            const reads=[];
+            for(const row of rows){
+                if(!row.isConnected)continue;
+                for(const cell of row.querySelectorAll('.city-flight-codes.is-marquee,.city-flight-scroll')){
+                    const group=cell.querySelector('.city-flight-code-group');if(!group)continue;
+                    reads.push({cell,width:group.getBoundingClientRect().width,available:cell.clientWidth});
+                }
+            }
+            for(const {cell,width,available} of reads){
+                if(cell.classList.contains('city-flight-scroll'))cell.classList.toggle('is-marquee',width-18>available);
+                const duration=(width/30)+'s';if(cell.style.getPropertyValue('--flight-code-duration')!==duration)cell.style.setProperty('--flight-code-duration',duration);
+            }
+        };
         const cityMeasureFlightMarquees=()=>{
             if(cityFlightMeasureFrame)return;
             cityFlightMeasureFrame=requestAnimationFrame(()=>{
                 cityFlightMeasureFrame=0;
-                const reads=[];
-                for(const row of cityFlightVisibleRows){
-                    if(!row.isConnected)continue;
-                    for(const cell of row.querySelectorAll('.city-flight-codes.is-marquee,.city-flight-scroll')){
-                        const group=cell.querySelector('.city-flight-code-group');if(!group)continue;
-                        reads.push({cell,width:group.getBoundingClientRect().width,available:cell.clientWidth});
-                    }
-                }
-                for(const {cell,width,available} of reads){
-                    if(cell.classList.contains('city-flight-scroll'))cell.classList.toggle('is-marquee',width-18>available);
-                    const duration=(width/30)+'s';if(cell.style.getPropertyValue('--flight-code-duration')!==duration)cell.style.setProperty('--flight-code-duration',duration);
-                }
+                measureFlightRows(cityFlightVisibleRows);
             });
         };
         const cityPrepareFlightColumns = () => {

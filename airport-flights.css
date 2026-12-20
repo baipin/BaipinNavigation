@@ -31,7 +31,7 @@
         .city-flight-codes.is-marquee .city-flight-code-track { animation:flight-codes-marquee var(--flight-code-duration,12s) linear infinite; }
         @keyframes flight-codes-marquee { to { transform:translateX(-50%); } }
         .city-flight-row .city-flight-code-track { animation-play-state:paused!important; }
-        .city-flight-row.flight-row-visible .city-flight-code-track { animation-play-state:running!important; }
+        .city-flight-row:is(.flight-row-visible,.flight-turning-in) .city-flight-code-track { animation-play-state:running!important; }
         #city-flights.flight-board-paused .city-flight-code-track { animation-play-state:paused!important; }
         .city-flight-row .city-flight-status { grid-column:2 / -1; max-width:none; white-space:normal; overflow:visible; text-overflow:clip; text-align:left; overflow-wrap:anywhere; font-size:.7rem; }
         .city-flight-table-head { position:sticky; top:0; z-index:1; min-height:26px; background:#e2eeeb; font-size:.63rem; font-weight:600; }
@@ -144,9 +144,6 @@
     overflow:hidden;
     pointer-events:none;
     overflow-anchor:none;
-}
-#city-flights .city-flight-list.is-auto-paging .city-flight-code-track {
-    animation-play-state:paused!important;
 }
 #city-flights .city-flight-list > .flight-turning-out,
 #city-flights .flight-next-page > .city-flight-row {
