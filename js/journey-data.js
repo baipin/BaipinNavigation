@@ -28,7 +28,9 @@ export function segmentSpeeds(data,now=Date.now()){
  return {at,speeds};
 }
 export function tunnelRows(data,now=Date.now()){
- const {at,speeds}=segmentSpeeds(data,now);
+ return tunnelsFromSpeeds(segmentSpeeds(data,now));
+}
+export function tunnelsFromSpeeds({at,speeds}){
  return tunnels.flatMap(([id,name,english,north,south])=>[['kowloon',north,'往九龍','TO KOWLOON'],['hongkong',south,'往香港','TO HONG KONG ISLAND']].map(([direction,segment,directionName,directionEnglish])=>{
   const speed=speeds[segment]??null;
   // Site-derived categories, not the retired dashboard saturation field.

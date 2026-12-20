@@ -7,15 +7,20 @@ const simple=value=>sc()?(journeySimplified[value]||value):value;
 const grid=document.getElementById('city-journey-grid');
 const full=!!document.body.dataset.journeyPage;
 let data=null,pending=false,mapController=null,currentRows=[];
+let trafficEnabled=full;
+try{if(full)trafficEnabled=localStorage.getItem('journey.map.traffic')!=='off';}catch{}
 if(full){const workspace=document.createElement('div');workspace.className='journey-workspace';const list=document.createElement('div');list.className='journey-list-pane';list.setAttribute('aria-label',t('行车时间列表','行車時間列表'));const host=document.createElement('section');host.className='journey-map-section';grid.before(workspace);workspace.append(list,host);list.append(grid);
  let attempt=0;
  async function loadMap(){
   host.textContent=t('正在载入地图…','正在載入地圖…');
   try{
-   const url='./journey-map.js?v=18'+(attempt++?'&retry='+attempt:'');
+   const url='./journey-map.js?v=19'+(attempt++?'&retry='+attempt:'');
    const {installJourneyMap}=await import(url);
    host.replaceChildren();
-   mapController=installJourneyMap(host);
+   mapController=installJourneyMap(host,enabled=>{
+    trafficEnabled=enabled;
+    if(enabled&&!data?.roadStatus)void refresh();
+   });
    mapController.update(currentRows,data?data.roadStatus||{}:null);
   }catch{
    const retry=document.createElement('button');
@@ -44,7 +49,9 @@ function render(){
  document.dispatchEvent(new CustomEvent('city-feed-source-update',{detail:{kind:'traffic',success:true}}));
  const live=document.getElementById('city-traffic-live');if(live){live.className='city-live online';live.textContent=t('在线','在線');}
 }
-async function refresh(){if(pending||document.hidden||(!full&&window.naviWidgets&&!window.naviWidgets.enabled('journeys')))return;pending=true;try{const response=await fetch('/api/sync?content=road-sign-data',{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('traffic');data=await response.json();render();}catch{if(data)data.roadStatus={};mapController?.update(currentRows,{});grid.innerHTML=`<div class="city-card-caption">${t('行车资料暂不可用，请稍后刷新。','行車資料暫不可用，請稍後重新整理。')}</div>`;tunnels.replaceChildren();const live=document.getElementById('city-traffic-live');if(live){live.className='city-live offline';live.textContent=t('离线','離線');}}finally{pending=false;}}
+async function refresh(){if(pending||document.hidden||(!full&&window.naviWidgets&&!window.naviWidgets.enabled('journeys')))return;pending=true;
+ const view=trafficEnabled?'map':'summary';
+ try{const response=await fetch('/api/sync?content=road-sign-data&view='+view,{signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('traffic');data=await response.json();render();}catch{if(data)data.roadStatus={};mapController?.update(currentRows,{});grid.innerHTML=`<div class="city-card-caption">${t('行车资料暂不可用，请稍后刷新。','行車資料暫不可用，請稍後重新整理。')}</div>`;tunnels.replaceChildren();const live=document.getElementById('city-traffic-live');if(live){live.className='city-live offline';live.textContent=t('离线','離線');}}finally{pending=false;if(view==='summary'&&trafficEnabled)void refresh();}}
 grid.addEventListener('click',event=>{const button=event.target.closest('[data-journey-map-select]');if(button)void mapController?.select(button.dataset.journeyMapSelect);});
 window.naviJourneyMonitor={refresh};window.updateCityJourneys=refresh;
 const open=document.createElement('mdui-button-icon');open.icon='open_in_new';open.href='/journey-time.html';open.target='_blank';open.rel='noopener noreferrer';open.title=t('开启完整行车时间监测','開啟完整行車時間監測');open.setAttribute('aria-label',open.title);open.className='journey-open-page';

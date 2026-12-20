@@ -28,7 +28,7 @@ export function roadSegments(feed,roadPaths,now=Date.now()){
  return {groups,captured:at};
 }
 
-export function installJourneyMap(host){
+export function installJourneyMap(host,onTrafficChange){
  const title=node('h2');const caption=node('p');const canvas=node('div');canvas.className='journey-map-canvas';canvas.setAttribute('aria-label','香港行車時間顯示器地圖');const status=node('p');status.className='journey-map-status';status.setAttribute('role','status');const controls=node('div');controls.className='journey-map-region-controls';const switches=node('div'),key=node('div');
  switches.className='journey-map-layers';
  key.className='journey-map-key';
@@ -45,6 +45,13 @@ export function installJourneyMap(host){
   try{input.checked=localStorage.getItem(storageKey)!=='off';}catch{}
   input.onchange=()=>{
    try{localStorage.setItem(storageKey,input.checked?'on':'off');}catch{}
+   if(kind==='traffic'){
+    onTrafficChange(input.checked);
+    if(map){
+     if(input.checked&&!paths)void loadPaths();
+     else drawTraffic();
+    }
+   }
    syncLayers();
   };
   label.append(input,text);switches.append(label);
@@ -76,8 +83,10 @@ export function installJourneyMap(host){
   source.href='https://data.gov.hk/'+(sc()?'sc':'tc')+'-datasets/dataset/hk-td-sm_4-traffic-data-strategic-major-roads';source.target='_blank';source.rel='noopener noreferrer';key.append(source);
  }
  // Road geometry is optional. A slow or failed download must not block Leaflet.
- let paths=null,pathsFailed=false,attempt=0,expiry,userMoved=false;
+ let paths=null,loadingPaths=false,pathsFailed=false,attempt=0,expiry,userMoved=false;
  async function loadPaths(){
+  if(loadingPaths||!traffic.input.checked)return;
+  loadingPaths=true;
   pathsFailed=false;
   syncLayers();
   try{
@@ -87,13 +96,15 @@ export function installJourneyMap(host){
    if(!userMoved&&traffic.input.checked)fitAll();
   }catch{
    pathsFailed=true;
-  }
+  }finally{loadingPaths=false;}
   syncLayers();
  }
  function drawTraffic(){
+  if(traffic.input.checked&&captured&&captured===roads?.at&&Date.now()-captured<900000)return;
   clearTimeout(expiry);
+  captured=0;
   trafficLayer.clearLayers();
-  if(!paths)return;
+  if(!paths||!traffic.input.checked)return;
   const result=roadSegments(roads,paths);
   captured=result.captured;
   if(captured)expiry=setTimeout(()=>{drawTraffic();syncLayers();},Math.max(1,captured+900000-Date.now()));

@@ -9,7 +9,7 @@ let pending=false;
 async function refresh(){
     if(pending||document.hidden)return;pending=true;
     try{
-        const r=await fetch('/api/sync?content=road-sign-data',{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('data');const data=await r.json();
+        const r=await fetch('/api/sync?content=road-sign-data&view=sign',{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('data');const data=await r.json();
         const journeys=document.getElementById('city-journey-grid');journeys.replaceChildren();
         for(const item of journeyRows(data.journeys)){
             if(!['slow','amber','congested','closed'].includes(item.state))continue;

@@ -33,4 +33,4 @@ for(const file of ['../index.html','../js/road-sign-page.js']){
  const text=await readFile(new URL(file,import.meta.url),'utf8');
 assert.match(text,/road-sign\.js\?v=tunnel-speed-v35/);
 }
-assert.match(await readFile(new URL('../road-sign.html',import.meta.url),'utf8'),/road-sign-page\.js\?v=tunnel-speed-v29/);
+assert.match(await readFile(new URL('../road-sign.html',import.meta.url),'utf8'),/road-sign-page\.js\?v=tunnel-speed-v30/);
