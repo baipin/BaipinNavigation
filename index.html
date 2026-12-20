@@ -436,11 +436,25 @@
         #city-flights .city-card-title { color:inherit; letter-spacing:.04em; }
         #city-flights .city-card-caption,#city-flights .city-flight-note { color:#55706d; }
         #city-flights .city-refresh-btn { color:inherit; background:transparent; }
-        .city-flight-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; min-width:0; }
+        #city-flights { container-type:inline-size; }
+        .city-flight-columns { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; min-width:0; }
+        @container (min-width:900px) { .city-flight-columns { grid-template-columns:repeat(2,minmax(0,1fr)); } }
         .city-flight-column { min-width:0; background:rgba(235,248,246,.72); border:1px solid rgba(40,96,90,.22); }
         .city-flight-column-title { padding:8px 10px; border-bottom:2px solid rgba(101,212,190,.55); color:inherit; font-size:.7rem; font-weight:800; letter-spacing:.08em; }
-        .city-flight-list { display:grid; gap:0; max-height:380px; overflow:auto; padding:0; scrollbar-width:thin; scrollbar-color:rgba(40,96,90,.55) transparent; }
-        .city-flight-row { display:grid; grid-template-columns:58px minmax(90px,1fr) 42px minmax(72px,auto); gap:8px; align-items:center; min-height:43px; padding:5px 8px; border-bottom:1px solid rgba(40,96,90,.14); background:rgba(255,255,255,.35); font-size:.68rem; line-height:1.2; }
+        .city-flight-list { display:block; max-height:380px; overflow-y:auto; overflow-x:hidden; padding:0; scrollbar-width:thin; scrollbar-color:rgba(40,96,90,.55) transparent; }
+        .city-flight-row { display:grid; grid-template-columns:3.4em 5.7em minmax(0,1fr) 3.6em; gap:6px; align-items:center; min-height:48px; box-sizing:border-box; padding:9px 10px; border-bottom:1px solid rgba(40,96,90,.14); background:rgba(255,255,255,.35); font-size:.75rem; line-height:1.4; }
+        .city-flight-row > * { min-width:0; }
+        .city-flight-row > strong { white-space:nowrap; }
+        .city-flight-place { overflow-wrap:anywhere; }
+        .city-flight-codes { display:grid; grid-template-areas:'code'; min-width:0; height:1.5em; overflow:hidden; }
+        .city-flight-row .city-flight-codes b { grid-area:code; white-space:nowrap; overflow:visible; text-overflow:clip; opacity:0; transform:translateY(100%); }
+        .city-flight-row .city-flight-codes b.is-active { opacity:1; transform:translateY(0); }
+        .city-flight-codes.is-ready b { transition:transform .4s ease,opacity .4s ease; }
+        .city-flight-row .city-flight-status { grid-column:2 / -1; max-width:none; white-space:normal; overflow:visible; text-overflow:clip; text-align:left; overflow-wrap:anywhere; font-size:.7rem; }
+        .city-flight-table-head { position:sticky; top:0; z-index:1; min-height:32px; background:#e2eeeb; font-size:.65rem; font-weight:600; }
+        .mdui-theme-dark .city-flight-table-head { background:#152a2c; }
+        .city-flight-table-head > :last-child { text-align:center; }
+        @media(prefers-reduced-motion:reduce) { .city-flight-codes.is-ready b { transition:none; } }
         .city-flight-row > strong { color:inherit; font-size:.74rem; font-variant-numeric:tabular-nums; }
         .city-flight-row span:first-child { min-width:0; }
         .city-flight-row > span:nth-child(2) b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -4365,6 +4379,18 @@ function setBackgroundToCookie(value) {
             if(!response.ok) throw Error('Hong Kong Airport flight API unavailable');
             return cityFlightAwareWriteCache(await response.json());
         };
+        const cityAirportNames={
+            NRT:['东京成田','東京成田'],HND:['东京羽田','東京羽田'],KIX:['大阪关西','大阪關西'],NGO:['名古屋','名古屋'],FUK:['福冈','福岡'],CTS:['札幌','札幌'],OKA:['冲绳','沖繩'],ICN:['首尔仁川','首爾仁川'],GMP:['首尔金浦','首爾金浦'],PUS:['釜山','釜山'],TPE:['台北桃园','台北桃園'],TSA:['台北松山','台北松山'],KHH:['高雄','高雄'],RMQ:['台中','台中'],PEK:['北京首都','北京首都'],PKX:['北京大兴','北京大興'],PVG:['上海浦东','上海浦東'],SHA:['上海虹桥','上海虹橋'],CAN:['广州','廣州'],SZX:['深圳','深圳'],CTU:['成都双流','成都雙流'],TFU:['成都天府','成都天府'],CKG:['重庆','重慶'],HGH:['杭州','杭州'],XMN:['厦门','廈門'],FOC:['福州','福州'],NKG:['南京','南京'],WUH:['武汉','武漢'],XIY:['西安','西安'],TAO:['青岛','青島'],KMG:['昆明','昆明'],HAK:['海口','海口'],SYX:['三亚','三亞'],TSN:['天津','天津'],DLC:['大连','大連'],SIN:['新加坡','新加坡'],BKK:['曼谷素万那普','曼谷素萬那普'],DMK:['曼谷廊曼','曼谷廊曼'],HKT:['布吉','布吉'],CNX:['清迈','清邁'],MNL:['马尼拉','馬尼拉'],CEB:['宿务','宿霧'],KUL:['吉隆坡','吉隆坡'],PEN:['槟城','檳城'],BKI:['亚庇','亞庇'],SGN:['胡志明市','胡志明市'],HAN:['河内','河內'],DAD:['岘港','峴港'],CGK:['雅加达','雅加達'],DPS:['巴厘岛','峇里島'],SUB:['泗水','泗水'],DEL:['德里','德里'],BOM:['孟买','孟買'],BLR:['班加罗尔','班加羅爾'],DAC:['达卡','達卡'],CMB:['科伦坡','科倫坡'],KTM:['加德满都','加德滿都'],DXB:['迪拜','杜拜'],DOH:['多哈','多哈'],AUH:['阿布扎比','阿布扎比'],IST:['伊斯坦布尔','伊斯坦堡'],ADD:['亚的斯亚贝巴','亞的斯亞貝巴'],JNB:['约翰内斯堡','約翰內斯堡'],LHR:['伦敦希思罗','倫敦希思羅'],LGW:['伦敦盖特威克','倫敦蓋特威克'],CDG:['巴黎戴高乐','巴黎戴高樂'],FRA:['法兰克福','法蘭克福'],AMS:['阿姆斯特丹','阿姆斯特丹'],ZRH:['苏黎世','蘇黎世'],MUC:['慕尼黑','慕尼黑'],FCO:['罗马','羅馬'],MAD:['马德里','馬德里'],HEL:['赫尔辛基','赫爾辛基'],JFK:['纽约肯尼迪','紐約甘迺迪'],EWR:['纽约纽瓦克','紐約紐瓦克'],LAX:['洛杉矶','洛杉磯'],SFO:['旧金山','三藩市'],ORD:['芝加哥','芝加哥'],BOS:['波士顿','波士頓'],DFW:['达拉斯','達拉斯'],SEA:['西雅图','西雅圖'],YVR:['温哥华','溫哥華'],YYZ:['多伦多','多倫多'],SYD:['悉尼','悉尼'],MEL:['墨尔本','墨爾本'],BNE:['布里斯班','布里斯本'],PER:['珀斯','珀斯'],AKL:['奥克兰','奧克蘭']
+        };
+        const cityAirportPlace=(code,sc)=>cityAirportNames[code]?cityAirportNames[code][sc?0:1]+' '+code:code;
+        setInterval(()=>{
+            if(document.hidden||!window.naviWidgets.enabled('flights'))return;
+            document.querySelectorAll('.city-flight-codes').forEach(cell=>{
+                const codes=[...cell.children];if(codes.length<2)return;
+                const index=codes.findIndex(code=>code.classList.contains('is-active'));
+                cell.classList.add('is-ready');codes[index]?.classList.remove('is-active');codes[(index+1)%codes.length].classList.add('is-active');
+            });
+        },4000);
         const cityPrepareFlightColumns = () => {
             const oldList = document.getElementById('city-flight-list');
             if (!oldList || document.getElementById('city-flight-arrivals-list')) return;
@@ -4390,9 +4416,15 @@ function setBackgroundToCookie(value) {
                 const data = await cityOfficialFlightsFetch();
                 const arrivals = data.arrivals || [];
                 const departures = data.departures || [];
-                const renderFlight = (row) => `<div class="city-flight-row"><strong>${cityEsc(row.time || '--')}</strong><span><b>${cityEsc(row.no || '--')}</b><small>${cityEsc(row.type || '--')} · ${cityEsc(row.place || '--')}</small></span><span class="city-flight-gate">${cityEsc(row.gate || '')}</span><span class="city-flight-status">${cityEsc(row.status || '--')}</span></div>`;
-                arrivalsList.innerHTML = arrivals.length ? arrivals.slice(0, 12).map(renderFlight).join('') : '<div class="city-card-caption">暫無抵達航班</div>';
-                departuresList.innerHTML = departures.length ? departures.slice(0, 12).map(renderFlight).join('') : '<div class="city-card-caption">暫無出發航班</div>';
+                const sc=cityCurrentLanguage()==='sc';
+                const heading=`<div class="city-flight-row city-flight-table-head"><span>${sc?'时间':'時間'}</span><span>航班</span><span>${sc?'城市 / 机场':'城市 / 機場'}</span><span>${sc?'位置':'位置'}</span></div>`;
+                const renderFlight = (row) => {
+                    const codes=String(row.no||'--').split(/\s*\/\s*/);
+                    const location=String(row.place||'--').split(/\s*\/\s*/).map(code=>cityAirportPlace(code,sc)).join(' / ');
+                    return `<div class="city-flight-row"><strong>${cityEsc(row.time||'--')}</strong><span class="city-flight-codes" aria-label="${cityEsc(codes.join(' / '))}" title="${cityEsc(codes.join(' / '))}">${codes.map((code,i)=>`<b class="${i===0?'is-active':''}">${cityEsc(code)}</b>`).join('')}</span><span class="city-flight-place">${cityEsc(location)}</span><span class="city-flight-gate">${cityEsc(row.gate||'—')}</span><span class="city-flight-status">${cityEsc(row.status||'--')}</span></div>`;
+                };
+                arrivalsList.innerHTML = heading+(arrivals.length ? arrivals.slice(0,12).map(renderFlight).join('') : '<div class="city-card-caption">暫無抵達航班</div>');
+                departuresList.innerHTML = heading+(departures.length ? departures.slice(0,12).map(renderFlight).join('') : '<div class="city-card-caption">暫無出發航班</div>');
                 document.getElementById('city-flight-note').textContent = `香港国际机场官方资料 · ${new Date(data.fetchedAt).toLocaleTimeString('zh-HK', { hour:'2-digit', minute:'2-digit', hour12:false })}`;
             } catch (error) {
                 arrivalsList.innerHTML = '<div class="city-card-caption">航班資料暫時不可用</div>';
