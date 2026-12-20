@@ -69,3 +69,8 @@ body[data-road-sign-page] #road-sign-widget .road-sign-board { height:clamp(240p
 .road-sign-custom-tools select { flex:1; min-width:0; max-width:100%; padding:9px 12px; border:1px solid rgba(128,128,128,.45); border-radius:8px; background:transparent; color:inherit; font:inherit; color-scheme:light; }
 .mdui-theme-dark .road-sign-custom-tools select { color-scheme:dark; }
 .road-sign-custom-preview { width:36px; height:36px; object-fit:contain; }.road-sign-custom-preview[hidden] { display:none; }
+/* Loading alternates diagonal pairs: TL+BR, then TR+BL, every 300 ms. */
+.is-loading .road-sign-lamp { background:#ffb62e; box-shadow:0 0 12px #ffb62e99; animation:road-sign-loading-flash .6s steps(1,end) infinite; }
+.is-loading .road-sign-lamp:nth-of-type(2),.is-loading .road-sign-lamp:nth-of-type(3) { animation-delay:-.3s; }
+@keyframes road-sign-loading-flash { 0%,100% { opacity:1; } 50% { opacity:.12; box-shadow:none; } }
+@media(prefers-reduced-motion:reduce) { .is-loading .road-sign-lamp { animation:none; } }

@@ -2,7 +2,7 @@
 // widgets. The LED, message selection, artwork and fullscreen implementation
 // are all owned by road-sign.js, rather than duplicated on this page.
 window.naviWidgets={enabled:()=>true};
-await import('./road-sign.js?v=loading-v28');
+await import('./road-sign.js?v=loading-v29');
 const add=(parent,tag,cls,value)=>{const node=document.createElement(tag);node.className=cls;node.textContent=value||'';parent.append(node);return node;};
 let pending=false;
 async function refresh(){

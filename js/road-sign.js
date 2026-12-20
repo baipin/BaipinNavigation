@@ -3,7 +3,7 @@ import {activeSignWarnings,generalMessages,warningMessage,rainfallAdvisory,stron
 import {transportMessages} from './road-sign-transport.js?v=9';
 import {holidayMessages} from './road-sign-holidays.js?v=2';
 import {ledTraditional} from './road-sign-text.js';
-import {mountRoadSign} from './road-sign-template.js?v=2';
+import {mountRoadSign} from './road-sign-template.js?v=3';
 import {loadSignPreferences,signPreferenceKey} from './road-sign-preferences.js?v=2';
 import {installSignSettings} from './road-sign-settings.js?v=4';
 import {clearSignCalendar,refreshSignCalendar,signCalendarMessages} from './road-sign-calendar.js';
@@ -43,6 +43,7 @@ function render(){
     const wind=strongWindAdvisory(summary,Date.now(),windReadings,preferences.windThreshold);
     const custom=preferences.custom.map(customSignMessage);
     const queue=[...warnings,...(wind?[wind]:[]),...(rain?[rain]:[]),...transportMessages(),...(Date.now()<advisoriesExpire?advisories:[]),...holidayMessages(),...signCalendarMessages(),...custom,...(loaded?[generalSignMessage(generalRow)]:[])].filter(item=>preferences.enabled[item.source]),current=queue[index%Math.max(1,queue.length)],warning=current?.warning;
+    board.classList.toggle('is-loading',!current&&!loaded&&!failed);
     currentWarning=warning||null;
     currentSource=current?.source||null;
     board.classList.toggle('road-sign-text-only',!current||current?.textOnly||(currentSource==='general'&&!current.artwork));
