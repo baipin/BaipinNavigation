@@ -7,3 +7,5 @@
 .journey-actions mdui-button-icon { color:inherit; }
 .journey-actions mdui-button-icon::part(button) { color:inherit; background:transparent; }
 .journey-open-page,.journey-refresh-button { color:inherit!important; }
+.journey-refresh-button.is-loading::part(icon) { animation:journey-refresh-spin 900ms linear infinite; }
+@keyframes journey-refresh-spin { to { transform:rotate(360deg); } }
