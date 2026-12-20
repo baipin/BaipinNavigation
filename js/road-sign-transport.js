@@ -1,6 +1,6 @@
 // Read actual states rendered by the existing official-data widgets. Do not
 // interpret unavailable data or MTR non-service hours as a service incident.
-import {journeyMessage} from './road-sign-journeys.js?v=3';
+import {journeyMessage} from './road-sign-journeys.js?v=4';
 export function transportMessages(root=document){
     const text=node=>(node?.dataset?.signText||node?.textContent)?.replace(/\s+/g,' ').trim()||'';
     const messages=[];

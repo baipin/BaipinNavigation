@@ -11,7 +11,7 @@ export function warningMessage(warning,simple=false){
     const rain={WRAINA:['AMBER','黃色','黄色'],WRAINR:['RED','紅色','红色'],WRAINB:['BLACK','黑色','黑色']}[code];
     if(rain)return {english:[rain[0]+' RAINSTORM','WARNING','DRIVE CAREFULLY'],chinese:rain[simple?2:1]+(simple?'暴雨警告：小心驾驶':'暴雨警告：小心駕駛')};
     const cyclone=String(code).match(/^TC(10|9|8|3|1)/);
-    if(cyclone){const no=cyclone[1],names={'1':'一','3':'三','8':'八','9':'九','10':'十'};return {artwork:'/img/road-sign/warning-triangle.svg',artworkAlt:'警告',english:['TYPHOON WARNING','SIGNAL NO.'+no,'DRIVE WITH CARE'],chinese:names[no]+(simple?'号台风警告：小心驾驶':'號颱風警告：小心駕駛')};}
+    if(cyclone){const no=cyclone[1],names={'1':'一','3':'三','8':'八','9':'九','10':'十'};return {english:['TYPHOON WARNING','SIGNAL NO.'+no,'DRIVE WITH CARE'],chinese:names[no]+(simple?'号台风警告：小心驾驶':'號颱風警告：小心駕駛')};}
     const other={WHOT:['VERY HOT WEATHER WARNING','酷熱天氣警告','酷热天气警告'],WMSGNL:['STRONG MONSOON SIGNAL','強烈季候風信號','强烈季候风信号'],WFROST:['FROST WARNING','霜凍警告','霜冻警告'],WFNTSA:['SPECIAL ANNOUNCEMENT ON FLOODING IN THE NORTHERN NEW TERRITORIES','新界北部水浸特別報告','新界北部水浸特别报告'],WL:['LANDSLIP WARNING','山泥傾瀉警告','山泥倾泻警告'],WTMW:['TSUNAMI WARNING','海嘯警告','海啸警告'],WTM:['TSUNAMI WARNING','海嘯警告','海啸警告'],WTS:['THUNDERSTORM WARNING','雷暴警告','雷暴警告']}[code];
     return {english:[other?.[0]||'WEATHER WARNING','IS NOW ISSUED'],chinese:(other?.[simple?2:1]||warning.name||code)+(simple?'经已发出':'經已發出')};
 }

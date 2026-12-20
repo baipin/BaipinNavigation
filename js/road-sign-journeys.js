@@ -14,5 +14,5 @@ export function journeyMessage({name,direction,status,time},simple=false){
     const traffic=(congested?'CONGESTED':'SLOW TRAFFIC')+(duration?': '+duration:'');
     const english=[road||'ROAD TRAFFIC',...(destination?['TO '+destination]:[]),traffic];
     const label=congested?(simple?'交通挤塞':'交通擠塞'):(simple?'车多慢驶':'車多慢駛');
-    return {english,chinese:[shortName,direction,label,time].filter(Boolean).join(' '),symbol:'traffic',source:'traffic'};
+    return {english,chinese:[shortName,direction,label,time].filter(Boolean).join(' '),artwork:'/img/road-sign/traffic-queue.svg',artworkAlt:'車龍',artworkSingle:true,source:'traffic'};
 }

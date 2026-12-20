@@ -30,6 +30,7 @@ assert.equal(strongWindAdvisory({WMSGNL:{code:'WMSGNL',actionCode:'CANCEL'}},fal
 assert.equal(strongWindAdvisory({},false,now),null);
 assert.deepEqual(warningMessage({code:'WRAINR'}).english,['RED RAINSTORM','WARNING','DRIVE CAREFULLY']);
 assert.equal(warningMessage({code:'TC8NE'}).chinese,'八號颱風警告：小心駕駛');
+assert.equal(warningMessage({code:'TC8NE'}).artwork,undefined);
 assert.equal(warningMessage({code:'WMSGNL'},true).chinese,'强烈季候风信号经已发出');
 assert.equal(warningMessage({code:'WTS'}).english.at(-1),'IS NOW ISSUED');
 assert.equal(warningMessage({code:'WCOLD',name:'寒冷天氣警告'}).chinese,'寒冷天氣警告經已發出');

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 230" role="img" aria-label="車龍">
+  <defs>
+    <g id="car" fill="#ffad1f">
+      <path fill-rule="evenodd" d="M14 67 29 26Q33 15 49 15H154Q170 15 175 28L188 67 199 83Q203 90 203 99V123Q203 128 195 128V145Q195 151 187 151H175Q168 151 168 145V129H35V145Q35 151 27 151H16Q9 151 9 144V129Q2 129 2 122V98Q2 88 7 80ZM30 63Q100 56 172 63L160 33Q158 26 150 26H53Q44 26 42 33ZM82 94Q72 94 72 102Q72 110 82 110H116Q126 110 126 102Q126 94 116 94Z"/>
+    </g>
+  </defs>
+  <use href="#car" transform="translate(181 32) scale(.43)"/>
+  <use href="#car" transform="translate(111 46) scale(.66)"/>
+  <use href="#car" transform="translate(6 77)"/>
+</svg>
