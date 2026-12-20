@@ -4539,7 +4539,7 @@ function setBackgroundToCookie(value) {
                 });
                 requestAnimationFrame(cityMeasureFlightMarquees);
                 const stamp=new Date(data.updatedAt||data.fetchedAt).toLocaleString(sc?'zh-CN':'zh-HK',{timeZone:'Asia/Hong_Kong',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
-                document.getElementById('city-flight-note').textContent = (sc?'香港国际机场 · 抵达含近两小时，离港显示未出发航班 · 来源更新 ':'香港國際機場 · 抵達含近兩小時，離港顯示未出發航班 · 來源更新 ')+stamp;
+                document.getElementById('city-flight-note').textContent = (sc?'香港国际机场 · 来源更新 ':'香港國際機場 · 來源更新 ')+stamp;
             } catch (error) {
                 arrivalsList.innerHTML = '<div class="city-card-caption">航班資料暫時不可用</div>';
                 departuresList.innerHTML = '<div class="city-card-caption">航班資料暫時不可用</div>';
