@@ -57,7 +57,7 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
             autoScrollTimer=setInterval(()=>{
                 if(!toggle.checked||document.hidden||autoScrollAnimating)return;
                 const targets=lists().filter(list=>list.scrollHeight>list.clientHeight+8);if(!targets.length)return;
-                autoScrollAnimating=true;targets.forEach(list=>{const row=list.querySelector('.city-flight-row:not(.city-flight-table-head)');const step=row?.getBoundingClientRect().height||42;const next=list.scrollTop+step;list.scrollTo({top:next>=list.scrollHeight-list.clientHeight-4?0:next,behavior:'smooth'});});
+                autoScrollAnimating=true;targets.forEach(list=>{const step=Math.max(42,list.clientHeight-8);const next=list.scrollTop+step;list.scrollTo({top:next>=list.scrollHeight-list.clientHeight-4?0:next,behavior:'smooth'});});
                 setTimeout(()=>{autoScrollAnimating=false;},1100);
             },7000);
         };
