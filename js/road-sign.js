@@ -1,6 +1,6 @@
 import {customSignMessage} from './road-sign-custom.js';
 import {activeSignWarnings,generalMessages,warningMessage,rainfallAdvisory,strongWindAdvisory,randomGeneralMessageIndex,generalSignMessage} from './road-sign-model.js?v=16';
-import {transportMessages} from './road-sign-transport.js?v=12';
+import {transportMessages} from './road-sign-transport.js?v=13';
 import {holidayMessages} from './road-sign-holidays.js?v=2';
 import {ledTraditional} from './road-sign-text.js';
 import {mountRoadSign} from './road-sign-template.js?v=3';

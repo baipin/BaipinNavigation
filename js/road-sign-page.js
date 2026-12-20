@@ -1,9 +1,9 @@
-import {journeyRows,stateLabels} from './journey-data.js';
+import {journeyRows,stateLabels} from './journey-data.js?v=2';
 // Supply the existing sign collectors with the same state markup as the home
 // widgets. The LED, message selection, artwork and fullscreen implementation
 // are all owned by road-sign.js, rather than duplicated on this page.
 window.naviWidgets={enabled:()=>true};
-await import('./road-sign.js?v=all-routes-v32');
+await import('./road-sign.js?v=tunnel-speed-v33');
 const add=(parent,tag,cls,value)=>{const node=document.createElement(tag);node.className=cls;node.textContent=value||'';parent.append(node);return node;};
 let pending=false;
 async function refresh(){

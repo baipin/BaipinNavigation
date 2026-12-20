@@ -1,5 +1,5 @@
 import {journeySimplified} from './journey-translations.js';
-import {journeyRows,stateLabels} from './journey-data.js';
+import {journeyRows,stateLabels} from './journey-data.js?v=2';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sc=()=>document.documentElement.lang==='zh-CN';
 const t=(a,b)=>sc()?a:b;
