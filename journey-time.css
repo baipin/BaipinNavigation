@@ -9,4 +9,4 @@
 .journey-open-page,.journey-refresh-button { color:inherit!important; }
 .journey-refresh-button.is-loading::part(icon) { animation:journey-refresh-spin 900ms linear infinite; }
 @keyframes journey-refresh-spin { to { transform:rotate(360deg); } }
-.journey-map-toggle[aria-pressed="true"]{background:rgba(101,212,190,.22);border-color:#65d4be}
+.journey-map-canvas{position:relative}.journey-map-layer-switches{position:absolute;right:14px;bottom:14px;z-index:1000;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;background:rgba(15,25,27,.82);backdrop-filter:blur(10px);box-shadow:0 4px 16px #0005}.journey-map-toggle{padding:7px 11px;border:1px solid #ffffff35;border-radius:18px;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:.72rem;cursor:pointer}.journey-map-toggle[aria-pressed="true"]{background:#65d4be;color:#123b36;border-color:#9af0dd;font-weight:650}

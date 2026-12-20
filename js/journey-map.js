@@ -11,7 +11,7 @@ function loadLeaflet(){
 }
 const node=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e;};
 export function installJourneyMap(host){
- const title=node('h2');const caption=node('p');const canvas=node('div');canvas.className='journey-map-canvas';canvas.setAttribute('aria-label','香港行車時間顯示器地圖');const status=node('p');status.className='journey-map-status';status.setAttribute('role','status');const controls=node('div');controls.className='journey-map-region-controls';const legend=node('div');legend.className='journey-map-traffic-legend';legend.innerHTML='<span><i class="good"></i>暢順</span><span><i class="amber"></i>稍慢</span><span><i class="slow"></i>擠塞／封閉</span>';host.append(title,caption,controls,canvas,legend,status);
+ const title=node('h2');const caption=node('p');const canvas=node('div');canvas.className='journey-map-canvas';canvas.setAttribute('aria-label','香港行車時間顯示器地圖');const status=node('p');status.className='journey-map-status';status.setAttribute('role','status');const controls=node('div');controls.className='journey-map-region-controls';const switches=node('div');switches.className='journey-map-layer-switches';const legend=node('div');legend.className='journey-map-traffic-legend';legend.innerHTML='<span><i class="good"></i>暢順</span><span><i class="amber"></i>稍慢</span><span><i class="slow"></i>擠塞／封閉</span>';host.append(title,caption,controls,canvas,switches,legend,status);
  let map=null,L,rows=[],pending=false,selected=null,showMarkers=true,showTraffic=true;const markers=new Map(),trafficLines=new Map();
  const sc=()=>document.documentElement.lang==='zh-CN';const t=(a,b)=>sc()?a:b;
  const names=s=>sc()?(journeySimplified[s]||s):s;
@@ -19,7 +19,7 @@ export function installJourneyMap(host){
   const button=node('button');button.type='button';button.dataset.mapRegion=key;button.dataset.labelSc=scLabel;button.dataset.labelTc=tcLabel;
   button.onclick=async()=>{await start();if(!map)return;const visible=[...markers].filter(([id])=>key==='all'||id.startsWith(key)).map(([,marker])=>marker.getLatLng());if(visible.length)map.fitBounds(L.latLngBounds(visible),{padding:[35,35],maxZoom:14});};controls.append(button);
  }
- for(const [kind,label] of [['markers','時間顯示器標記'],['traffic','路況條']]){const button=node('button',label);button.type='button';button.className='journey-map-toggle is-on';button.dataset.mapToggle=kind;button.dataset.labelSc=kind==='markers'?'时间显示器标记':'路况条';button.dataset.labelTc=label;button.setAttribute('aria-pressed','true');button.onclick=()=>{if(kind==='markers')showMarkers=!showMarkers;else showTraffic=!showTraffic;button.classList.toggle('is-on',kind==='markers'?showMarkers:showTraffic);button.setAttribute('aria-pressed',String(kind==='markers'?showMarkers:showTraffic));paint();};controls.prepend(button);}
+ for(const [kind,label] of [['markers','時間顯示器標記'],['traffic','路況條']]){const button=node('button',label);button.type='button';button.className='journey-map-toggle is-on';button.dataset.mapToggle=kind;button.dataset.labelSc=kind==='markers'?'时间显示器标记':'路况条';button.dataset.labelTc=label;button.setAttribute('aria-pressed','true');button.onclick=()=>{if(kind==='markers')showMarkers=!showMarkers;else showTraffic=!showTraffic;button.classList.toggle('is-on',kind==='markers'?showMarkers:showTraffic);button.setAttribute('aria-pressed',String(kind==='markers'?showMarkers:showTraffic));paint();};switches.append(button);}
  function popup(id){
   const group=rows.filter(r=>r.location===id),wrap=node('div');wrap.className='journey-map-popup';wrap.append(node('strong',id+' '+names(group[0]?.name||'')));
   for(const r of group){const line=node('p','往'+names(r.destination)+' · '+names(stateLabels[r.state])+(r.minutes!==null?' · '+r.minutes+' '+t('分钟','分鐘'):''));line.className=r.state;wrap.append(line);}
@@ -27,7 +27,7 @@ export function installJourneyMap(host){
  }
  function paint(){
   title.textContent=t('显示器地图','顯示器地圖');caption.textContent=t('点选标记查看该显示器的全部方向。绿：畅顺；黄：稍慢；红：较慢／挤塞／封闭；灰：资料不可用。每个标记按该显示器最繁忙的方向着色。','點選標記查看該顯示器的全部方向。綠：暢順；黃：稍慢；紅：較慢／擠塞／封閉；灰：資料不可用。每個標記按該顯示器最繁忙的方向着色。');
-  controls.querySelectorAll('button').forEach(button=>button.textContent=t(button.dataset.labelSc,button.dataset.labelTc));
+  controls.querySelectorAll('button').forEach(button=>button.textContent=t(button.dataset.labelSc,button.dataset.labelTc));switches.querySelectorAll('button').forEach(button=>button.textContent=t(button.dataset.labelSc,button.dataset.labelTc));
   if(!map)return;
   const active=new Set(rows.map(r=>r.location));
   for(const [id,marker] of markers)if(!active.has(id)){marker.remove();markers.delete(id);trafficLines.get(id)?.remove();trafficLines.delete(id);}
@@ -41,7 +41,7 @@ export function installJourneyMap(host){
   if(selected&&markers.get(selected)?.isPopupOpen())markers.get(selected).setPopupContent(popup(selected));
   status.textContent='';
  }
- async function start(){if(map||pending)return;pending=true;status.textContent=t('正在载入地图…','正在載入地圖…');try{L=await loadLeaflet();map=L.map(canvas,{scrollWheelZoom:true}).setView([22.36,114.15],11);const tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);tiles.on('tileerror',()=>{status.textContent=t('部分地图图块未能载入；仍可使用路况条和显示器标记。','部分地圖圖塊未能載入；仍可使用路況條和顯示器標記。');});paint();if(markers.size)map.fitBounds(L.latLngBounds([...markers.values()].map(m=>m.getLatLng())),{padding:[24,24],maxZoom:12});new ResizeObserver(()=>map.invalidateSize()).observe(canvas);}catch{map=null;status.textContent=t('地图暂时无法载入，请点击地图区域重试。','地圖暫時無法載入，請點擊地圖區域重試。');canvas.onclick=()=>{canvas.onclick=null;void start();};}finally{pending=false;}}
+ async function start(){if(map||pending)return;pending=true;status.textContent=t('正在载入地图…','正在載入地圖…');try{L=await loadLeaflet();map=L.map(canvas,{scrollWheelZoom:true}).setView([22.36,114.15],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);paint();if(markers.size)map.fitBounds(L.latLngBounds([...markers.values()].map(m=>m.getLatLng())),{padding:[24,24],maxZoom:12});new ResizeObserver(()=>map.invalidateSize()).observe(canvas);}catch{map=null;status.textContent=t('地图暂时无法载入，请点击地图区域重试。','地圖暫時無法載入，請點擊地圖區域重試。');canvas.onclick=()=>{canvas.onclick=null;void start();};}finally{pending=false;}}
  const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();void start();}},{rootMargin:'200px'});observer.observe(host);
  return {update(value){rows=value;paint();},async select(id){await start();selected=id;const marker=markers.get(id);if(marker){if(matchMedia('(max-width:999px)').matches)host.scrollIntoView({behavior:'smooth',block:'start'});map.setView(marker.getLatLng(),14);marker.openPopup();}}};
 }
