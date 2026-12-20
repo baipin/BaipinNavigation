@@ -1,7 +1,9 @@
 import {activeSignWarnings,generalMessages,warningMessage} from './road-sign-model.js?v=3';
 import {transportMessages} from './road-sign-transport.js?v=2';
 import {holidayMessages} from './road-sign-holidays.js?v=1';
+import {mountRoadSign} from './road-sign-template.js?v=1';
 const card=document.getElementById('road-sign-widget');
+mountRoadSign(card);
 const board=card.querySelector('.road-sign-board'),message=board.querySelector('[data-sign-message]'),symbol=board.querySelector('[data-sign-symbol]'),meta=card.querySelector('[data-sign-status]');
 const fullscreen=card.querySelector('[data-sign-fullscreen]');
 const simple=()=>document.documentElement.lang==='zh-CN';
@@ -10,6 +12,7 @@ let summary={},loaded=false,failed=false,updated='',index=0,general=Math.floor(M
 let currentWarning=null,currentSource=null;
 function render(){
     card.querySelector('[data-sign-title]').textContent=t('道路信息牌','道路訊息牌');
+    const open=card.querySelector('[data-sign-open]');open.hidden=!!document.body.dataset.roadSignPage;open.setAttribute('aria-label',t('在新分页开启','在新分頁開啟'));open.href='/road-sign.html?lang='+(simple()?'sc':'tc');
     const warnings=activeSignWarnings(summary).map(w=>({warning:w,...warningMessage(w,simple()),source:'weather'}));
     const generalRow=generalMessages[general];
     const queue=[...warnings,...transportMessages(),...holidayMessages(document,simple()),...(loaded?[{english:[generalRow[0]],chinese:generalRow[simple()?2:1],symbol:generalRow[3],source:'general'}]:[])],current=queue[index%Math.max(1,queue.length)],warning=current?.warning;
