@@ -2581,7 +2581,7 @@ function setBackgroundToCookie(value) {
             ['ISL', 'ADM', '港岛线', '#0860a8'], ['SIL', 'SOH', '南港岛线', '#b5bd00'], ['EAL', 'ADM', '东铁线', '#5eb6e4'], ['DI', 'SUN', '迪士尼线', '#f550a6']
         ];
         cityRailLines[cityRailLines.length - 1] = ['DRL', 'DIS', '迪士尼线', '#f550a6'];
-        const cityMtrLineNames = { AEL:'機場快線', TCL:'東涌線', TWL:'荃灣線', KTL:'觀塘線', ISL:'港島線', EAL:'東鐵線', TML:'屯馬線', TKL:'將軍澳線', SIL:'南港島線', DRL:'迪士尼線' };
+        const cityMtrLineNames = { AEL:'機場快綫', TCL:'東涌綫', TWL:'荃灣綫', KTL:'觀塘綫', ISL:'港島綫', EAL:'東鐵綫', TML:'屯馬綫', TKL:'將軍澳綫', SIL:'南港島綫', DRL:'迪士尼綫' };
         function cityMtrLineName(code, language = cityCurrentLanguage()) {
             return language === 'sc' ? (cityRailLines.find(row=>row[0]===code)?.[2] || code) : (cityMtrLineNames[code] || code);
         }
