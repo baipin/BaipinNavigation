@@ -516,8 +516,11 @@
         #city-flights .city-flight-list { scrollbar-color:rgba(255,255,255,.3) transparent; }
         .city-flight-header-actions { display:flex; align-items:center; gap:4px; flex:none; }
         #city-flights-expand { color:inherit; }
-        #city-flights-dialog { position:fixed; width:min(1440px,calc(100vw - 32px)); max-width:calc(100vw - 32px); max-height:calc(100dvh - 32px); padding:0; border:1px solid var(--glass-border); border-radius:22px; background:var(--glass-bg); color:var(--text-main); box-shadow:0 24px 90px #0006; overflow:hidden; }
-        #city-flights-dialog::backdrop { background:rgba(0,0,0,.5); backdrop-filter:blur(4px); }
+        #city-flights-dialog { --z-index:2800; color:var(--text-main); }
+        #city-flights-dialog::part(panel) { width:min(1440px,calc(100vw - 32px)); max-width:calc(100vw - 32px); max-height:calc(100dvh - 32px); padding:0; border:1px solid var(--glass-border); border-radius:28px; background:var(--glass-bg); color:var(--text-main); box-shadow:0 24px 90px #0006; overflow:hidden; }
+        #city-flights-dialog::part(body) { padding:0; }
+        #city-flights-dialog::part(overlay) { background:rgba(0,0,0,.5); backdrop-filter:blur(4px); }
+        #city-flights-dialog::part(panel),#city-flights-dialog::part(overlay) { transition-timing-function:cubic-bezier(.2,0,0,1); }
         #city-flights-dialog #city-flights { border:0; margin:0; padding:22px; max-height:calc(100dvh - 34px); overflow:auto; }
         #city-flights-dialog .city-flight-list { height:min(65dvh,760px); max-height:65dvh; }
         #city-flights-dialog .city-flight-row { font-size:.87rem; min-height:36px; padding:6px; }
@@ -4459,8 +4462,8 @@ function setBackgroundToCookie(value) {
         const cityFlightExpand=document.getElementById('city-flights-expand');
         const cityFlightAnchor=document.createComment('Airport flights widget position');
         cityFlightCard.before(cityFlightAnchor);
-        const cityFlightDialog=document.createElement('dialog');
-        cityFlightDialog.id='city-flights-dialog';cityFlightDialog.setAttribute('aria-label','香港機場航班');
+        const cityFlightDialog=document.createElement('mdui-dialog');
+        cityFlightDialog.id='city-flights-dialog';cityFlightDialog.setAttribute('aria-label','香港機場航班');cityFlightDialog.setAttribute('close-on-overlay-click','');cityFlightDialog.setAttribute('close-on-esc','');
         document.body.append(cityFlightDialog);
         function cityFlightExpandLabel(){
             const sc=cityCurrentLanguage()==='sc',open=cityFlightDialog.open;
@@ -4470,19 +4473,15 @@ function setBackgroundToCookie(value) {
             cityFlightDialog.setAttribute('aria-label',sc?'香港机场航班':'香港機場航班');
         }
         cityFlightExpand.addEventListener('click',()=>{
-            if(cityFlightDialog.open){cityFlightDialog.close();return;}
-            cityFlightDialog.append(cityFlightCard);cityFlightDialog.showModal();cityFlightExpandLabel();
+            if(cityFlightDialog.open){cityFlightDialog.open=false;return;}
+            cityFlightDialog.append(cityFlightCard);cityFlightDialog.open=true;cityFlightExpandLabel();
             requestAnimationFrame(cityMeasureFlightMarquees);
         });
-        cityFlightDialog.addEventListener('close',()=>{
+        cityFlightDialog.addEventListener('closed',()=>{
             cityFlightAnchor.after(cityFlightCard);cityFlightExpandLabel();
             cityFlightExpand.focus({preventScroll:true});requestAnimationFrame(cityMeasureFlightMarquees);
         });
-        cityFlightDialog.addEventListener('click',event=>{
-            if(event.target!==cityFlightDialog)return;
-            const rect=cityFlightDialog.getBoundingClientRect();
-            if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)cityFlightDialog.close();
-        });
+        cityFlightDialog.addEventListener('opened',()=>requestAnimationFrame(cityMeasureFlightMarquees));
         new MutationObserver(cityFlightExpandLabel).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
         cityFlightExpandLabel();
         const cityFlightMarqueeResize=new ResizeObserver(cityMeasureFlightMarquees);
