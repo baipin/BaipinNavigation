@@ -37,10 +37,11 @@ function render(){
     const generalRow=generalMessages[general];
     const rain=rainfallAdvisory(rainfall,simple());
     const wind=strongWindAdvisory(summary,simple());
-    const custom=preferences.custom.map(row=>({english:row.english?[row.english]:[],chinese:row.chinese,symbol:'edit_note',source:'custom'}));
+    const custom=preferences.custom.map(row=>({english:row.english?[row.english]:[],chinese:row.chinese,source:'custom'}));
     const queue=[...warnings,...(wind?[wind]:[]),...(rain?[rain]:[]),...transportMessages(),...holidayMessages(document,simple()),...signCalendarMessages(),...custom,...(loaded?[{english:[generalRow[0]],chinese:generalRow[simple()?2:1],symbol:generalRow[3],source:'general'}]:[])].filter(item=>preferences.enabled[item.source]),current=queue[index%Math.max(1,queue.length)],warning=current?.warning;
     currentWarning=warning||null;
     currentSource=current?.source||null;
+    board.classList.toggle('road-sign-text-only',currentSource==='custom');
     board.classList.toggle('has-warning',!!current&&!['general','holiday','calendar','custom'].includes(current.source));symbol.replaceChildren();message.replaceChildren();
     const english=document.createElement('div'),chinese=document.createElement('div');english.className='road-sign-english';chinese.className='road-sign-chinese';
     if(current){

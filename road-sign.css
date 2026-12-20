@@ -14,6 +14,8 @@ body[data-road-sign-page] #road-sign-widget .road-sign-board { height:clamp(240p
 .road-sign-board::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.05; background:radial-gradient(transparent 1px,#000 1.5px); background-size:4px 4px; }
 .road-sign-symbol img { width:64px; height:64px; object-fit:contain; }
 .road-sign-symbol .material-icons { font-size:54px; }
+.road-sign-board.road-sign-text-only { grid-template-columns:minmax(0,1fr); }
+.road-sign-text-only .road-sign-symbol { display:none; }
 .road-sign-english { font-family:'VCR_OSD_MONO',Consolas,monospace; font-weight:400; font-size:calc(clamp(14px,2vw,22px) * var(--sign-fit,1)); letter-spacing:.04em; line-height:1.25; white-space:pre-line; text-transform:uppercase; overflow-wrap:anywhere; }
 .road-sign-chinese { font-family:'NotoSerifHK-Regular','PMingLiU',serif; font-size:calc(clamp(20px,2.5vw,28px) * var(--sign-fit,1)); font-weight:400; letter-spacing:.1em; line-height:1.45; overflow-wrap:anywhere; }
 @supports (background-clip:text) {
