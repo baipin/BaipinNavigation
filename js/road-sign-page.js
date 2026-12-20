@@ -2,7 +2,7 @@
 // widgets. The LED, message selection, artwork and fullscreen implementation
 // are all owned by road-sign.js, rather than duplicated on this page.
 window.naviWidgets={enabled:()=>true};
-await import('./road-sign.js?v=rain-trigger-v14');
+await import('./road-sign.js?v=journey-line-v15');
 const add=(parent,tag,cls,value)=>{const node=document.createElement(tag);node.className=cls;node.textContent=value||'';parent.append(node);return node;};
 let pending=false;
 async function refresh(){
