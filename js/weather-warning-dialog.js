@@ -13,7 +13,7 @@
     function paragraph(parent,text,className='') {const p=document.createElement('p');p.textContent=text;p.className=className;parent.append(p);return p;}
     function labels() {
         dialog.querySelector('[slot="headline"]').textContent=t('天气警告','天氣警告');
-        dialog.querySelector('[data-warning-heading="details"]').textContent=selected?.name || t('警告详情','警告詳情');
+        dialog.querySelector('[data-warning-heading="details"]').textContent=selected?window.naviWarningName(selected):t('警告详情','警告詳情');
         dialog.querySelector('[data-warning-heading="history"]').textContent=t('当日警告记录','當日警告記錄');
         dialog.querySelector('[data-warning-close]').textContent=t('关闭','關閉');
         dialog.querySelector('[data-warning-refresh]').textContent=t('刷新','重新整理');
@@ -56,7 +56,7 @@
                         element.append(day);cell.append(element);
                     };
                     for(const item of rows) {
-                        const row=body.insertRow(),name=[item.type,item.name].filter(Boolean).join(' · ');
+                        const row=body.insertRow(),name=window.naviWarningName(item);
                         const label=document.createElement('th');label.scope='row';
                         const signal=document.createElement('div');signal.className='warning-signal';
                         const icon=icons[item.code] || (item.code.startsWith('WMSGNL')?'msn':null);

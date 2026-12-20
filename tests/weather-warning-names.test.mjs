@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const document={documentElement:{lang:'zh-HK'}},window={};
+vm.runInNewContext(readFileSync('js/weather-warning-names.js','utf8'),{window,document});
+assert.equal(window.naviWarningName({name:'Frost Warning&#xA0; '}),'霜凍警告');
+assert.equal(window.naviWarningName({code:'WFROST',name:'Frost Warning\u00a0'}),'霜凍警告');
+assert.equal(window.naviWarningName({name:'Very Hot Weather Warning'}),'酷熱天氣警告');
+assert.equal(window.naviWarningName({code:'WRAIN',subtype:'WRAINR'}),'紅色暴雨警告信號');
+assert.equal(window.naviWarningName({code:'WTCSGNL',subtype:'TC8NE'}),'八號東北烈風或暴風信號');
+document.documentElement.lang='zh-CN';
+assert.equal(window.naviWarningName({code:'WFROST'}),'霜冻警告');
+assert.equal(window.naviWarningName({code:'WMSGNL'}),'强烈季候风信号');
+console.log('PASS: warning codes, English fallback names, HTML/nonbreaking spaces and Simplified/Traditional labels.');

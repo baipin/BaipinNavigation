@@ -70,7 +70,7 @@
                 const control=el('button');control.type='button';control.setAttribute('aria-haspopup','dialog');control.title=t('查看警告详情','查看警告詳情');
                 const icon=icons[warning.code] || icons[key];
                 if(icon){const image=el('img');image.src='/img/hko-warnings/'+icon+'.gif';image.alt='';image.width=42;image.height=42;control.append(image);}
-                const label=el('span');label.textContent=warning.name || warning.code || key;control.append(label);
+                const label=el('span');label.textContent=window.naviWarningName({...warning,key});control.append(label);
                 control.onclick=()=>window.naviOpenWeatherWarning?.({...warning,key});warningList.append(control);
             }
         }
