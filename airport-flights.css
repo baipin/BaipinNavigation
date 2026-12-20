@@ -134,4 +134,6 @@
 .mdui-theme-dark .airport-flight-state-info strong { color:#8fc7ff; }
 .mdui-theme-dark .airport-flight-state-warn strong { color:#ffd080; }
 .mdui-theme-dark .airport-flight-state-danger strong,.mdui-theme-dark .airport-flight-state-urgent strong { color:#ff958e; }
-.city-flight-auto-scroll{font-size:.7rem;white-space:nowrap;color:#fff!important;--mdui-color-primary:101,212,190}.city-flight-auto-scroll::part(label){font-size:.7rem;color:#fff!important}.city-flight-auto-scroll::part(control){color:#fff!important}.city-flight-header-actions{flex-wrap:wrap;justify-content:flex-end}
+.city-flight-auto-scroll{font-size:.7rem;white-space:nowrap;color:#fff!important;--mdui-color-primary:101,212,190;--mdui-color-on-surface:255,255,255;--mdui-color-on-surface-variant:255,255,255}.city-flight-auto-scroll::part(label){font-size:.7rem;color:#fff!important}.city-flight-auto-scroll::part(control){color:#fff!important;border-color:#fff!important}.city-flight-header-actions{flex-wrap:wrap;justify-content:flex-end}
+.city-flight-list.is-auto-paging .city-flight-row:not(.city-flight-table-head){animation:airport-flight-row-up .85s cubic-bezier(.2,0,0,1) both;}
+@keyframes airport-flight-row-up{0%{transform:translateY(0);opacity:1}45%{transform:translateY(-18px);opacity:.35}100%{transform:translateY(0);opacity:1}}
