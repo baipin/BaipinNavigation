@@ -1,10 +1,10 @@
-import {activeSignWarnings,generalMessages,warningMessage,rainfallAdvisory,strongWindAdvisory,randomGeneralMessageIndex,generalSignMessage} from './road-sign-model.js?v=15';
+import {activeSignWarnings,generalMessages,warningMessage,rainfallAdvisory,strongWindAdvisory,randomGeneralMessageIndex,generalSignMessage} from './road-sign-model.js?v=16';
 import {transportMessages} from './road-sign-transport.js?v=9';
 import {holidayMessages} from './road-sign-holidays.js?v=2';
 import {ledTraditional} from './road-sign-text.js';
 import {mountRoadSign} from './road-sign-template.js?v=2';
 import {loadSignPreferences,signPreferenceKey} from './road-sign-preferences.js';
-import {installSignSettings} from './road-sign-settings.js?v=2';
+import {installSignSettings} from './road-sign-settings.js?v=3';
 import {clearSignCalendar,refreshSignCalendar,signCalendarMessages} from './road-sign-calendar.js';
 const card=document.getElementById('road-sign-widget');
 mountRoadSign(card);
@@ -15,7 +15,7 @@ const simple=()=>document.documentElement.lang==='zh-CN';
 const t=(sc,tc)=>simple()?sc:tc;
 let summary={},loaded=false,failed=false,index=0,general=randomGeneralMessageIndex(),busy=false,expanded=false;
 let currentWarning=null,currentSource=null;
-let rainfall=null;
+let rainfall=null,windReadings=[];
 let advisories=[],advisoriesExpire=0;
 let preferences=loadSignPreferences(),fitFrame=0;
 function fitMessage(){
@@ -39,7 +39,7 @@ function render(){
     const warnings=activeSignWarnings(summary).map(w=>({warning:w,...warningMessage(w),source:'weather'}));
     const generalRow=generalMessages[general];
     const rain=rainfallAdvisory(rainfall);
-    const wind=strongWindAdvisory(summary);
+    const wind=strongWindAdvisory(summary,Date.now(),windReadings,preferences.windThreshold);
     const custom=preferences.custom.map(row=>({english:row.english?[row.english]:[],chinese:row.chinese,source:'custom'}));
     const queue=[...warnings,...(wind?[wind]:[]),...(rain?[rain]:[]),...transportMessages(),...(Date.now()<advisoriesExpire?advisories:[]),...holidayMessages(),...signCalendarMessages(),...custom,...(loaded?[generalSignMessage(generalRow)]:[])].filter(item=>preferences.enabled[item.source]),current=queue[index%Math.max(1,queue.length)],warning=current?.warning;
     currentWarning=warning||null;
@@ -66,7 +66,7 @@ function render(){
 async function refresh(){
     if(busy||document.hidden||!window.naviWidgets?.enabled('roadsign'))return;
     busy=true;card.setAttribute('aria-busy','true');
-    const advisoryRequest=fetch('/api/sync?content=road-sign-advisories',{cache:'no-store',signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw Error('advisories');return r.json();}).then(data=>{advisories=Array.isArray(data.messages)?data.messages:[];advisoriesExpire=Date.parse(data.expiresAt)||0;}).catch(()=>{advisories=[];advisoriesExpire=0;});
+    const advisoryRequest=fetch('/api/sync?content=road-sign-advisories',{cache:'no-store',signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw Error('advisories');return r.json();}).then(data=>{windReadings=Array.isArray(data.wind)?data.wind:[];advisories=Array.isArray(data.messages)?data.messages:[];advisoriesExpire=Date.parse(data.expiresAt)||0;}).catch(()=>{advisories=[];advisoriesExpire=0;windReadings=[];});
     const rainRequest=fetch('https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=tc',{cache:'no-store',signal:AbortSignal.timeout(12000)}).then(r=>{if(!r.ok)throw Error('rain');return r.json();}).then(data=>{rainfall=data;}).catch(()=>{rainfall=null;});
     try{const r=await fetch('https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=tc',{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('weather');summary=await r.json();loaded=true;failed=false;}
     catch{failed=true;}finally{await Promise.all([rainRequest,advisoryRequest]);busy=false;card.removeAttribute('aria-busy');render();}

@@ -35,6 +35,10 @@ assert.deepEqual(ids([row('青嶼幹線上下層開放行車。',2000),row('青�
 assert.deepEqual(ids([row('青嶼幹線上下層開放行車。昂船洲大橋部分行車線封閉。')]),['lantau']);
 const messages=actualAdvisories([row(wind),row('昂船洲大橋封閉。'),row('青嶼幹線上下層行車。')],{now});
 assert.equal(messages.length,3);assert.ok(messages.every(m=>m.artwork==='/img/road-sign/warning-triangle.svg'&&!m.artworkSingle));
+const officialWind='青嶼幹線：由於強風關係，青嶼幹線已實施下列臨時交通措施：青嶼幹線的車速限制降至每小時50 公里。汀九橋：由於強風關係，汀九橋已實施下列臨時交通措施：汀九橋的車速限制降至每小時50 公里。';
+const officialMessage=actualAdvisories([row(officialWind)],{now}).find(m=>m.id==='bridgeWindSpeed');
+assert.ok(officialMessage);assert.equal(officialMessage.artwork,'/img/road-sign/speed-50.svg');assert.equal(officialMessage.artworkRight,'/img/road-sign/speed-50.svg');
+assert.deepEqual(ids([row(officialWind,2000),row('青嶼幹線已解除強風管制。')]),[]);
 const speedRows=[row('青葵公路往九龍方向限速50公里。'),row('青馬橋：由於強風，車速限制由每小時80公里降低至每小時50公里。汀九橋：由於強風，車速限制降至每小時70公里。')];
 const speedMessages=actualAdvisories(speedRows,{now});
 const kwai=speedMessages.find(m=>m.id==='tsingKwaiSpeed'),bridges=speedMessages.find(m=>m.id==='bridgeWindSpeed');
@@ -60,7 +64,7 @@ assert.equal(trafficTimestamp('2026/12/16 上午 12:05:00'),Date.parse('2026-12-
 const original=globalThis.fetch;let calls=0;
 try{
  globalThis.fetch=async url=>{calls++;return new Response(String(url).includes('Fixture')?fixture:String(url).includes('specialtraffic')?xml:radio);};
- const live=await loadRoadAdvisories(now);assert.equal(live.messages.length,3);assert.ok(Date.parse(live.expiresAt)>now);assert.equal(calls,3);await loadRoadAdvisories(now+1000);assert.equal(calls,3);
+ const live=await loadRoadAdvisories(now);assert.equal(live.messages.length,3);assert.ok(Date.parse(live.expiresAt)>now);assert.equal(calls,4);await loadRoadAdvisories(now+1000);assert.equal(calls,4);
  globalThis.fetch=async()=>{throw Error('offline');};const offline=await loadRoadAdvisories(now+120000);assert.equal(offline.messages.length,0);assert.ok(offline.sources.every(s=>!s.available));
  const res={headers:{},setHeader(k,v){this.headers[k]=v;},status(code){this.code=code;return this;},json(body){this.body=body;return this;}};
  await siteContent({method:'GET',url:'/api/sync?content=road-sign-advisories'},res);assert.equal(res.code,200);assert.equal(res.headers['Cache-Control'],'no-store');assert.ok(Array.isArray(res.body.messages));

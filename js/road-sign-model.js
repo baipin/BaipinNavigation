@@ -1,3 +1,4 @@
+import {windAboveThreshold} from './road-sign-wind.js';
 export const warningIcons={WCOLD:'cold',WHOT:'vhot',WMSGNL:'msn',WFROST:'frost',WFNTSA:'ntfl',WL:'landslip',WTMW:'tsunami-warn',WTM:'tsunami-warn',WFIREY:'firey',WFIRER:'firer',WRAINA:'raina',WRAINR:'rainr',WRAINB:'rainb',WTS:'ts',TC1:'tc1',TC3:'tc3',TC8NE:'tc8ne',TC8NW:'tc8nw',TC8SE:'tc8se',TC8SW:'tc8sw',TC9:'tc9',TC10:'tc10'};
 // Weather category wording from tollauto.github.io/fvms/. Only use the
 // strong-wind advisory: a weather warning alone does not imply lane closures.
@@ -15,8 +16,8 @@ export function warningMessage(warning){
     const other={WHOT:['VERY HOT WEATHER WARNING','酷熱天氣警告'],WMSGNL:['STRONG MONSOON SIGNAL','強烈季候風信號'],WFROST:['FROST WARNING','霜凍警告'],WFNTSA:['SPECIAL ANNOUNCEMENT ON FLOODING IN THE NORTHERN NEW TERRITORIES','新界北部水浸特別報告'],WL:['LANDSLIP WARNING','山泥傾瀉警告'],WTMW:['TSUNAMI WARNING','海嘯警告'],WTM:['TSUNAMI WARNING','海嘯警告'],WTS:['THUNDERSTORM WARNING','雷暴警告']}[code];
     return {english:[other?.[0]||'WEATHER WARNING','IS NOW ISSUED'],chinese:(other?.[1]||warning.name||code)+'經已發出'};
 }
-export function strongWindAdvisory(summary,now=Date.now()){
-    if(!activeSignWarnings(summary,now).some(warning=>warning.code==='WMSGNL'||warning.key==='WMSGNL'))return null;
+export function strongWindAdvisory(summary,now=Date.now(),readings=[],threshold=41){
+    if(!activeSignWarnings(summary,now).some(warning=>warning.code==='WMSGNL'||warning.key==='WMSGNL')&&!windAboveThreshold(readings,threshold,now))return null;
     return {english:['STRONG WIND','SLOW DOWN'],chinese:'強風，請慢駛',artwork:'/img/road-sign/warning-triangle.svg',artworkAlt:'警告',source:'wind'};
 }
 export function randomGeneralMessageIndex(previous=-1,random=Math.random){

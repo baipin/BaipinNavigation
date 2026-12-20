@@ -1,3 +1,4 @@
+import {parseWindCsv,windSource} from '../js/road-sign-wind.js';
 import {XMLParser} from 'fast-xml-parser';
 export const advisorySources={traffic:'https://resource.data.one.gov.hk/td/tc/specialtrafficnews.xml',radio:'https://programme.rthk.hk/channel/radio/trafficnews/index.php',racing:'https://racing.hkjc.com/racing/information/Chinese/Racing/Fixture.aspx'};
 const strip=value=>String(value||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
@@ -52,12 +53,19 @@ function speedAdvisories(records,now){
  for(const row of [...records].sort((a,b)=>a.at-b.at)){
   if(!Number.isFinite(row.at)||row.at>now+60000||now-row.at>6*3600000)continue;
   const scoped=row.text.replace(/(青馬(?:大)?橋)(?:及|和|與|、)(汀九(?:大)?橋)([^。；;]*)/g,(_,ma,kau,detail)=>`${ma}${detail}。${kau}${detail}`);
-  const pieces=scoped.split(roads);
+  const pieces=scoped.split(roads),blocks=[];
+  const roadId=name=>/青葵/.test(name)?'tsingKwai':/青馬|青嶼幹線/.test(name)?'tsingMa':/汀九/.test(name)?'tingKau':null;
+  // Official bulletins repeat the road name in the heading, cause and limit.
+  // Keep those adjacent mentions together; stop at a different named road.
   for(let i=1;i<pieces.length;i+=2){
-   const name=pieces[i],text=pieces[i+1]||'',id=/青葵/.test(name)?'tsingKwai':/青馬/.test(name)?'tsingMa':/汀九/.test(name)?'tingKau':null;
+   const id=roadId(pieces[i]),last=blocks.at(-1);
+   if(last&&last.id===id&&id)last.text+=' '+(pieces[i+1]||'');
+   else blocks.push({id,text:pieces[i+1]||''});
+  }
+  for(const {id,text} of blocks){
    if(!id)continue;
    if(/將於|將會|稍後|明日|明晚|明早/.test(text)&&!/現已|現正|已實施/.test(text))continue;
-   if(row.ended||/恢復正常|回復正常|解除|取消|不再實施|毋須|無需/.test(text)){state.delete(id);continue;}
+   if(row.ended||/恢復正常|回復正常|解除|取消|不再實施|毋須|無需|封閉/.test(text)){state.delete(id);continue;}
    const speed=imposedSpeed(text);
    if(id==='tsingKwai'){
     // K/B means Kowloon bound. Do not silently apply the opposite direction.
@@ -115,12 +123,12 @@ async function getText(url){const r=await fetch(url,{headers:{'User-Agent':'Mozi
 export async function loadRoadAdvisories(now=Date.now()){
  const date=hkClock(now);if(cache&&now-cache.at<60000&&cache.date===date.date)return cache.value;
  const fixture=advisorySources.racing+`?CalYear=${date.year}&CalMonth=${String(date.month).padStart(2,'0')}`;
- const results=await Promise.allSettled([getText(advisorySources.traffic),getText(advisorySources.radio),getText(fixture)]);
+ const results=await Promise.allSettled([getText(advisorySources.traffic),getText(advisorySources.radio),getText(fixture),getText(windSource)]);
  const records=[];
  if(results[0].status==='fulfilled'){try{records.push(...parseTransportXml(results[0].value));}catch{results[0]={status:'rejected'};}}
  if(results[1].status==='fulfilled')records.push(...parseRadioTraffic(results[1].value));
  const messages=actualAdvisories(records,{now,nightRace:results[2].status==='fulfilled'&&happyValleyNight(results[2].value,now)});
- const value={messages,checkedAt:new Date(now).toISOString(),expiresAt:new Date(now+90000).toISOString(),sources:results.map((r,i)=>({url:[advisorySources.traffic,advisorySources.radio,fixture][i],available:r.status==='fulfilled'}))};
+ const value={messages,wind:results[3].status==='fulfilled'?parseWindCsv(results[3].value):[],checkedAt:new Date(now).toISOString(),expiresAt:new Date(now+90000).toISOString(),sources:results.map((r,i)=>({url:[advisorySources.traffic,advisorySources.radio,fixture,windSource][i],available:r.status==='fulfilled'}))};
  cache={at:now,date:date.date,value};return value;
 }
 export default async function handler(req,res){const data=await loadRoadAdvisories();res.setHeader('Cache-Control','no-store');return res.status(200).json(data);}
