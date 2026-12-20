@@ -1,6 +1,6 @@
 import {customSignMessage} from './road-sign-custom.js';
 import {activeSignWarnings,generalMessages,warningMessage,rainfallAdvisory,strongWindAdvisory,randomGeneralMessageIndex,generalSignMessage} from './road-sign-model.js?v=16';
-import {transportMessages} from './road-sign-transport.js?v=11';
+import {transportMessages} from './road-sign-transport.js?v=12';
 import {holidayMessages} from './road-sign-holidays.js?v=2';
 import {ledTraditional} from './road-sign-text.js';
 import {mountRoadSign} from './road-sign-template.js?v=3';
@@ -104,6 +104,7 @@ for(const id of ['city-journey-grid','city-tunnel-grid','city-rails','city-bound
 setInterval(refresh,60000);
 setInterval(()=>{if(!document.hidden&&window.naviWidgets?.enabled('roadsign'))void refreshCalendar();},300000);
 window.addEventListener('storage',event=>{if(event.key===signPreferenceKey||event.key===null){preferences=loadSignPreferences();render();void refreshCalendar();}});
+document.addEventListener('navi-journeys-updated',render);
 document.addEventListener('navi-calendar-updated',()=>{clearSignCalendar();void refreshCalendar();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 document.addEventListener('navi-widgets-change',e=>{if(e.detail?.id==='roadsign'&&e.detail.enabled)refresh();});

@@ -152,3 +152,8 @@ node tests/site-history.test.mjs
 城市儀表板舊 traffic-speed API 的擁塞顏色資料已發現過期，因此不以該資料當即時狀態。本站隧道分級是自訂顯示規則：低於 20 km/h 為擠塞，20 至不足 40 km/h 為稍慢，40 km/h 或以上為暢順；介面清楚標明此差異，不聲稱是官方原有分級。無效／過期資料不顯示正常，也不觸發訊息牌。首頁及獨立道路訊息牌共用同一批有效資料，僅將異常方向加入輪播。
 
 資料沿用 `/api/sync?content=road-sign-data`，不增加 Serverless Function。每分鐘更新，可手動重新整理。測試：`node tests/journey-monitor.test.mjs`。
+
+
+行車監測地圖：僅在完整內頁載入本地 Leaflet，地圖接近畫面才初始化；底圖使用 OpenStreetMap，保留來源標示。35 個位置採用官方資料規格的 HK1980 方格座標，經 EPSG:2326 → EPSG:4326 轉換，儲存於 `js/journey-location-info.js`；不猜測地點。可按地區縮放，地圖標記顏色代表該顯示器最繁忙的有效方向；點選可看全部目的地、狀態與分鐘數，亦可與資料卡雙向定位。底圖失效不影響文字資料。
+
+顯示屏輪播以完整結構化路線資料為準，包括首頁預設收起的所有方向；任一較慢、稍慢、明確擠塞或封閉方向均加入，無效及過期記錄排除。英文直接使用官方顯示器位置（含 eastbound/northbound 等行車方向及附近地點）及 DESTINATION_ID 英文目的地對照，不依賴中文文字猜測。回歸測試對現有 83 組路線逐項驗證紅／黃色慢駛均可輪播：`node tests/journey-all-routes.test.mjs`。

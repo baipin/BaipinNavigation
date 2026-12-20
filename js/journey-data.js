@@ -1,5 +1,5 @@
 import {journeyLocations} from './journey-locations.js';
-import {journeyDestination} from './road-sign-journeys.js';
+import {journeyDestination,journeyMessage} from './road-sign-journeys.js';
 export const journeySource='https://resource.data.one.gov.hk/td/jss/Journeytimev2.xml';
 export const tunnelSource='https://resource.data.one.gov.hk/td/traffic-detectors/irnAvgSpeed-all.xml';
 export function observationTime(raw){const value=String(raw||'');return Date.parse(/(?:Z|[+-]\d{2}:?\d{2})$/.test(value)?value:value+'+08:00');}
@@ -11,7 +11,7 @@ export function journeyRows(data,now=Date.now()){
   const fresh=Number.isFinite(at)&&at<=now+60000&&now-at<30*60000;
   const type=Number(r.JOURNEY_TYPE),value=Number(r.JOURNEY_DATA),colour=Number(r.COLOUR_ID);
   const state=!fresh?'unavailable':type===2?(value===1?'congested':value===3?'closed':'unavailable'):type===1&&value>=0?({1:'slow',2:'amber',3:'good'}[colour]||'unavailable'):'unavailable';
-  return [{id:r.LOCATION_ID+'-'+r.DESTINATION_ID,location:r.LOCATION_ID,name,destination,state,minutes:fresh&&type===1&&state!=='unavailable'?value:null,at}];
+  return [{id:r.LOCATION_ID+'-'+r.DESTINATION_ID,location:r.LOCATION_ID,destinationCode:r.DESTINATION_ID,name,destination,state,minutes:fresh&&type===1&&state!=='unavailable'?value:null,at}];
  });
 }
 // Official road-centreline ROUTE_ID and coordinate order identify each bore.
@@ -28,3 +28,7 @@ export function tunnelRows(data,now=Date.now()){
 }
 export const stateLabels={good:'暢順',slow:'較慢',amber:'稍慢',congested:'擠塞',closed:'封閉',unavailable:'資料暫不可用'};
 export function tunnelMessage(row){return {english:[row.english.toUpperCase(),row.directionEnglish,row.state==='congested'?'CONGESTED':'SLOW TRAFFIC'],chinese:[row.name,row.direction,row.state==='congested'?'交通擠塞':'車多慢駛',row.speed+' KM/H'].join(' '),artwork:'/img/road-sign/traffic-queue.svg',artworkSingle:true,artworkAlt:'車龍',source:'traffic'};}
+
+export function journeySignMessages(rows,now=Date.now()){
+ return rows.filter(row=>['slow','amber','congested','closed'].includes(row.state)&&Number.isFinite(row.at)&&row.at<=now+60000&&now-row.at<30*60000).map(row=>journeyMessage({name:row.name,direction:'往'+row.destination,status:stateLabels[row.state],time:row.minutes===null?'':row.minutes+' 分鐘',locationCode:row.location,destinationCode:row.destinationCode}));
+}

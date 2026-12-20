@@ -1,3 +1,4 @@
+import {journeyLocationInfo} from './journey-location-info.js';
 // Transport Department Journey Time Indicators (2nd Generation) data specification:
 // https://static.data.gov.hk/td/journey-time-indicators-v2/dataspec/dataspec_jtis_en.pdf
 const destinationLabels={
@@ -9,6 +10,7 @@ const destinationLabels={
  TKTL:['汀九（經大欖隧道）','TING KAU VIA TAI LAM TUNNEL'],TKTM:['汀九（經屯門公路）','TING KAU VIA TUEN MUN ROAD'],TSCA:['九龍西（經八號幹線）','KOWLOON WEST VIA ROUTE 8']
 };
 export function journeyDestination(code){return destinationLabels[code]?.[0]||null;}
+export function journeyDestinationEnglish(code){return destinationLabels[code]?.[1]||null;}
 const roads=[
     [/黃泥涌道|黄泥涌道/,'WONG NAI CHUNG ROAD'],[/興發街|兴发街/,'HING FAT STREET'],[/鴨脷洲橋道|鸭脷洲桥道/,'AP LEI CHAU BRIDGE ROAD'],[/渡船街/,'FERRY STREET'],[/加士居道/,'GASCOIGNE ROAD'],[/窩打老道|窝打老道/,'WATERLOO ROAD'],[/公主道/,'PRINCESS MARGARET ROAD'],[/啓福道|启福道/,'KAI FUK ROAD'],[/漆咸道北/,'CHATHAM ROAD NORTH'],[/西九龍公路|西九龙公路/,'WEST KOWLOON HIGHWAY'],[/啓祥道|启祥道/,'KAI CHEUNG ROAD'],[/洪天路/,'HUNG TIN ROAD'],[/朗天路/,'LONG TIN ROAD'],[/元朗公路/,'YUEN LONG HIGHWAY'],[/青沙公路/,'TSING SHA HIGHWAY'],[/福民路/,'FUK MAN ROAD'],[/寶順路|宝顺路/,'PO SHUN ROAD'],[/環保大道|环保大道/,'WAN PO ROAD'],[/寶康路|宝康路/,'PO HONG ROAD'],[/寶邑路|宝邑路/,'PO YAP ROAD'],[/翠嶺路|翠岭路/,'CHUI LING ROAD'],[/大老山隧道公路/,"TATE'S CAIRN HIGHWAY"],[/吐露港公路/,'TOLO HIGHWAY'],[/屯門公路|屯门公路/,'TUEN MUN ROAD'],
     [/告士打道/,'GLOUCESTER ROAD'],[/堅拿道|坚拿道/,'CANAL ROAD FLYOVER'],[/東區走廊|东区走廊/,'ISLAND EASTERN CORRIDOR'],[/淺水灣道|浅水湾道/,'REPULSE BAY ROAD'],[/黃竹坑道|黄竹坑道/,'WONG CHUK HANG ROAD'],[/大埔公路/,'TAI PO ROAD'],[/新田公路/,'SAN TIN HIGHWAY']
@@ -16,13 +18,13 @@ const roads=[
 const destinations=[
     [/紅磡海底隧道|红磡海底隧道/,'CROSS-HARBOUR TUNNEL'],[/東區海底隧道|东区海底隧道/,'EASTERN HARBOUR CROSSING'],[/西區海底隧道|西区海底隧道/,'WESTERN HARBOUR CROSSING'],[/獅子山隧道|狮子山隧道/,'LION ROCK TUNNEL'],[/香港仔隧道/,'ABERDEEN TUNNEL'],[/機場|机场/,'AIRPORT'],[/灣仔|湾仔/,'WAN CHAI'],[/九龍|九龙/,'KOWLOON']
 ];
-export function journeyMessage({name,direction,status,time}){
+export function journeyMessage({name,direction,status,time,locationCode,destinationCode}){
     const rawCode=String(direction||'').match(/^往\s*([A-Z0-9]+)$/)?.[1];
     if(rawCode)direction=journeyDestination(rawCode)?'往'+journeyDestination(rawCode):'';
     // The journey feed reports slow traffic, not incident causes or severity.
     const congested=/擠塞|挤塞/.test(status),closed=/封閉|封闭/.test(status);
-    const road=roads.find(([pattern])=>pattern.test(name))?.[1];
-    const destination=Object.values(destinationLabels).find(([chinese])=>direction.includes(chinese))?.[1]||destinations.find(([pattern])=>pattern.test(direction))?.[1];
+    const road=journeyLocationInfo[locationCode]?.english||roads.find(([pattern])=>pattern.test(name))?.[1];
+    const destination=journeyDestinationEnglish(destinationCode)||Object.values(destinationLabels).find(([chinese])=>direction.includes(chinese))?.[1]||destinations.find(([pattern])=>pattern.test(direction))?.[1];
     const shortName=name.replace(/[（(].*?[）)]/g,'').trim();
     const duration=String(time||'').replace(/分鐘|分钟/g,'MINS').replace(/\s+/g,' ').trim();
     const traffic=(closed?'CLOSED':congested?'CONGESTED':'SLOW TRAFFIC')+(duration?': '+duration:'');

@@ -3,7 +3,7 @@ import {journeyRows,stateLabels} from './journey-data.js';
 // widgets. The LED, message selection, artwork and fullscreen implementation
 // are all owned by road-sign.js, rather than duplicated on this page.
 window.naviWidgets={enabled:()=>true};
-await import('./road-sign.js?v=monitor-v31');
+await import('./road-sign.js?v=all-routes-v32');
 const add=(parent,tag,cls,value)=>{const node=document.createElement(tag);node.className=cls;node.textContent=value||'';parent.append(node);return node;};
 let pending=false;
 async function refresh(){
@@ -13,7 +13,7 @@ async function refresh(){
         const journeys=document.getElementById('city-journey-grid');journeys.replaceChildren();
         for(const item of journeyRows(data.journeys)){
             if(!['slow','amber','congested','closed'].includes(item.state))continue;
-            const row=add(journeys,'div','city-journey-card '+item.state);
+            const row=add(journeys,'div','city-journey-card '+item.state);row.dataset.journeyRoute=JSON.stringify(item);
             add(row,'div','city-journey-name',item.name);add(row,'div','city-journey-direction','往'+item.destination);add(row,'div','city-journey-status',stateLabels[item.state]);add(row,'div','city-journey-value',item.minutes===null?'':item.minutes+' 分鐘');
         }
         const tunnelHost=document.getElementById('city-tunnel-grid');tunnelHost.replaceChildren();
