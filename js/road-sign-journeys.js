@@ -12,5 +12,5 @@ export function journeyMessage({name,direction,status,time},simple=false){
     const shortName=name.replace(/[（(].*?[）)]/g,'').trim();
     const english=[road||'ROAD TRAFFIC',...(destination?['TO '+destination]:[]),congested?'CONGESTED':'SLOW TRAFFIC',...(time?[time.replace(/分鐘|分钟/g,'MIN')]:[])];
     const label=congested?(simple?'交通挤塞':'交通擠塞'):(simple?'车多慢驶':'車多慢駛');
-    return {english,chinese:[shortName,direction,label,time].filter(Boolean).join(' · '),symbol:'traffic',source:'traffic'};
+    return {english,chinese:[shortName,direction,label,time].filter(Boolean).join(' '),symbol:'traffic',source:'traffic'};
 }
