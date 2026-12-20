@@ -28,7 +28,7 @@ function render(){
 async function refresh(){if(pending||document.hidden||(!full&&window.naviWidgets&&!window.naviWidgets.enabled('journeys')))return;pending=true;try{const response=await fetch('/api/sync?content=road-sign-data',{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('traffic');data=await response.json();render();}catch{grid.innerHTML=`<div class="city-card-caption">${t('行车资料暂不可用，请稍后刷新。','行車資料暫不可用，請稍後重新整理。')}</div>`;tunnels.replaceChildren();}finally{pending=false;}}
 grid.addEventListener('click',event=>{const button=event.target.closest('[data-journey-map-select]');if(button)void mapController?.select(button.dataset.journeyMapSelect);});
 window.naviJourneyMonitor={refresh};window.updateCityJourneys=refresh;
-const open=document.createElement('mdui-button-icon');open.icon='open_in_new';open.href='/journey-time.html';open.target='_blank';open.rel='noopener noreferrer';open.title=t('开启完整行车时间监测','開啟完整行車時間監測');
+const open=document.createElement('mdui-button-icon');open.icon='open_in_new';open.href='/journey-time.html';open.target='_blank';open.rel='noopener noreferrer';open.title=t('开启完整行车时间监测','開啟完整行車時間監測');open.setAttribute('aria-label',open.title);open.className='journey-open-page';
 if(!full)grid.closest('article')?.querySelector('.city-card-head')?.append(open);
 document.querySelector('[data-journey-refresh]')?.addEventListener('click',refresh);
 new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
