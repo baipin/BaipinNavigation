@@ -7,7 +7,7 @@ assert.equal(rows.length,1);assert.equal(rows[0].icon,'cold');
 assert.equal(activeSignWarnings({WRAIN:{code:'WRAINB'}},now)[0].icon,'rainb');
 assert.equal(activeSignWarnings({},now).length,0);
 assert.ok(generalMessages.length>1);
-assert.equal(generalMessages.length,33);
+assert.equal(generalMessages.length,32);
 assert.equal(rainfallAdvisory({rainfall:{data:[{unit:'mm',max:5}]}}).chinese,'路面濕滑，小心駕駛');
 assert.equal(rainfallAdvisory({rainfall:{data:[{unit:'mm',max:4.9}]}}),null);
 assert.equal(rainfallAdvisory({rainfall:{data:[{unit:'mm',max:'N/A'}]}}),null);

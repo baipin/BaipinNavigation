@@ -223,11 +223,5 @@ export const generalMessages=[
     "小心行人 切勿超速",
     "小心行人 切勿超速",
     "directions_car"
-  ],
-  [
-    "COMMERCIAL VEHICLES\n50% TOLL IN EFFECT",
-    "商用車隧道費減半已實施",
-    "商用车隧道费减半已实施",
-    "directions_car"
   ]
 ];
