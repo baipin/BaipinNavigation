@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {activeSignWarnings,generalMessages} from '../js/road-sign-model.js';
+import {activeSignWarnings,generalMessages,warningMessage} from '../js/road-sign-model.js';
 import {sanitizePreset} from '../js/preset-schema.js';
 const now=Date.parse('2026-12-20T12:00:00+08:00');
 const rows=activeSignWarnings({WCOLD:{code:'WCOLD',name:'寒冷天氣警告',actionCode:'ISSUE'},WRAIN:{code:'WRAINR',actionCode:'CANCEL'},WTS:{code:'WTS',expireTime:'2026-12-20T11:00:00+08:00'}},now);
@@ -7,5 +7,9 @@ assert.equal(rows.length,1);assert.equal(rows[0].icon,'cold');
 assert.equal(activeSignWarnings({WRAIN:{code:'WRAINB'}},now)[0].icon,'rainb');
 assert.equal(activeSignWarnings({},now).length,0);
 assert.ok(generalMessages.length>1);
+assert.deepEqual(warningMessage({code:'WRAINR'}).english,['RED RAINSTORM','WARNING','DRIVE CAREFULLY']);
+assert.equal(warningMessage({code:'TC8NE'}).chinese,'八號颱風警告：小心駕駛');
+assert.equal(warningMessage({code:'WMSGNL'},true).chinese,'强风，请慢驶');
+assert.equal(warningMessage({code:'WCOLD',name:'寒冷天氣警告'}).chinese,'寒冷天氣警告');
 assert.equal(sanitizePreset({localStorage:{navi_widgets:'{"roadsign":false}'}}).localStorage.navi_widgets,'{"roadsign":false}');
 console.log('PASS: active weather signals, cancelled/expired filtering and widget preset import/export.');

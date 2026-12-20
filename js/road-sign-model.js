@@ -1,4 +1,15 @@
 export const warningIcons={WCOLD:'cold',WHOT:'vhot',WMSGNL:'msn',WFROST:'frost',WFNTSA:'ntfl',WL:'landslip',WTMW:'tsunami-warn',WTM:'tsunami-warn',WFIREY:'firey',WFIRER:'firer',WRAINA:'raina',WRAINR:'rainr',WRAINB:'rainb',WTS:'ts',TC1:'tc1',TC3:'tc3',TC8NE:'tc8ne',TC8NW:'tc8nw',TC8SE:'tc8se',TC8SW:'tc8sw',TC9:'tc9',TC10:'tc10'};
+// Weather category wording from tollauto.github.io/fvms/. Only use the
+// strong-wind advisory: a weather warning alone does not imply lane closures.
+export function warningMessage(warning,simple=false){
+    const code=warning.code||warning.key;
+    const rain={WRAINA:['AMBER','黃色','黄色'],WRAINR:['RED','紅色','红色'],WRAINB:['BLACK','黑色','黑色']}[code];
+    if(rain)return {english:[rain[0]+' RAINSTORM','WARNING','DRIVE CAREFULLY'],chinese:rain[simple?2:1]+(simple?'暴雨警告：小心驾驶':'暴雨警告：小心駕駛')};
+    const cyclone=String(code).match(/^TC(10|9|8|3|1)/);
+    if(cyclone){const no=cyclone[1],names={'1':'一','3':'三','8':'八','9':'九','10':'十'};return {english:['TYPHOON WARNING','SIGNAL NO.'+no,'DRIVE WITH CARE'],chinese:names[no]+(simple?'号台风警告：小心驾驶':'號颱風警告：小心駕駛')};}
+    if(code==='WMSGNL')return {english:['STRONG WIND','SLOW DOWN'],chinese:simple?'强风，请慢驶':'強風，請慢駛'};
+    return {english:['WEATHER WARNING',code],chinese:warning.name||code};
+}
 export function activeSignWarnings(summary,now=Date.now()){
     return Object.entries(summary||{}).filter(([,w])=>w&&w.actionCode!=='CANCEL'&&(!w.expireTime||Date.parse(w.expireTime)>now)).map(([key,w])=>({...w,key,icon:warningIcons[w.code]||warningIcons[key]}));
 }

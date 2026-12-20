@@ -5,8 +5,12 @@
 .road-sign-board::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.18; background:radial-gradient(transparent 1px,#000 1.5px); background-size:4px 4px; }
 .road-sign-symbol img { width:64px; height:64px; object-fit:contain; }
 .road-sign-symbol .material-icons { font-size:54px; }
-.road-sign-english { font-weight:700; font-size:clamp(12px,2vw,20px); letter-spacing:.05em; line-height:1.4; }
-.road-sign-chinese { font-size:clamp(19px,2.5vw,28px); font-weight:700; letter-spacing:.12em; line-height:1.6; }
+.road-sign-english { font-weight:900; font-size:clamp(14px,2vw,22px); letter-spacing:.08em; line-height:1.4; white-space:pre-line; }
+.road-sign-chinese { font-family:'Noto Serif HK','PMingLiU',serif; font-size:clamp(20px,2.5vw,28px); font-weight:900; letter-spacing:.12em; line-height:1.6; overflow-wrap:anywhere; }
+@supports (background-clip:text) {
+    .road-sign-english,.road-sign-chinese { color:transparent; background-image:radial-gradient(circle,#ffbf4b 0 42%,transparent 48%); background-size:2px 2px; background-clip:text; -webkit-background-clip:text; }
+    .road-sign-fullscreen .road-sign-english,.road-sign-fullscreen .road-sign-chinese { background-size:4px 4px; }
+}
 .road-sign-advisory { font-size:13px; line-height:1.6; }
 .road-sign-lamp { position:absolute; width:10px; height:10px; border-radius:50%; background:#4c3b18; left:9px; top:14px; }
 .road-sign-lamp:nth-of-type(2) { top:auto; bottom:14px; }
@@ -25,6 +29,7 @@
 .road-sign-fullscreen .road-sign-symbol .material-icons { font-size:clamp(60px,12vw,180px); }
 .road-sign-fullscreen .road-sign-english { font-size:clamp(18px,4vw,64px); }
 .road-sign-fullscreen .road-sign-chinese { font-size:clamp(26px,5vw,86px); }
+@media(forced-colors:active) { .road-sign-english,.road-sign-chinese { color:CanvasText; background:none; } }
 .road-sign-fullscreen .road-sign-advisory { font-size:clamp(14px,2vw,30px); }
 @media(max-width:450px) { .road-sign-board { gap:10px; padding:24px 22px; grid-template-columns:44px minmax(0,1fr); }.road-sign-symbol img { width:44px;height:44px; }.road-sign-symbol .material-icons { font-size:40px; } }
 @media(prefers-reduced-motion:reduce) { .has-warning .road-sign-lamp { animation:none; } }
