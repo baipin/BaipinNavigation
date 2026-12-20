@@ -4448,7 +4448,7 @@ function setBackgroundToCookie(value) {
                 const arrivals = data.arrivals || [];
                 const departures = data.departures || [];
                 const sc=cityCurrentLanguage()==='sc';
-                const heading=`<div class="city-flight-row city-flight-table-head"><span>${sc?'原定':'原定'}</span><span>航班</span><span>${sc?'目的地':'目的地'}</span><span>${sc?'最新状态':'最新狀態'}</span></div>`;
+                const heading=departure=>`<div class="city-flight-row city-flight-table-head"><span>原定</span><span>航班</span><span>${departure?'目的地':sc?'出发地':'出發地'}</span><span>${sc?'最新状态':'最新狀態'}</span></div>`;
                 const scrollText=(text,cls='')=>`<span class="city-flight-scroll ${cls}" title="${cityEsc(text)}"><span class="city-flight-code-track"><span class="city-flight-code-group">${cityEsc(text)}</span><span class="city-flight-code-group" aria-hidden="true">${cityEsc(text)}</span></span></span>`;
                 const renderFlight = (row,departure=false) => {
                     const codes=String(row.no||'--').split(/\s*\/\s*/);
@@ -4462,8 +4462,8 @@ function setBackgroundToCookie(value) {
                     const codeshare=shared.length?`<span class="city-flight-codes city-flight-codeshare ${shared.length>1?'is-marquee':''}" aria-label="${cityEsc(shared.join(' / '))}" title="${cityEsc(shared.join(' / '))}"><span class="city-flight-code-track"><span class="city-flight-code-group">${codeGroup}</span>${shared.length>1?`<span class="city-flight-code-group" aria-hidden="true">${codeGroup}</span>`:''}</span></span>`:'';
                     return `<div class="city-flight-row ${shared.length?'has-codeshare':''}"><strong title="${sc?'原定时间':'原定時間'}">${cityEsc(row.time||'--')}</strong>${primary}${scrollText(location,'city-flight-place')}<span class="city-flight-latest">${scrollText(latest)}</span>${codeshare}</div>`;
                 };
-                arrivalsList.innerHTML = heading+(arrivals.length ? arrivals.slice(0,12).map(row=>renderFlight(row)).join('') : '<div class="city-card-caption">暫無抵達航班</div>');
-                departuresList.innerHTML = heading+(departures.length ? departures.slice(0,12).map(row=>renderFlight(row,true)).join('') : '<div class="city-card-caption">暫無出發航班</div>');
+                arrivalsList.innerHTML = heading(false)+(arrivals.length ? arrivals.slice(0,12).map(row=>renderFlight(row)).join('') : '<div class="city-card-caption">暫無抵達航班</div>');
+                departuresList.innerHTML = heading(true)+(departures.length ? departures.slice(0,12).map(row=>renderFlight(row,true)).join('') : '<div class="city-card-caption">暫無出發航班</div>');
                 requestAnimationFrame(cityMeasureFlightMarquees);
                 const stamp=new Date(data.updatedAt||data.fetchedAt).toLocaleString(sc?'zh-CN':'zh-HK',{timeZone:'Asia/Hong_Kong',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
                 document.getElementById('city-flight-note').textContent = (sc?'香港国际机场 · 临近及即将抵离航班 · 来源更新 ':'香港國際機場 · 臨近及即將抵離航班 · 來源更新 ')+stamp;
