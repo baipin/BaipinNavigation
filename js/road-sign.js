@@ -45,7 +45,7 @@ function render(){
     const queue=[...warnings,...(wind?[wind]:[]),...(rain?[rain]:[]),...transportMessages(),...(Date.now()<advisoriesExpire?advisories:[]),...holidayMessages(),...signCalendarMessages(),...custom,...(loaded?[generalSignMessage(generalRow)]:[])].filter(item=>preferences.enabled[item.source]),current=queue[index%Math.max(1,queue.length)],warning=current?.warning;
     currentWarning=warning||null;
     currentSource=current?.source||null;
-    board.classList.toggle('road-sign-text-only',current?.textOnly||(currentSource==='general'&&!current.artwork));
+    board.classList.toggle('road-sign-text-only',!current||current?.textOnly||(currentSource==='general'&&!current.artwork));
     board.classList.toggle('road-sign-paired-symbols',!!current?.artwork&&!current.artworkSingle);
     board.classList.toggle('has-warning',!!current&&(current.source==='custom'?current.flash:!['general','holiday','calendar'].includes(current.source)));symbol.replaceChildren();rightSymbol.replaceChildren();message.replaceChildren();
     const english=document.createElement('div'),chinese=document.createElement('div');english.className='road-sign-english';chinese.className='road-sign-chinese';
@@ -56,7 +56,11 @@ function render(){
         english.textContent=ledTraditional(current.english.join('\n'));chinese.textContent=ledTraditional(current.chinese);chinese.lang='zh-HK';message.append(english,chinese);
     }else if(loaded){
         chinese.textContent='暫無已選擇的輪播內容';message.append(chinese);
-    }else {const progress=document.createElement('mdui-circular-progress');message.append(progress,document.createTextNode(failed?'天氣警告暫時無法讀取':'正在讀取天氣警告…'));}
+    }else {
+        english.textContent=failed?'DATA UNAVAILABLE':'LOADING DATA';
+        chinese.textContent=failed?'天氣警告暫時無法讀取':'載入及整合數據中';chinese.lang='zh-HK';
+        message.append(english,chinese);
+    }
     meta.textContent=failed?t('天气警告更新失败，请稍后重试','天氣警告更新失敗，請稍後重試'):'';
     meta.hidden=!failed;
     fullscreen.icon=expanded?'fullscreen_exit':'fullscreen';fullscreen.title=t(expanded?'退出全屏':'全屏显示',expanded?'退出全屏':'全螢幕顯示');fullscreen.setAttribute('aria-label',fullscreen.title);
