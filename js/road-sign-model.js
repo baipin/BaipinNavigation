@@ -19,6 +19,10 @@ export function strongWindAdvisory(summary,simple=false,now=Date.now()){
     if(!activeSignWarnings(summary,now).some(warning=>warning.code==='WMSGNL'||warning.key==='WMSGNL'))return null;
     return {english:['STRONG WIND','SLOW DOWN'],chinese:simple?'强风，请慢驶':'強風，請慢駛',symbol:'warning_amber',source:'wind'};
 }
+export function randomGeneralMessageIndex(previous=-1,random=Math.random){
+    const eligible=generalMessages.map((row,index)=>({row,index})).filter(({row,index})=>!/^SLIPPERY ROAD/i.test(row[0])&&index!==previous);
+    return eligible[Math.min(eligible.length-1,Math.floor(random()*eligible.length))].index;
+}
 export function rainfallAdvisory(data,simple=false){
     // Explicit local trigger, not an HKO warning threshold: at least 5 mm in
     // the official past-hour district readings. Never infer observed rain

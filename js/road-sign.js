@@ -1,4 +1,4 @@
-import {activeSignWarnings,generalMessages,warningMessage,rainfallAdvisory,strongWindAdvisory} from './road-sign-model.js?v=7';
+import {activeSignWarnings,generalMessages,warningMessage,rainfallAdvisory,strongWindAdvisory,randomGeneralMessageIndex} from './road-sign-model.js?v=8';
 import {transportMessages} from './road-sign-transport.js?v=5';
 import {holidayMessages} from './road-sign-holidays.js?v=1';
 import {mountRoadSign} from './road-sign-template.js?v=1';
@@ -8,7 +8,7 @@ const board=card.querySelector('.road-sign-board'),message=board.querySelector('
 const fullscreen=card.querySelector('[data-sign-fullscreen]');
 const simple=()=>document.documentElement.lang==='zh-CN';
 const t=(sc,tc)=>simple()?sc:tc;
-let summary={},loaded=false,failed=false,updated='',index=0,general=Math.floor(Math.random()*generalMessages.length),busy=false,expanded=false;
+let summary={},loaded=false,failed=false,updated='',index=0,general=randomGeneralMessageIndex(),busy=false,expanded=false;
 let currentWarning=null,currentSource=null;
 let rainfall=null;
 function render(){
@@ -62,7 +62,7 @@ dialog.addEventListener('cancel',event=>{event.preventDefault();void closeFullsc
 document.addEventListener('fullscreenchange',()=>{if(expanded&&!document.fullscreenElement&&dialog.open)dialog.close();});
 card.querySelector('[data-sign-refresh]').addEventListener('click',refresh);
 board.addEventListener('click',()=>{if(currentWarning)window.naviOpenWeatherWarning?.(currentWarning);});
-setInterval(()=>{if(document.hidden||!window.naviWidgets?.enabled('roadsign'))return;index++;if(currentSource==='general')general=(general+1+Math.floor(Math.random()*(generalMessages.length-1)))%generalMessages.length;render();},7000);
+setInterval(()=>{if(document.hidden||!window.naviWidgets?.enabled('roadsign'))return;index++;if(currentSource==='general')general=randomGeneralMessageIndex(general);render();},7000);
 let transportFrame=0;
 const transportObserver=new MutationObserver(()=>{if(!transportFrame)transportFrame=requestAnimationFrame(()=>{transportFrame=0;render();});});
 for(const id of ['city-journey-grid','city-rails','city-boundary','city-holidays']){const target=document.getElementById(id);if(target)transportObserver.observe(target,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-label']});}

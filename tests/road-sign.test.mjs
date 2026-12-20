@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {activeSignWarnings,generalMessages,warningMessage,rainfallAdvisory,strongWindAdvisory} from '../js/road-sign-model.js';
+import {activeSignWarnings,generalMessages,warningMessage,rainfallAdvisory,strongWindAdvisory,randomGeneralMessageIndex} from '../js/road-sign-model.js';
 import {sanitizePreset} from '../js/preset-schema.js';
 const now=Date.parse('2026-12-20T12:00:00+08:00');
 const rows=activeSignWarnings({WCOLD:{code:'WCOLD',name:'寒冷天氣警告',actionCode:'ISSUE'},WRAIN:{code:'WRAINR',actionCode:'CANCEL'},WTS:{code:'WTS',expireTime:'2026-12-20T11:00:00+08:00'}},now);
@@ -8,6 +8,11 @@ assert.equal(activeSignWarnings({WRAIN:{code:'WRAINB'}},now)[0].icon,'rainb');
 assert.equal(activeSignWarnings({},now).length,0);
 assert.ok(generalMessages.length>1);
 assert.equal(generalMessages.length,32);
+for(let n=0;n<100;n++){
+    const picked=randomGeneralMessageIndex(-1,()=>n/100);
+    assert.ok(!/^SLIPPERY ROAD/i.test(generalMessages[picked][0]));
+    assert.notEqual(randomGeneralMessageIndex(picked,()=>n/100),picked);
+}
 assert.equal(rainfallAdvisory({rainfall:{data:[{unit:'mm',max:5}]}}).chinese,'路面濕滑，小心駕駛');
 assert.equal(rainfallAdvisory({rainfall:{data:[{unit:'mm',max:4.9}]}}),null);
 assert.equal(rainfallAdvisory({rainfall:{data:[{unit:'mm',max:'N/A'}]}}),null);
