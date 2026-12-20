@@ -29,10 +29,10 @@ export function installJourneyMap(host){
   title.textContent=t('显示器地图','顯示器地圖');caption.textContent=t('点选标记查看该显示器的全部方向。绿：畅顺；黄：稍慢；红：较慢／挤塞／封闭；灰：资料不可用。每个标记按该显示器最繁忙的方向着色。','點選標記查看該顯示器的全部方向。綠：暢順；黃：稍慢；紅：較慢／擠塞／封閉；灰：資料不可用。每個標記按該顯示器最繁忙的方向着色。');
   controls.querySelectorAll('button').forEach(button=>button.textContent=t(button.dataset.labelSc,button.dataset.labelTc));switches.querySelectorAll('button').forEach(button=>button.textContent=t(button.dataset.labelSc,button.dataset.labelTc));
   if(!map)return;
-  const active=new Set(rows.map(r=>r.location));
+  const active=new Set([...Object.keys(journeyLocationInfo),...rows.map(r=>r.location)]);
   for(const [id,marker] of markers)if(!active.has(id)){marker.remove();markers.delete(id);trafficLines.get(id)?.remove();trafficLines.delete(id);}
   for(const id of active){const info=journeyLocationInfo[id];if(!info)continue;const group=rows.filter(r=>r.location===id),state=group.some(r=>['slow','congested','closed'].includes(r.state))?'slow':group.some(r=>r.state==='amber')?'amber':group.some(r=>r.state==='good')?'good':'unavailable';
-   let marker=markers.get(id);if(!marker){marker=L.marker([info.lat,info.lon],{title:id+' '+group[0].name,keyboard:true});marker.addTo(map);marker.bindPopup(()=>popup(id),{maxWidth:320});marker.on('click',()=>selected=id);markers.set(id,marker);}
+   let marker=markers.get(id);if(!marker){marker=L.marker([info.lat,info.lon],{title:id+' '+(group[0]?.name||info.english),keyboard:true});marker.addTo(map);marker.bindPopup(()=>popup(id),{maxWidth:320});marker.on('click',()=>selected=id);markers.set(id,marker);}
    const lineColor=state==='slow'?'#d52f3f':state==='amber'?'#e3a400':state==='good'?'#16b83a':'#70777b';
    let line=trafficLines.get(id);if(!line){line=L.polyline([], {weight:10,opacity:1,lineCap:'round',interactive:false,pane:'overlayPane'});line.addTo(map);trafficLines.set(id,line);}
    line.setLatLngs([[info.lat,info.lon-0.015],[info.lat,info.lon+0.015]]).setStyle({color:lineColor});line.bringToFront();
