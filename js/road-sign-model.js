@@ -29,7 +29,7 @@ export function rainfallAdvisory(data,simple=false){
     // from a future forecast or from a missing measurement.
     const readings=data?.rainfall?.data||[];
     const wet=readings.some(row=>row.unit==='mm'&&Number.isFinite(Number(row.max))&&Number(row.max)>=5);
-    return wet?{english:['SLIPPERY ROAD','DRIVE CAREFULLY'],chinese:simple?'路面湿滑，小心驾驶':'路面濕滑，小心駕駛',symbol:'water_drop',source:'rain'}:null;
+    return wet?{english:['SLIPPERY ROAD','DRIVE CAREFULLY'],chinese:simple?'路面湿滑，小心驾驶':'路面濕滑，小心駕駛',artwork:'/img/road-sign/slippery-road.svg',artworkAlt:'路面濕滑',source:'rain'}:null;
 }
 export function activeSignWarnings(summary,now=Date.now()){
     return Object.entries(summary||{}).filter(([,w])=>w&&w.actionCode!=='CANCEL'&&(!w.expireTime||Date.parse(w.expireTime)>now)).map(([key,w])=>({...w,key,icon:warningIcons[w.code]||warningIcons[key]}));

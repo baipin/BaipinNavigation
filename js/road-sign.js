@@ -1,4 +1,4 @@
-import {activeSignWarnings,generalMessages,warningMessage,rainfallAdvisory,strongWindAdvisory,randomGeneralMessageIndex,generalSignMessage} from './road-sign-model.js?v=12';
+import {activeSignWarnings,generalMessages,warningMessage,rainfallAdvisory,strongWindAdvisory,randomGeneralMessageIndex,generalSignMessage} from './road-sign-model.js?v=13';
 import {transportMessages} from './road-sign-transport.js?v=8';
 import {holidayMessages} from './road-sign-holidays.js?v=1';
 import {mountRoadSign} from './road-sign-template.js?v=2';

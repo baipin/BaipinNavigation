@@ -20,6 +20,8 @@ for(let n=0;n<100;n++){
     assert.notEqual(randomGeneralMessageIndex(picked,()=>n/100),picked);
 }
 assert.equal(rainfallAdvisory({rainfall:{data:[{unit:'mm',max:5}]}}).chinese,'路面濕滑，小心駕駛');
+assert.equal(rainfallAdvisory({rainfall:{data:[{unit:'mm',max:5}]}}).artwork,'/img/road-sign/slippery-road.svg');
+assert.notEqual(rainfallAdvisory({rainfall:{data:[{unit:'mm',max:5}]}}).artworkSingle,true);
 assert.equal(rainfallAdvisory({rainfall:{data:[{unit:'mm',max:4.9}]}}),null);
 assert.equal(rainfallAdvisory({rainfall:{data:[{unit:'mm',max:'N/A'}]}}),null);
 assert.equal(rainfallAdvisory(null),null);
