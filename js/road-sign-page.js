@@ -1,8 +1,9 @@
+import {journeyDestination} from './road-sign-journeys.js?v=6';
 // Supply the existing sign collectors with the same state markup as the home
 // widgets. The LED, message selection, artwork and fullscreen implementation
 // are all owned by road-sign.js, rather than duplicated on this page.
 window.naviWidgets={enabled:()=>true};
-await import('./road-sign.js?v=loading-v29');
+await import('./road-sign.js?v=routes-v30');
 const add=(parent,tag,cls,value)=>{const node=document.createElement(tag);node.className=cls;node.textContent=value||'';parent.append(node);return node;};
 let pending=false;
 async function refresh(){
@@ -10,9 +11,9 @@ async function refresh(){
     try{
         const r=await fetch('/api/sync?content=road-sign-data',{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('data');const data=await r.json();
         const journeys=document.getElementById('city-journey-grid');journeys.replaceChildren();
-        const names={H1:'告士打道',H2:'堅拿道天橋',H3:'東區走廊',H6:'淺水灣道',H7:'黃竹坑道',SJ1:'大埔公路',SJ4:'新田公路'},destinations={CH:'紅磡海底隧道',EH:'東區海底隧道',WH:'西區海底隧道',ABT:'香港仔隧道',WNCG:'灣仔',LRT:'獅子山隧道',ATL:'機場'};
+        const names={H1:'告士打道',H2:'堅拿道天橋',H3:'東區走廊',H6:'淺水灣道',H7:'黃竹坑道',SJ1:'大埔公路',SJ4:'新田公路'};
         const raw=data.journeys?.jtis_journey_list?.jtis_journey_time||[];
-        for(const item of Array.isArray(raw)?raw:[raw]){if(!names[item.LOCATION_ID]||![1,2].includes(Number(item.COLOUR_ID)))continue;const row=add(journeys,'div','city-journey-card '+(Number(item.COLOUR_ID)===1?'slow':'amber'));add(row,'div','city-journey-name',names[item.LOCATION_ID]);add(row,'div','city-journey-direction','往'+(destinations[item.DESTINATION_ID]||item.DESTINATION_ID));add(row,'div','city-journey-status',Number(item.COLOUR_ID)===1?'較慢':'稍慢');add(row,'div','city-journey-value',item.JOURNEY_DATA+' 分鐘');}
+        for(const item of Array.isArray(raw)?raw:[raw]){if(!names[item.LOCATION_ID]||!journeyDestination(item.DESTINATION_ID)||Number(item.JOURNEY_TYPE)!==1||![1,2].includes(Number(item.COLOUR_ID)))continue;const row=add(journeys,'div','city-journey-card '+(Number(item.COLOUR_ID)===1?'slow':'amber'));add(row,'div','city-journey-name',names[item.LOCATION_ID]);add(row,'div','city-journey-direction','往'+journeyDestination(item.DESTINATION_ID));add(row,'div','city-journey-status',Number(item.COLOUR_ID)===1?'較慢':'稍慢');add(row,'div','city-journey-value',item.JOURNEY_DATA+' 分鐘');}
         const rails=document.getElementById('city-rails');rails.replaceChildren();
         const lineNames={AEL:'機場快綫',TCL:'東涌綫',TKL:'將軍澳綫',TML:'屯馬綫',TWL:'荃灣綫',KTL:'觀塘綫',ISL:'港島綫',EAL:'東鐵綫',SIL:'南港島綫',DRL:'迪士尼綫'};
         for(const [code,line] of Object.entries(data.mtr?.lines||{})){if(!['red','yellow','pink','typhoon'].includes(line.status))continue;const row=add(rails,'div','city-rail');add(row,'span','city-rail-name',lineNames[code]||code);const status=add(row,'span','city-rail-status warn',line.status==='red'?'服務受阻':'服務延誤或受阻');status.setAttribute('aria-label',status.textContent);add(row,'small','city-rail-detail',(line.messages||[]).map(m=>[m.title,m.cause].filter(Boolean).join('：')).join('；'));}
