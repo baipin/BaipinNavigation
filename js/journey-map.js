@@ -1,3 +1,4 @@
+import {roadPaths} from './journey-road-paths.js';
 import {journeySimplified} from './journey-translations.js';
 import {journeyLocationInfo} from './journey-location-info.js';
 import {stateLabels} from './journey-data.js';
@@ -11,30 +12,21 @@ function loadLeaflet(){
 }
 const node=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e;};
 const levels=[
- ['TRAFFIC GOOD','#00dc26','畅顺','暢順'],
- ['TRAFFIC AVERAGE','#ffda00','缓慢','緩慢'],
- ['TRAFFIC BAD','#f52222','挤塞','擠塞']
+ ['good','#00dc26','≥40'],
+ ['amber','#ffda00','20–<40'],
+ ['congested','#f52222','<20']
 ];
 
-// Dashboard paths are independent [longitude, latitude] lines. Keep each
-// path separate and batch by colour so Leaflet draws only three layers.
-export function roadSegments(roads){
+// Only the geometry is static. Never colour a route using an old observation.
+export function roadSegments(feed,now=Date.now()){
  const groups=new Map(levels.map(([level])=>[level,[]]));
- let captured=0;
- for(const road of roads){
-  const group=groups.get(road?.road_saturation_level);
-  if(!group)continue;
-  let paths=road.paths;
-  if(typeof paths==='string'){try{paths=JSON.parse(paths);}catch{continue;}}
-  if(!Array.isArray(paths))continue;
-  for(const path of paths){
-   if(!Array.isArray(path)||path.length<2||!path.every(point=>Array.isArray(point)&&
-    Number.isFinite(point[0])&&point[0]>113&&point[0]<115&&Number.isFinite(point[1])&&point[1]>22&&point[1]<23))continue;
-   group.push(path.map(([lon,lat])=>[lat,lon]));
-   captured=Math.max(captured,Date.parse(road.CAPTURE_DATE)||0);
-  }
+ const at=feed?.at;
+ if(!Number.isFinite(at)||at>now+60000||now-at>=900000)return {groups,captured:0};
+ for(const [id,speed] of Object.entries(feed.speeds||{})){
+  if(!Object.hasOwn(roadPaths,id)||!Number.isFinite(speed)||speed<0)continue;
+  groups.get(speed<20?'congested':speed<40?'amber':'good').push(...roadPaths[id]);
  }
- return {groups,captured};
+ return {groups,captured:at};
 }
 
 export function installJourneyMap(host){
@@ -71,21 +63,23 @@ export function installJourneyMap(host){
   }
   key.replaceChildren();
   if(trafficLayer.getLayers().length){
-   for(const [,color,s,c] of levels){
+   for(const [,color,range] of levels){
     const item=node('span'),line=node('i');line.style.background=color;
-    item.append(line,t(s,c));key.append(item);
+    item.append(line,range);key.append(item);
    }
-   const date=captured?new Date(captured).toLocaleString('sv-SE',{timeZone:'Asia/Hong_Kong',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
-   const stale=captured&&Date.now()-captured>15*60000;
-   key.append(node(stale?'strong':'span',date?(stale?t('非实时 · ','非即時 · '):'')+date:t('采集时间未知','採集時間未知')));
+   const time=new Date(captured).toLocaleTimeString('en-GB',{timeZone:'Asia/Hong_Kong',hour:'2-digit',minute:'2-digit'});
+   key.append(node('span','km/h · '+time+' HKT'));
   }else key.append(node('span',roads===null?t('正在载入路况…','正在載入路況…'):t('路况资料暂不可用','路況資料暫不可用')));
-  const source=node('a',t('城市仪表板','城市儀表板'));
-  source.href='https://data.gov.hk/'+(sc()?'sc':'tc')+'/city-dashboard';source.target='_blank';source.rel='noopener noreferrer';key.append(source);
+  const source=node('a',t('运输署车速','運輸署車速'));
+  source.href='https://data.gov.hk/'+(sc()?'sc':'tc')+'-datasets/dataset/hk-td-sm_4-traffic-data-strategic-major-roads';source.target='_blank';source.rel='noopener noreferrer';key.append(source);
  }
+ let expiry;
  function drawTraffic(){
+  clearTimeout(expiry);
   trafficLayer.clearLayers();
   const result=roadSegments(roads||[]);
   captured=result.captured;
+  if(captured)expiry=setTimeout(()=>{drawTraffic();syncLayers();},Math.max(1,captured+900000-Date.now()));
   for(const [level,color] of levels){
    const paths=result.groups.get(level);
    if(paths.length)L.polyline(paths,{color,weight:3.5,interactive:false,smoothFactor:0.6}).addTo(trafficLayer);
@@ -129,7 +123,7 @@ export function installJourneyMap(host){
  const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();void start();}},{rootMargin:'200px'});observer.observe(host);
  return {update(value,roadStatus){
   rows=value;
-  const next=Array.isArray(roadStatus)?roadStatus:null;
+  const next=roadStatus??null;
   if(next!==roads){
    const initial=roads===null;
    roads=next;

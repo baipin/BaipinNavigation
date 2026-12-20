@@ -17,11 +17,20 @@ export function journeyRows(data,now=Date.now()){
 // Official road-centreline ROUTE_ID and coordinate order identify each bore.
 // Source: https://static.data.gov.hk/td/road-network-v2/CENTERLINE.kmz
 const tunnels=[['WH','西區海底隧道','Western Harbour Crossing','106785','106784'],['CH','紅磡海底隧道','Cross-Harbour Tunnel','105057','2905'],['EH','東區海底隧道','Eastern Harbour Crossing','101734','101735']];
+export function segmentSpeeds(data,now=Date.now()){
+ const feed=data?.segment_speed_list,at=observationTime(feed?.date+'T'+feed?.time);
+ if(!Number.isFinite(at)||at>now+60000||now-at>=15*60000)return {at:null,speeds:{}};
+ const raw=feed?.segments?.segment||[],speeds={};
+ for(const row of Array.isArray(raw)?raw:[raw]){
+  const speed=Number(row?.speed);
+  if(row?.valid==='Y'&&/^\d+$/.test(row.segment_id)&&String(row.speed??'').trim()&&Number.isFinite(speed)&&speed>=0)speeds[row.segment_id]=speed;
+ }
+ return {at,speeds};
+}
 export function tunnelRows(data,now=Date.now()){
- const feed=data?.segment_speed_list,at=observationTime(feed?.date+'T'+feed?.time),fresh=Number.isFinite(at)&&at<=now+60000&&now-at<15*60000;
- const raw=feed?.segments?.segment||[],byId=new Map((Array.isArray(raw)?raw:[raw]).map(r=>[String(r.segment_id),r]));
+ const {at,speeds}=segmentSpeeds(data,now);
  return tunnels.flatMap(([id,name,english,north,south])=>[['kowloon',north,'往九龍','TO KOWLOON'],['hongkong',south,'往香港','TO HONG KONG ISLAND']].map(([direction,segment,directionName,directionEnglish])=>{
-  const row=byId.get(segment),speed=fresh&&row?.valid==='Y'&&String(row.speed??'').trim()!==''&&Number.isFinite(Number(row.speed))&&Number(row.speed)>=0?Number(row.speed):null;
+  const speed=speeds[segment]??null;
   // Site-derived categories, not the retired dashboard saturation field.
   return {id:id+'-'+direction,name,english,direction:directionName,directionEnglish,speed,state:speed===null?'unavailable':speed<20?'congested':speed<40?'amber':'good',at:Number.isFinite(at)?at:null,segment};
  }));
