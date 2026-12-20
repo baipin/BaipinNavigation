@@ -505,6 +505,14 @@
         #city-flights .city-flight-table-head { color:var(--flight-muted); letter-spacing:.02em; }
         #city-flights .city-flight-row:not(.city-flight-table-head):nth-child(odd) { background-color:rgba(40,96,90,.055); }
         .mdui-theme-dark #city-flights .city-flight-row:not(.city-flight-table-head):nth-child(odd) { background-color:rgba(145,217,236,.045); }
+        /* Both themes use the same dark information-board palette as nearby widgets. */
+        #city-flights.city-card { background-color:rgba(19,32,35,.91)!important; border-color:rgba(101,212,190,.22); color:#e7f5f0; --flight-time:#91d9ec; --flight-number:#f0f7f5; --flight-place:#d0e5de; --flight-muted:#9db8af; --flight-info:#9bcaff; --flight-good:#8cdbac; --flight-warn:#ffd080; --flight-danger:#ffadb5; }
+        #city-flights .city-card-caption,#city-flights #city-flight-note { color:#a5bfba; }
+        #city-flights .city-flight-column { background:rgba(0,0,0,.24); border-color:rgba(101,212,190,.25); }
+        #city-flights .city-flight-row { background:rgba(0,0,0,.18); border-bottom-color:rgba(101,212,190,.16); }
+        #city-flights .city-flight-row:not(.city-flight-table-head):nth-child(odd) { background-color:rgba(145,217,236,.045); }
+        #city-flights .city-flight-table-head { background:#152a2c; }
+        #city-flights .city-flight-list { scrollbar-color:rgba(255,255,255,.3) transparent; }
         .city-flight-header-actions { display:flex; align-items:center; gap:4px; flex:none; }
         #city-flights-expand { color:inherit; }
         #city-flights-dialog { position:fixed; width:min(1440px,calc(100vw - 32px)); max-width:calc(100vw - 32px); max-height:calc(100dvh - 32px); padding:0; border:1px solid var(--glass-border); border-radius:22px; background:var(--glass-bg); color:var(--text-main); box-shadow:0 24px 90px #0006; overflow:hidden; }
