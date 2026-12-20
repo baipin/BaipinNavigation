@@ -7,10 +7,13 @@ const days=[{date:'2026-12-19',list:[{time:'19:05',status:'Dep 01:52 (20/12/2026
 {time:'10:00',status:'Est at 17:20',flight:[{no:'DELAYED'}]},
 {time:'18:00',status:'',flight:[{no:'NEXT'}]}]}];
 const rows=normalize(days,'departure',now);
-assert.deepEqual(rows.map(row=>row.no),['OLD2','OLD','NEAR','DELAYED','NEXT']);
-assert.equal(rows[2].terminal,'T1');assert.equal(rows[2].gate,'66');
-assert.equal(rows[3].date,'2026-12-20');
+assert.deepEqual(rows.map(row=>row.no),['NEAR','DELAYED','NEXT']);
+assert.equal(rows[0].terminal,'T1');assert.equal(rows[0].gate,'66');
+assert.equal(rows[1].date,'2026-12-20');
 assert.equal(normalize([{date:'2026-12-19',list:[{time:'12:00',flight:[{no:'YESTERDAY'}]}]}],'departure',now).length,0);
 const many=Array.from({length:100},(_,i)=>({time:'18:00',flight:[{no:'CX '+i}]}));
 assert.equal(normalize([{date:'2026-12-20',list:many}],'departure',now).length,100);
-console.log('PASS: full-day flights retained without count limits; cross-day effective times and gate fields preserved.');
+assert.deepEqual(normalize(days,'arrival',now).map(row=>row.no),['NEAR','DELAYED','NEXT']);
+assert.equal(normalize([{date:'2026-12-20',list:[{time:'16:00',status:'At gate 16:05',flight:[{no:'RECENT'}]}]}],'arrival',now)[0].no,'RECENT');
+assert.equal(normalize([{date:'2026-12-20',list:[{time:'15:00',status:'Boarding',flight:[{no:'BOARDING'}]}]}],'departure',now)[0].no,'BOARDING');
+console.log('PASS: arrivals retain two-hour history, departures exclude completed flights and retain pending flights without count limits.');

@@ -10,13 +10,19 @@ export const normalize=(days,direction,now=Date.now())=>days.flatMap(day=>(day.l
     return {
     no:(row.flight||[]).map(item=>item.no).join(' / ')||'--',
     type:(row.flight||[]).map(item=>item.airline).join(' / '),
-    place:(direction==='arrival'?row.origin:row.destination||[]).join(' / ')||'--',
+    place:((direction==='arrival'?row.origin:row.destination)||[]).join(' / ')||'--',
     time:row.time||'--',status:row.status||'--',
     gate:direction==='departure'?(row.gate||''):(row.stand||''),terminal:row.terminal||'',hall:row.hall||'',date:row.date,scheduledAt:scheduled,effectiveAt:effective
 };}).filter(row=>{
     const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Hong_Kong',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(now));
     const start=Date.parse(today+'T00:00:00+08:00');
-    return Number.isFinite(row.effectiveAt)&&(row.date===today||(row.effectiveAt>=start&&row.effectiveAt<start+86400000));
+    const inDay=row.date===today||(row.effectiveAt>=start&&row.effectiveAt<start+86400000);
+    if(!Number.isFinite(row.effectiveAt)||!inDay)return false;
+    if(direction==='arrival')return row.effectiveAt>=now-2*60*60000;
+    if(/^Dep(?:arted)?\b/i.test(row.status))return false;
+    // Pending or delayed departures remain useful even after their scheduled
+    // time; only completed departures are discarded based on actual status.
+    return true;
 }).sort((a,b)=>a.effectiveAt-b.effectiveAt);
 export default async function airportFlights(req,res){
     try{
@@ -26,7 +32,7 @@ export default async function airportFlights(req,res){
         if(!arrival.ok||!departure.ok)throw Error('Airport API unavailable');
         const a=await arrival.json(),d=await departure.json();
         const updates=[...a,...d].map(day=>day.lastUpdatedTime).filter(Boolean).sort();
-        cache={schema:4,date,updatedAt:updates.at(-1)||null,source:base,fetchedAt:Date.now(),arrivals:normalize(a,'arrival'),departures:normalize(d,'departure')};
+        cache={schema:5,date,updatedAt:updates.at(-1)||null,source:base,fetchedAt:Date.now(),arrivals:normalize(a,'arrival'),departures:normalize(d,'departure')};
         res.setHeader('Cache-Control','public, max-age=30, s-maxage=60');return res.status(200).json(cache);
     }catch{return res.status(502).json({error:'香港国际机场航班资料暂时不可用'});}
 }
