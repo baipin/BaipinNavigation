@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import {holidayGreeting,holidayMessages} from '../js/road-sign-holidays.js';
 assert.equal(holidayGreeting('聖誕節').english[0],'MERRY CHRISTMAS');
-assert.equal(holidayGreeting('聖誕節',true).chinese,'圣诞快乐');
+assert.equal(holidayGreeting('聖誕節',true).chinese,'聖誕快樂');
 assert.equal(holidayGreeting('星期日'),null);
 assert.equal(holidayGreeting('清明節').chinese,'清明平安');
 const row={querySelector:selector=>({textContent:selector==='.city-chip'?'12/25':'聖誕節'})};
 const root={querySelectorAll:()=>[row]};
-assert.equal(holidayMessages(root,false,new Date('2026-12-24T16:01:00Z')).length,1);
-assert.equal(holidayMessages(root,false,new Date('2026-12-24T15:59:00Z')).length,0);
+assert.equal(holidayMessages(root,new Date('2026-12-24T16:01:00Z')).length,1);
+assert.equal(holidayMessages(root,new Date('2026-12-24T15:59:00Z')).length,0);
 console.log('PASS: holiday greetings, Sunday exclusion and Hong Kong day boundary.');

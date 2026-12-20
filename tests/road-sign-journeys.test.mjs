@@ -12,6 +12,6 @@ assert.ok(congestion.english.includes('TO LION ROCK TUNNEL'));
 assert.ok(congestion.english.includes('CONGESTED: 20 MINS'));
 assert.equal(journeyMessage({name:'新田公路',direction:'往機場',status:'較慢',time:'12 分鐘'}).english.at(-1),'SLOW TRAFFIC: 12 MINS');
 assert.equal(journeyMessage({name:'新田公路',direction:'往機場',status:'較慢'}).english.at(-1),'SLOW TRAFFIC');
-assert.ok(congestion.chinese.includes('交通挤塞'));
+assert.ok(congestion.chinese.includes('交通擠塞'));
 assert.ok(!congestion.english.join(' ').includes('INCIDENT'));
 console.log('PASS: bilingual route-specific traffic wording preserves reported slow/congested states.');

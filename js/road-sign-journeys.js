@@ -4,7 +4,7 @@ const roads=[
 const destinations=[
     [/紅磡海底隧道|红磡海底隧道/,'CROSS-HARBOUR TUNNEL'],[/東區海底隧道|东区海底隧道/,'EASTERN HARBOUR CROSSING'],[/西區海底隧道|西区海底隧道/,'WESTERN HARBOUR CROSSING'],[/獅子山隧道|狮子山隧道/,'LION ROCK TUNNEL'],[/香港仔隧道/,'ABERDEEN TUNNEL'],[/機場|机场/,'AIRPORT'],[/灣仔|湾仔/,'WAN CHAI'],[/九龍|九龙/,'KOWLOON']
 ];
-export function journeyMessage({name,direction,status,time},simple=false){
+export function journeyMessage({name,direction,status,time}){
     // The journey feed reports slow traffic, not incident causes or severity.
     const congested=/擠塞|挤塞/.test(status);
     const road=roads.find(([pattern])=>pattern.test(name))?.[1];
@@ -13,6 +13,6 @@ export function journeyMessage({name,direction,status,time},simple=false){
     const duration=String(time||'').replace(/分鐘|分钟/g,'MINS').replace(/\s+/g,' ').trim();
     const traffic=(congested?'CONGESTED':'SLOW TRAFFIC')+(duration?': '+duration:'');
     const english=[road||'ROAD TRAFFIC',...(destination?['TO '+destination]:[]),traffic];
-    const label=congested?(simple?'交通挤塞':'交通擠塞'):(simple?'车多慢驶':'車多慢駛');
+    const label=congested?'交通擠塞':'車多慢駛';
     return {english,chinese:[shortName,direction,label,time].filter(Boolean).join(' '),artwork:'/img/road-sign/traffic-queue.svg',artworkAlt:'車龍',artworkSingle:true,source:'traffic'};
 }
