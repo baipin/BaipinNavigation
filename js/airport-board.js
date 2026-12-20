@@ -1,7 +1,19 @@
 /* One board renderer shared by home, dialog and the airport page. */
 window.naviInstallAirportBoard = function({language,escapeHtml}){
     const cityCurrentLanguage=language,cityEsc=escapeHtml;
-    let updateCityFlights,busy=false,cached=null;
+    let updateCityFlights,busy=false,cached=null,flightDetails=new Map(),flightDetailSequence=0;
+    const flightDialog=document.createElement('mdui-dialog');flightDialog.id='airport-flight-detail-dialog';flightDialog.setAttribute('close-on-overlay-click','');flightDialog.setAttribute('close-on-esc','');flightDialog.innerHTML='<div class="airport-flight-detail-head" slot="headline"><span data-flight-detail-title>航班详情</span><mdui-button-icon icon="close" data-flight-detail-close aria-label="关闭"></mdui-button-icon></div><div class="airport-flight-detail-content" data-flight-detail-content></div>';document.body.append(flightDialog);
+    const local=(sc,tc)=>cityCurrentLanguage()==='sc'?sc:tc;
+    function showFlightDetail(id){
+        const row=flightDetails.get(id);if(!row)return;const sc=cityCurrentLanguage()==='sc';
+        flightDialog.querySelector('[data-flight-detail-title]').textContent=local('航班详情','航班詳情');
+        flightDialog.querySelector('[data-flight-detail-close]').setAttribute('aria-label',local('关闭','關閉'));
+        const label=(sc?['方向','航班号','日期','时间','目的地／出发地','最新状态','客运大楼','登机闸口／停机位','航空公司']:['方向','航班號','日期','時間','目的地／出發地','最新狀態','客運大樓','登機閘口／停機位','航空公司']);
+        const values=[row.departure?(sc?'离港':'離港'):(sc?'抵达':'抵達'),row.no,row.date,row.time,row.place,row.status,row.terminal,row.gate||row.stand||row.hall||local('待定','待定'),row.type];
+        const content=flightDialog.querySelector('[data-flight-detail-content]');content.replaceChildren(...label.map((name,i)=>{const item=document.createElement('div');item.className='airport-flight-detail-item';const key=document.createElement('span');key.textContent=name;const value=document.createElement('strong');value.textContent=values[i]||'--';item.append(key,value);return item;}));flightDialog.open=true;
+    }
+    flightDialog.addEventListener('click',event=>{if(event.target.closest('[data-flight-detail-close]'))flightDialog.open=false;});
+    document.addEventListener('click',event=>{const row=event.target.closest('[data-flight-detail]');if(row)showFlightDetail(row.dataset.flightDetail);});document.addEventListener('keydown',event=>{const row=event.target.closest('[data-flight-detail]');if(row&&(event.key==='Enter'||event.key===' ')){event.preventDefault();showFlightDetail(row.dataset.flightDetail);}});
     const cityOfficialFlightsFetch=async()=>{
         if(cached&&Date.now()-cached.fetchedAt<20000)return cached;
         const response=await fetch('/api/sync?content=airport-flights&_='+Date.now(),{cache:'no-store'});
@@ -107,6 +119,7 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
                 const heading=departure=>`<div class="city-flight-row city-flight-table-head"><span>原定</span><span>航班</span><span>${departure?'目的地':sc?'出发地':'出發地'}</span><span>${sc?'最新状态':'最新狀態'}</span></div>`;
                 const scrollText=(text,cls='')=>`<span class="city-flight-scroll ${cls}" title="${cityEsc(text)}"><span class="city-flight-code-track"><span class="city-flight-code-group">${cityEsc(text)}</span><span class="city-flight-code-group" aria-hidden="true">${cityEsc(text)}</span></span></span>`;
                 const renderFlight = (row,departure=false) => {
+                    const detailId=String(++flightDetailSequence);flightDetails.set(detailId,{...row,departure});
                     const codes=String(row.no||'--').split(/\s*\/\s*/);
                     const shared=codes.slice(1);
                     const codeGroup=shared.map(code=>`<b>${cityEsc(code)}</b>`).join('');
@@ -115,7 +128,7 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
                     const latest=[status,row.terminal, row.gate?(departure?(sc?'登机闸口 ':'登機閘口 '):(sc?'停机位 ':'停機位 '))+row.gate:departure?(sc?'登机闸口待定':'登機閘口待定'):row.hall?(sc?'接机大堂 ':'接機大堂 ')+row.hall:''].filter(Boolean).join('  ');
                     const primary=`<span class="city-flight-codes" title="${cityEsc(codes[0])}"><b>${cityEsc(codes[0])}</b></span>`;
                     const codeshare=shared.length?`<span class="city-flight-codes city-flight-codeshare ${shared.length>1?'is-marquee':''}" aria-label="${cityEsc(shared.join(' / '))}" title="${cityEsc(shared.join(' / '))}"><span class="city-flight-code-track"><span class="city-flight-code-group">${codeGroup}</span>${shared.length>1?`<span class="city-flight-code-group" aria-hidden="true">${codeGroup}</span>`:''}</span></span>`:'';
-                    return `<div data-flight-time="${Number(row.effectiveAt)||0}" class="city-flight-row ${shared.length?'has-codeshare':''}" data-flight-state="${state}"><strong title="${sc?'原定时间':'原定時間'}">${Number(row.effectiveAt)>=Date.parse(data.date+'T00:00:00+08:00')+86400000?`<small class="city-flight-day">翌日</small>`:''}${cityEsc(row.time||'--')}</strong>${primary}${scrollText(location,'city-flight-place')}<span class="city-flight-latest">${scrollText(latest)}</span>${codeshare}</div>`;
+                    return `<div tabindex="0" role="button" data-flight-detail="${detailId}" data-flight-time="${Number(row.effectiveAt)||0}" class="city-flight-row ${shared.length?'has-codeshare':''}" data-flight-state="${state}"><strong title="${sc?'原定时间':'原定時間'}">${Number(row.effectiveAt)>=Date.parse(data.date+'T00:00:00+08:00')+86400000?`<small class="city-flight-day">翌日</small>`:''}${cityEsc(row.time||'--')}</strong>${primary}${scrollText(location,'city-flight-place')}<span class="city-flight-latest">${scrollText(latest)}</span>${codeshare}</div>`;
                 };
                 const savedPositions=[arrivalsList,departuresList].map(list=>({initialized:list.dataset.flightInitialized==='true',top:list.scrollTop}));
                 arrivalsList.innerHTML = heading(false)+(arrivals.length ? arrivals.map(row=>renderFlight(row)).join('') : '<div class="city-card-caption">暫無抵達航班</div>');
