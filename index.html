@@ -2584,6 +2584,17 @@ function setBackgroundToCookie(value) {
         ];
         cityRailLines[cityRailLines.length - 1] = ['DRL', 'DIS', '迪士尼线', '#f550a6'];
         const cityMtrLineNames = { AEL:'機場快線', TCL:'東涌線', TWL:'荃灣線', KTL:'觀塘線', ISL:'港島線', EAL:'東鐵線', TML:'屯馬線', TKL:'將軍澳線', SIL:'南港島線', DRL:'迪士尼線' };
+        function cityMtrLineName(code, language = cityCurrentLanguage()) {
+            return language === 'sc' ? (cityRailLines.find(row=>row[0]===code)?.[2] || code) : (cityMtrLineNames[code] || code);
+        }
+        function cityApplyRailNames() {
+            document.querySelectorAll('#city-rails [data-city-rail-name]').forEach(element=>{
+                const name=cityMtrLineName(element.dataset.cityRailName);
+                const label=[...element.childNodes].find(node=>node.nodeType===3);
+                if(label)label.nodeValue=name;
+                else element.prepend(document.createTextNode(name));
+            });
+        }
         const cityMtrStations = [
             ...'HOK:香港,KOW:九龍,TSY:青衣,AIR:機場,AWE:博覽館'.split(',').map(x=>['AEL',...x.split(':')]),
             ...'HOK:香港,KOW:九龍,OLY:奧運,NAC:南昌,LAK:荔景,TSY:青衣,SUN:欣澳,TUC:東涌'.split(',').map(x=>['TCL',...x.split(':')]),
@@ -2653,7 +2664,7 @@ function setBackgroundToCookie(value) {
         }
         async function updateCityRails() {
             const wrap = document.getElementById('city-rails');
-            wrap.innerHTML = cityRailLines.map(([code, station, name, colour]) => `<a class="city-rail" href="https://www.mtr.com.hk/alert/alert_simpletxt_title_tc.html" target="_blank" rel="noreferrer"><span class="city-rail-color" style="background:${colour}"></span><span class="city-rail-name">${name}</span><span class="city-rail-status" data-city-line="${code}">${naviUiText('读取中','讀取中')}</span></a>`).join('');
+            wrap.innerHTML = cityRailLines.map(([code, station, name, colour]) => `<a class="city-rail" href="https://www.mtr.com.hk/alert/alert_simpletxt_title_tc.html" target="_blank" rel="noreferrer"><span class="city-rail-color" style="background:${colour}"></span><span class="city-rail-name" data-city-rail-name="${code}">${cityMtrLineName(code)}</span><span class="city-rail-status" data-city-line="${code}">${naviUiText('读取中','讀取中')}</span></a>`).join('');
             try {
                 const response = await fetch('/api/sync?content=mtr-status&_='+Date.now(),{cache:'no-store'});
                 if(!response.ok)throw Error('MTR service status unavailable');
@@ -4025,6 +4036,7 @@ function setBackgroundToCookie(value) {
         cityApplyLanguage = function(language) {
             cityApplyLanguageBase(language);
             cityApplyFixedLanguage(language === 'sc' ? 'sc' : 'tc');
+            cityApplyRailNames();
             const stamp = document.getElementById('update-time');
             if (stamp) stamp.textContent = stamp.textContent.replace(/^(?:更新时间|更新時間)/, naviUiText('更新时间','更新時間'));
             if(typeof window.cityFeedSetHeadlines==='function')window.cityFeedSetHeadlines([naviUiText('正在更新城市资讯…','正在更新城市資訊…')]);

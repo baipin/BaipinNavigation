@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import vm from 'node:vm';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const source=html.slice(html.indexOf('            const cityRailLines = ['),html.indexOf('        const cityMtrStations = ['));
+let lang='tc';const text={nodeType:3,nodeValue:'东涌线'},details={nodeType:1,textContent:'服務受阻的詳細資料'};
+const element={dataset:{cityRailName:'TCL'},childNodes:[text,details]};
+const context=vm.createContext({cityCurrentLanguage:()=>lang,document:{querySelectorAll:()=>[element]}});vm.runInContext(source,context);
+const expected={AEL:'機場快線',TCL:'東涌線',TKL:'將軍澳線',TML:'屯馬線',TWL:'荃灣線',KTL:'觀塘線',ISL:'港島線',SIL:'南港島線',EAL:'東鐵線',DRL:'迪士尼線'};
+for(const [code,name] of Object.entries(expected))assert.equal(context.cityMtrLineName(code),name);
+context.cityApplyRailNames();assert.equal(text.nodeValue,'東涌線');assert.equal(element.childNodes[1],details);assert.equal(details.textContent,'服務受阻的詳細資料');
+lang='sc';context.cityApplyRailNames();assert.equal(text.nodeValue,'东涌线');assert.equal(context.cityMtrLineName('DRL'),'迪士尼线');
+lang='tc';context.cityApplyRailNames();assert.equal(text.nodeValue,'東涌線');
+assert.match(html,/data-city-rail-name="\$\{code\}">\$\{cityMtrLineName\(code\)\}/);assert.match(html,/cityApplyFixedLanguage\(language === 'sc' \? 'sc' : 'tc'\);\s*cityApplyRailNames\(\)/);
+console.log('PASS: all ten Traditional line names, Simplified switch, immediate relabeling and retained incident details.');
