@@ -5,7 +5,7 @@
 
 <!DOCTYPE html>
 <html lang="zh-CN" class="mdui-theme-light">
-<head><script src="/js/widgets.js?v=election-archived-v3"></script><script src="/js/quick-access-spacing.js?v=spacing-v3"></script><script src="/js/background-startup.js?v=source-priority-v2"></script>
+<head><script src="/js/widgets.js?v=road-sign-v4"></script><script src="/js/quick-access-spacing.js?v=spacing-v3"></script><script src="/js/background-startup.js?v=source-priority-v2"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>百品导航 - 客制化高自由度网址导航</title>
@@ -1022,6 +1022,7 @@
         @media(max-width:600px) { .settings-background-actions mdui-button { max-width:100%; } .footer-meta { gap:8px; } }
     </style>
     <link rel="stylesheet" href="/discover.css?v=source-order-v16">
+    <link rel="stylesheet" href="/road-sign.css?v=1">
     <link rel="stylesheet" href="city-feed.css?v=fullscreen-dialog-v3">
     <link rel="stylesheet" href="/css/safari-layout.css?v=mobile-v1">
     <link rel="stylesheet" href="/css/calendar-expanded.css?v=expanded-v1">
@@ -1139,6 +1140,11 @@
     </section>
     <section class="city-dashboard" aria-label="香港实时城市仪表盘">
         <div class="city-dashboard-grid">
+            <article class="city-card" id="road-sign-widget">
+                <div class="city-card-head"><strong data-sign-title>道路訊息牌</strong><div class="road-sign-actions"><mdui-button-icon icon="refresh" data-sign-refresh aria-label="重新整理訊息牌"></mdui-button-icon><mdui-button-icon icon="fullscreen" data-sign-fullscreen aria-label="全螢幕顯示"></mdui-button-icon></div></div>
+                <div class="road-sign-board"><i class="road-sign-lamp" aria-hidden="true"></i><i class="road-sign-lamp" aria-hidden="true"></i><i class="road-sign-lamp" aria-hidden="true"></i><i class="road-sign-lamp" aria-hidden="true"></i><div class="road-sign-symbol" data-sign-symbol></div><div data-sign-message role="status" aria-live="polite"></div></div>
+                <div class="road-sign-meta" data-sign-status></div>
+            </article>
             <article class="city-card">
                 <div class="city-card-head">
                     <div><div class="city-card-title">香港行车时间监测</div><div class="city-card-caption">运输署行车时间 · 海底隧道与机场方向</div></div>
@@ -4702,6 +4708,7 @@ function setBackgroundToCookie(value) {
     <script src="/js/epg.js?v=mytv-free-v6"></script>
     <script type="module" src="/js/discover.js?v=batch-history-v13"></script>
     <script type="module" src="/js/music.js?v=charts-v2"></script>
+    <script type="module" src="/js/road-sign.js?v=1"></script>
     <script src="/js/background-view.js?v=hover-450-v5"></script>
 </body>
 </html>
