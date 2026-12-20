@@ -437,8 +437,7 @@
         #city-flights .city-card-caption,#city-flights .city-flight-note { color:#55706d; }
         #city-flights .city-refresh-btn { color:inherit; background:transparent; }
         #city-flights { container-type:inline-size; }
-        .city-flight-columns { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; min-width:0; }
-        @container (min-width:900px) { .city-flight-columns { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+        #city-flights .city-flight-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; min-width:0; }
         .city-flight-column { min-width:0; background:rgba(235,248,246,.72); border:1px solid rgba(40,96,90,.22); }
         .city-flight-column-title { padding:8px 10px; border-bottom:2px solid rgba(101,212,190,.55); color:inherit; font-size:.7rem; font-weight:800; letter-spacing:.08em; }
         .city-flight-list { display:block; max-height:380px; overflow-y:auto; overflow-x:hidden; padding:0; scrollbar-width:thin; scrollbar-color:rgba(40,96,90,.55) transparent; }
@@ -447,8 +446,8 @@
         .city-flight-row > strong { white-space:nowrap; }
         .city-flight-place { overflow-wrap:anywhere; }
         .city-flight-codes { display:grid; grid-template-areas:'code'; min-width:0; height:1.5em; overflow:hidden; }
-        .city-flight-row .city-flight-codes b { grid-area:code; white-space:nowrap; overflow:visible; text-overflow:clip; opacity:0; transform:translateY(100%); }
-        .city-flight-row .city-flight-codes b.is-active { opacity:1; transform:translateY(0); }
+        .city-flight-row .city-flight-codes b { grid-area:code; white-space:nowrap; overflow:visible; text-overflow:clip; opacity:0; transform:translateX(100%); }
+        .city-flight-row .city-flight-codes b.is-active { opacity:1; transform:translateX(0); }
         .city-flight-codes.is-ready b { transition:transform .4s ease,opacity .4s ease; }
         .city-flight-row .city-flight-status { grid-column:2 / -1; max-width:none; white-space:normal; overflow:visible; text-overflow:clip; text-align:left; overflow-wrap:anywhere; font-size:.7rem; }
         .city-flight-table-head { position:sticky; top:0; z-index:1; min-height:32px; background:#e2eeeb; font-size:.65rem; font-weight:600; }
@@ -460,7 +459,24 @@
         .city-flight-row > span:nth-child(2) b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .city-flight-row small { display:block; color:#55706d; margin-top:2px; font-size:.61rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .city-flight-status { color:inherit; opacity:.78; max-width:105px; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:.61rem; }
-        .city-flight-gate { color:inherit; font-size:.65rem; text-align:center; }
+        .city-flight-gate { color:inherit; font-size:.65rem; text-align:center; overflow-wrap:anywhere; }
+        .city-flight-gate span { display:block; }
+        @container (max-width:899px) {
+            .city-flight-row { grid-template-columns:3.2em minmax(0,1fr) 3.3em; gap:5px; padding:8px 6px; font-size:.68rem; }
+            .city-flight-place { grid-column:1 / -1; grid-row:2; }
+            .city-flight-gate { grid-column:3; grid-row:1; }
+            .city-flight-row .city-flight-status { grid-column:1 / -1; }
+            .city-flight-table-head .city-flight-place { font-weight:400; }
+            .city-flight-column-title { padding:8px 6px; letter-spacing:0; font-size:.64rem; overflow-wrap:anywhere; }
+        }
+        @container (max-width:380px) {
+            .city-flight-row { grid-template-columns:minmax(0,1fr) 3em; }
+            .city-flight-row > strong { grid-column:1; grid-row:1; }
+            .city-flight-codes { grid-column:1 / -1; grid-row:2; }
+            .city-flight-place { grid-row:3; }
+            .city-flight-gate { grid-column:2; }
+            .city-flight-table-head > :nth-child(2) { display:none; }
+        }
         .mdui-theme-dark #city-flights { background:rgba(9,22,24,.9); border-color:rgba(101,212,190,.28); color:#e7f5f0; }
         .mdui-theme-dark #city-flights .city-card-caption,.mdui-theme-dark #city-flights .city-flight-note { color:#a5bfba; }
         .mdui-theme-dark .city-flight-column { background:rgba(0,0,0,.24); border-color:rgba(101,212,190,.25); }
@@ -4374,7 +4390,7 @@ function setBackgroundToCookie(value) {
             return cityFlightAwareWriteCache(parsed);
         };
         const cityOfficialFlightsFetch = async (force = false) => {
-            if (!force) { const cached = cityFlightAwareReadCache(); if (cached?.source?.includes('hongkongairport.com')) return cached; }
+            if (!force) { const cached = cityFlightAwareReadCache(); if (cached?.schema===2) return cached; }
             const response=await fetch('/api/sync?content=airport-flights&_='+Date.now(),{cache:'no-store'});
             if(!response.ok) throw Error('Hong Kong Airport flight API unavailable');
             return cityFlightAwareWriteCache(await response.json());
@@ -4417,14 +4433,14 @@ function setBackgroundToCookie(value) {
                 const arrivals = data.arrivals || [];
                 const departures = data.departures || [];
                 const sc=cityCurrentLanguage()==='sc';
-                const heading=`<div class="city-flight-row city-flight-table-head"><span>${sc?'时间':'時間'}</span><span>航班</span><span>${sc?'城市 / 机场':'城市 / 機場'}</span><span>${sc?'位置':'位置'}</span></div>`;
-                const renderFlight = (row) => {
+                const heading=`<div class="city-flight-row city-flight-table-head"><span>${sc?'时间':'時間'}</span><span>航班</span><span class="city-flight-place">${sc?'城市 / 机场':'城市 / 機場'}</span><span class="city-flight-gate">${sc?'大楼 / 闸口':'大樓 / 閘口'}</span></div>`;
+                const renderFlight = (row,departure=false) => {
                     const codes=String(row.no||'--').split(/\s*\/\s*/);
                     const location=String(row.place||'--').split(/\s*\/\s*/).map(code=>cityAirportPlace(code,sc)).join(' / ');
-                    return `<div class="city-flight-row"><strong>${cityEsc(row.time||'--')}</strong><span class="city-flight-codes" aria-label="${cityEsc(codes.join(' / '))}" title="${cityEsc(codes.join(' / '))}">${codes.map((code,i)=>`<b class="${i===0?'is-active':''}">${cityEsc(code)}</b>`).join('')}</span><span class="city-flight-place">${cityEsc(location)}</span><span class="city-flight-gate">${cityEsc(row.gate||'—')}</span><span class="city-flight-status">${cityEsc(row.status||'--')}</span></div>`;
+                    return `<div class="city-flight-row"><strong>${cityEsc(row.time||'--')}</strong><span class="city-flight-codes" aria-label="${cityEsc(codes.join(' / '))}" title="${cityEsc(codes.join(' / '))}">${codes.map((code,i)=>`<b class="${i===0?'is-active':''}">${cityEsc(code)}</b>`).join('')}</span><span class="city-flight-place">${cityEsc(location)}</span><span class="city-flight-gate">${row.terminal?`<span>${cityEsc(row.terminal)}</span>`:''}<span>${row.gate?cityEsc((sc?'闸口 ':'閘口 ')+row.gate):departure?(sc?'闸口待定':'閘口待定'):cityEsc(row.hall||'—')}</span></span><span class="city-flight-status">${cityEsc(row.status||'--')}</span></div>`;
                 };
-                arrivalsList.innerHTML = heading+(arrivals.length ? arrivals.slice(0,12).map(renderFlight).join('') : '<div class="city-card-caption">暫無抵達航班</div>');
-                departuresList.innerHTML = heading+(departures.length ? departures.slice(0,12).map(renderFlight).join('') : '<div class="city-card-caption">暫無出發航班</div>');
+                arrivalsList.innerHTML = heading+(arrivals.length ? arrivals.slice(0,12).map(row=>renderFlight(row)).join('') : '<div class="city-card-caption">暫無抵達航班</div>');
+                departuresList.innerHTML = heading+(departures.length ? departures.slice(0,12).map(row=>renderFlight(row,true)).join('') : '<div class="city-card-caption">暫無出發航班</div>');
                 document.getElementById('city-flight-note').textContent = `香港国际机场官方资料 · ${new Date(data.fetchedAt).toLocaleTimeString('zh-HK', { hour:'2-digit', minute:'2-digit', hour12:false })}`;
             } catch (error) {
                 arrivalsList.innerHTML = '<div class="city-card-caption">航班資料暫時不可用</div>';
