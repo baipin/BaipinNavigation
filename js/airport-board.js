@@ -18,10 +18,14 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
         const path=document.createElement('div');path.className='airport-flight-route-path';const icon=document.createElement('span');icon.className='material-icons';icon.textContent='flight';path.append(icon);
         const routeMeta=document.createElement('small');routeMeta.textContent=(row.no||'--')+'  ·  '+(row.date||'--');route.append(from,path,to,routeMeta);content.append(route);
         const status=String(row.status||'').trim(),parsed=status.match(/(\d{2}:\d{2})(?:\s*\((\d{2}\/\d{2}\/\d{4})\))?/),flightStatus=window.naviFlightStatus(status,sc).text;
+        const clockMinutes=value=>{const match=String(value||'').match(/(\d{2}):(\d{2})/);return match?Number(match[1])*60+Number(match[2]):null;};
+        const scheduledMinutes=clockMinutes(row.time),reportedMinutes=clockMinutes(parsed?.[1]);
+        const delayed=scheduledMinutes!==null&&reportedMinutes!==null&&reportedMinutes>scheduledMinutes;
+        route.classList.toggle('is-delayed',delayed);path.classList.toggle('is-delayed',delayed);routeMeta.classList.toggle('is-delayed',delayed);
         const actual=/\b(?:Arr|At|Dep)\b|已抵達|已到達|已起飛|已登機|抵達|到達|起飛/i.test(status);
         const timing=document.createElement('section');timing.className='airport-flight-detail-timing';
         const scheduled=document.createElement('div');scheduled.className='airport-flight-time-card';const scheduledLabel=document.createElement('span');scheduledLabel.textContent=local(row.departure?'預計起飛時間':'預計抵達時間',row.departure?'預計起飛時間':'預計抵達時間');const scheduledValue=document.createElement('strong');scheduledValue.textContent=row.time||'--';scheduled.append(scheduledLabel,scheduledValue);timing.append(scheduled);
-        if(parsed){const secondary=document.createElement('div');secondary.className='airport-flight-time-card '+(actual?'is-actual':'is-estimated');const secondaryLabel=document.createElement('span');secondaryLabel.textContent=actual?local(row.departure?'實際起飛時間':'實際抵達時間',row.departure?'實際起飛時間':'實際抵達時間'):local(row.departure?'預計起飛時間':'預計抵達時間',row.departure?'預計起飛時間':'預計抵達時間');const secondaryValue=document.createElement('strong');secondaryValue.textContent=parsed[1];secondary.append(secondaryLabel,secondaryValue);timing.append(secondary);}
+        if(parsed){const secondary=document.createElement('div');secondary.className='airport-flight-time-card '+(actual?'is-actual':'is-estimated')+(delayed?' is-delayed':'');const secondaryLabel=document.createElement('span');secondaryLabel.textContent=actual?local(row.departure?'實際起飛時間':'實際抵達時間',row.departure?'實際起飛時間':'實際抵達時間'):local(row.departure?'預計起飛時間':'預計抵達時間',row.departure?'預計起飛時間':'預計抵達時間');const secondaryValue=document.createElement('strong');secondaryValue.textContent=parsed[1];secondary.append(secondaryLabel,secondaryValue);timing.append(secondary);}
         content.append(timing);
         const details=sc?['最新状态','客运大楼','登机闸口／停机位','航空公司']:['最新狀態','客運大樓','登機閘口／停機位','航空公司'];
         const values=[flightStatus,row.terminal,row.gate||row.stand||row.hall||local('待定','待定'),row.type];
