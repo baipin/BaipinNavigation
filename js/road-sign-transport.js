@@ -2,7 +2,7 @@
 // interpret unavailable data or MTR non-service hours as a service incident.
 import {journeyMessage} from './road-sign-journeys.js?v=2';
 export function transportMessages(root=document){
-    const text=node=>node?.textContent?.replace(/\s+/g,' ').trim()||'';
+    const text=node=>(node?.dataset?.signText||node?.textContent)?.replace(/\s+/g,' ').trim()||'';
     const messages=[];
     for(const row of root.querySelectorAll('#city-journey-grid .city-journey-card.slow,#city-journey-grid .city-journey-card.amber')){
         messages.push(journeyMessage({name:text(row.querySelector('.city-journey-name')),direction:text(row.querySelector('.city-journey-direction')),status:text(row.querySelector('.city-journey-status')),time:text(row.querySelector('.city-journey-value'))},root.documentElement?.lang==='zh-CN'));
