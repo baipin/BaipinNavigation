@@ -444,18 +444,21 @@
         .city-flight-column { min-width:0; background:rgba(235,248,246,.72); border:1px solid rgba(40,96,90,.22); }
         .city-flight-column-title { padding:5px 6px; border-bottom:2px solid rgba(101,212,190,.55); color:inherit; font-size:.68rem; font-weight:800; letter-spacing:.03em; }
         .city-flight-list { display:block; max-height:380px; overflow-y:auto; overflow-x:hidden; padding:0; scrollbar-width:thin; scrollbar-color:rgba(40,96,90,.55) transparent; }
-        .city-flight-row { display:grid; grid-template-columns:3em minmax(4em,.8fr) minmax(0,1fr); gap:3px; align-items:center; min-height:30px; box-sizing:border-box; padding:3px 5px; border-bottom:1px solid rgba(40,96,90,.14); background:rgba(255,255,255,.35); font-size:.72rem; line-height:1.25; }
+        .city-flight-row { display:grid; grid-template-columns:3em 4.8em minmax(0,1fr) minmax(0,1.3fr); gap:3px; align-items:center; min-height:30px; box-sizing:border-box; padding:3px 5px; border-bottom:1px solid rgba(40,96,90,.14); background:rgba(255,255,255,.35); font-size:.72rem; line-height:1.25; }
         .city-flight-row > * { min-width:0; }
         .city-flight-row > strong { white-space:nowrap; }
         .city-flight-place { min-width:0; }
         .city-flight-scroll { display:block; min-width:0; overflow:hidden; white-space:nowrap; }
         .city-flight-scroll.is-marquee .city-flight-code-track { animation:flight-codes-marquee var(--flight-code-duration,12s) linear infinite; }
         .city-flight-scroll:not(.is-marquee) .city-flight-code-group[aria-hidden] { display:none; }
-        .city-flight-latest { grid-column:1 / -1; display:flex; align-items:center; gap:6px; min-width:0; font-size:.65rem; }
+        .city-flight-latest { display:flex; align-items:center; gap:6px; min-width:0; font-size:.65rem; }
         .city-flight-latest-label { flex:none; opacity:.65; }
         .city-flight-latest .city-flight-scroll { flex:1; }
         .city-flight-codes { display:block; min-width:0; overflow:hidden; white-space:nowrap; }
         .city-flight-code-track { display:flex; width:max-content; }
+        .city-flight-row.has-codeshare { grid-template-rows:auto auto; row-gap:2px; }
+        .city-flight-codeshare { grid-column:2; grid-row:2; }
+        .city-flight-row > .city-flight-codes > b { white-space:nowrap; font-size:inherit; }
         .city-flight-code-group { display:flex; flex:none; align-items:center; gap:18px; padding-right:18px; }
         .city-flight-row .city-flight-codes b { display:block; flex:none; white-space:nowrap; overflow:visible; text-overflow:clip; }
         .city-flight-codes.is-marquee .city-flight-code-track { animation:flight-codes-marquee var(--flight-code-duration,12s) linear infinite; }
@@ -473,12 +476,12 @@
         .city-flight-gate { color:inherit; font-size:.65rem; text-align:center; overflow-wrap:anywhere; }
         .city-flight-gate span { display:block; }
         @container (max-width:639px) {
-            .city-flight-row { grid-template-columns:3em minmax(0,.9fr) minmax(0,1fr); gap:3px; padding:4px 5px; font-size:.68rem; }
+            .city-flight-row { grid-template-columns:3em 4.8em minmax(0,1fr) minmax(0,1.2fr); gap:3px; padding:4px 5px; font-size:.68rem; }
             .city-flight-column-title { padding:6px; letter-spacing:0; font-size:.64rem; overflow-wrap:anywhere; }
             .city-flight-latest { font-size:.62rem; }
         }
         @container (max-width:380px) {
-            .city-flight-row { grid-template-columns:3em minmax(0,.8fr) minmax(0,1fr); font-size:.62rem; padding:4px; }
+            .city-flight-row { grid-template-columns:3em 4.8em minmax(0,1fr) minmax(0,1.2fr); font-size:.62rem; padding:4px; }
             .city-flight-row > strong { font-size:inherit; }
             .city-flight-latest-label { display:none; }
         }
@@ -4445,16 +4448,19 @@ function setBackgroundToCookie(value) {
                 const arrivals = data.arrivals || [];
                 const departures = data.departures || [];
                 const sc=cityCurrentLanguage()==='sc';
-                const heading=`<div class="city-flight-row city-flight-table-head"><span>${sc?'原定':'原定'}</span><span>航班</span><span>${sc?'城市 / 机场':'城市 / 機場'}</span></div>`;
+                const heading=`<div class="city-flight-row city-flight-table-head"><span>${sc?'原定':'原定'}</span><span>航班</span><span>${sc?'目的地':'目的地'}</span><span>${sc?'最新状态':'最新狀態'}</span></div>`;
                 const scrollText=(text,cls='')=>`<span class="city-flight-scroll ${cls}" title="${cityEsc(text)}"><span class="city-flight-code-track"><span class="city-flight-code-group">${cityEsc(text)}</span><span class="city-flight-code-group" aria-hidden="true">${cityEsc(text)}</span></span></span>`;
                 const renderFlight = (row,departure=false) => {
                     const codes=String(row.no||'--').split(/\s*\/\s*/);
-                    const codeGroup=codes.map(code=>`<b>${cityEsc(code)}</b>`).join('');
+                    const shared=codes.slice(1);
+                    const codeGroup=shared.map(code=>`<b>${cityEsc(code)}</b>`).join('');
                     const location=String(row.place||'--').split(/\s*\/\s*/).map(code=>cityAirportPlace(code,sc)).join(' / ');
                     let status=String(row.status||'').replace(/^Est(?:imated)?(?: at)?/i,sc?'预计':'預計').replace(/^At gate/i,sc?'已抵达':'已抵達').replace(/^Dep(?:arted)?/i,sc?'已离港':'已離港').replace(/^Boarding$/i,sc?'正在登机':'正在登機').replace(/^Gate Closed$/i,sc?'闸口关闭':'閘口關閉').replace(/^Cancelled$/i,sc?'已取消':'已取消').replace(/^Delayed$/i,sc?'延误':'延誤');
                     if(!status)status=sc?'按计划':'按計劃';
                     const latest=[status,row.terminal, row.gate?(departure?(sc?'登机闸口 ':'登機閘口 '):(sc?'停机位 ':'停機位 '))+row.gate:departure?(sc?'登机闸口待定':'登機閘口待定'):row.hall?(sc?'接机大堂 ':'接機大堂 ')+row.hall:''].filter(Boolean).join('  ');
-                    return `<div class="city-flight-row"><strong title="${sc?'原定时间':'原定時間'}">${cityEsc(row.time||'--')}</strong><span class="city-flight-codes ${codes.length>1?'is-marquee':''}" aria-label="${cityEsc(codes.join(' / '))}" title="${cityEsc(codes.join(' / '))}"><span class="city-flight-code-track"><span class="city-flight-code-group">${codeGroup}</span>${codes.length>1?`<span class="city-flight-code-group" aria-hidden="true">${codeGroup}</span>`:''}</span></span>${scrollText(location,'city-flight-place')}<span class="city-flight-latest"><span class="city-flight-latest-label">${sc?'最新':'最新'}</span>${scrollText(latest)}</span></div>`;
+                    const primary=`<span class="city-flight-codes" title="${cityEsc(codes[0])}"><b>${cityEsc(codes[0])}</b></span>`;
+                    const codeshare=shared.length?`<span class="city-flight-codes city-flight-codeshare ${shared.length>1?'is-marquee':''}" aria-label="${cityEsc(shared.join(' / '))}" title="${cityEsc(shared.join(' / '))}"><span class="city-flight-code-track"><span class="city-flight-code-group">${codeGroup}</span>${shared.length>1?`<span class="city-flight-code-group" aria-hidden="true">${codeGroup}</span>`:''}</span></span>`:'';
+                    return `<div class="city-flight-row ${shared.length?'has-codeshare':''}"><strong title="${sc?'原定时间':'原定時間'}">${cityEsc(row.time||'--')}</strong>${primary}${scrollText(location,'city-flight-place')}<span class="city-flight-latest">${scrollText(latest)}</span>${codeshare}</div>`;
                 };
                 arrivalsList.innerHTML = heading+(arrivals.length ? arrivals.slice(0,12).map(row=>renderFlight(row)).join('') : '<div class="city-card-caption">暫無抵達航班</div>');
                 departuresList.innerHTML = heading+(departures.length ? departures.slice(0,12).map(row=>renderFlight(row,true)).join('') : '<div class="city-card-caption">暫無出發航班</div>');
