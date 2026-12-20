@@ -502,6 +502,7 @@
         #city-flights .city-flight-row[data-flight-state="good"] .city-flight-latest { color:var(--flight-good); }
         #city-flights .city-flight-row[data-flight-state="warn"] .city-flight-latest { color:var(--flight-warn); font-weight:700; }
         #city-flights .city-flight-row[data-flight-state="danger"] .city-flight-latest { color:var(--flight-danger); font-weight:700; }
+        #city-flights .city-flight-row[data-flight-state="urgent"] .city-flight-latest { color:#ffdb9e; background:#793218; padding:2px 4px; border-radius:3px; font-weight:800; box-shadow:inset 2px 0 #ffb86b; }
         #city-flights .city-flight-table-head { color:var(--flight-muted); letter-spacing:.02em; }
         #city-flights .city-flight-row:not(.city-flight-table-head):nth-child(odd) { background-color:rgba(40,96,90,.055); }
         .mdui-theme-dark #city-flights .city-flight-row:not(.city-flight-table-head):nth-child(odd) { background-color:rgba(145,217,236,.045); }
@@ -1458,6 +1459,7 @@
         <mdui-button slot="action" variant="text" id="settings-reset-cancel">取消</mdui-button>
         <mdui-button slot="action" variant="filled" id="settings-reset-confirm">恢复默认设置</mdui-button>
     </mdui-dialog>
+    <script src="js/flight-status.js?v=1"></script>
     <script src="js/weather-warning-names.js?v=1"></script>
     <script src="js/weather-warning-dialog.js?v=localized-v4"></script>
     <script type="module" src="js/weather-extra.js?v=cyclone-external-link-v2"></script>
@@ -4436,7 +4438,7 @@ function setBackgroundToCookie(value) {
             return cityFlightAwareWriteCache(parsed);
         };
         const cityOfficialFlightsFetch = async (force = false) => {
-            if (!force) { const cached = cityFlightAwareReadCache(); if (cached?.schema===5&&Date.now()-cached.fetchedAt<60000) return cached; }
+            if (!force) { const cached = cityFlightAwareReadCache(); if (cached?.schema===6&&Date.now()-cached.fetchedAt<20000) return cached; }
             const response=await fetch('/api/sync?content=airport-flights&_='+Date.now(),{cache:'no-store'});
             if(!response.ok) throw Error('Hong Kong Airport flight API unavailable');
             return cityFlightAwareWriteCache(await response.json());
@@ -4518,10 +4520,7 @@ function setBackgroundToCookie(value) {
                     const shared=codes.slice(1);
                     const codeGroup=shared.map(code=>`<b>${cityEsc(code)}</b>`).join('');
                     const location=String(row.place||'--').split(/\s*\/\s*/).map(code=>cityAirportPlace(code,sc)).join(' / ');
-                    const rawStatus=String(row.status||'');
-                    const state=/cancel|取消/i.test(rawStatus)?'danger':/delay|gate closed|延誤|延误|閘口關閉|闸口关闭/i.test(rawStatus)?'warn':/boarding|at gate|^dep(?:arted)?\b|landed|登機|登机|抵達|抵达/i.test(rawStatus)?'good':/^est|gate change|預計|预计/i.test(rawStatus)?'info':'normal';
-                    let status=rawStatus.replace(/^Est(?:imated)?(?: at)?/i,sc?'预计':'預計').replace(/^At gate/i,sc?'已抵达':'已抵達').replace(/^Dep(?:arted)?/i,sc?'已离港':'已離港').replace(/^Boarding$/i,sc?'正在登机':'正在登機').replace(/^Gate Closed$/i,sc?'闸口关闭':'閘口關閉').replace(/^Cancelled$/i,sc?'已取消':'已取消').replace(/^Delayed$/i,sc?'延误':'延誤');
-                    if(!status)status=sc?'按计划':'按計劃';
+                    const {text:status,state}=window.naviFlightStatus(row.status,sc);
                     const latest=[status,row.terminal, row.gate?(departure?(sc?'登机闸口 ':'登機閘口 '):(sc?'停机位 ':'停機位 '))+row.gate:departure?(sc?'登机闸口待定':'登機閘口待定'):row.hall?(sc?'接机大堂 ':'接機大堂 ')+row.hall:''].filter(Boolean).join('  ');
                     const primary=`<span class="city-flight-codes" title="${cityEsc(codes[0])}"><b>${cityEsc(codes[0])}</b></span>`;
                     const codeshare=shared.length?`<span class="city-flight-codes city-flight-codeshare ${shared.length>1?'is-marquee':''}" aria-label="${cityEsc(shared.join(' / '))}" title="${cityEsc(shared.join(' / '))}"><span class="city-flight-code-track"><span class="city-flight-code-group">${codeGroup}</span>${shared.length>1?`<span class="city-flight-code-group" aria-hidden="true">${codeGroup}</span>`:''}</span></span>`:'';
@@ -4736,7 +4735,8 @@ function setBackgroundToCookie(value) {
             cityFlightAwareClearCache();
             updateCityFlights();
         };
-        setInterval(()=>window.naviWidgets.run('flights',updateCityFlights), 60000);
+        setInterval(()=>{if(!document.hidden)window.naviWidgets.run('flights',updateCityFlights);},30000);
+        document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.naviWidgets.run('flights',updateCityFlights);});
         window.naviWidgets.run('flights',updateCityFlights);
         updateLiveWeather();
         fetchData(warningApiUrl, 'warning-info', formatWarningData);

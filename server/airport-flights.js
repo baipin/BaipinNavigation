@@ -26,13 +26,14 @@ export const normalize=(days,direction,now=Date.now())=>days.flatMap(day=>(day.l
 }).sort((a,b)=>a.effectiveAt-b.effectiveAt);
 export default async function airportFlights(req,res){
     try{
-        if(cache&&Date.now()-cache.fetchedAt<60000)return res.status(200).json(cache);
-        const date=dateHK(),url=direction=>'https://www.hongkongairport.com/flightinfo-rest/rest/flights/past?'+new URLSearchParams({date,lang:'en',cargo:'false',arrival:String(direction)});
-        const [arrival,departure]=await Promise.all([fetch(url(true),{signal:AbortSignal.timeout(10000)}),fetch(url(false),{signal:AbortSignal.timeout(10000)})]);
+        res.setHeader('Cache-Control','no-store');
+        if(cache&&Date.now()-cache.fetchedAt<20000)return res.status(200).json(cache);
+        const date=dateHK(),url=direction=>'https://www.hongkongairport.com/flightinfo-rest/rest/flights/past?'+new URLSearchParams({date,lang:'en',cargo:'false',arrival:String(direction),_:String(Date.now())});
+        const [arrival,departure]=await Promise.all([fetch(url(true),{cache:'no-store',signal:AbortSignal.timeout(10000)}),fetch(url(false),{cache:'no-store',signal:AbortSignal.timeout(10000)})]);
         if(!arrival.ok||!departure.ok)throw Error('Airport API unavailable');
         const a=await arrival.json(),d=await departure.json();
         const updates=[...a,...d].map(day=>day.lastUpdatedTime).filter(Boolean).sort();
-        cache={schema:5,date,updatedAt:updates.at(-1)||null,source:base,fetchedAt:Date.now(),arrivals:normalize(a,'arrival'),departures:normalize(d,'departure')};
-        res.setHeader('Cache-Control','public, max-age=30, s-maxage=60');return res.status(200).json(cache);
+        cache={schema:6,date,updatedAt:updates[0]||null,source:base,fetchedAt:Date.now(),arrivals:normalize(a,'arrival'),departures:normalize(d,'departure')};
+        return res.status(200).json(cache);
     }catch{return res.status(502).json({error:'香港国际机场航班资料暂时不可用'});}
 }
