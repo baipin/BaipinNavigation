@@ -1,4 +1,4 @@
-import {activeSignWarnings,generalMessages,warningMessage,rainfallAdvisory,strongWindAdvisory,randomGeneralMessageIndex} from './road-sign-model.js?v=9';
+import {activeSignWarnings,generalMessages,warningMessage,rainfallAdvisory,strongWindAdvisory,randomGeneralMessageIndex,generalSignMessage} from './road-sign-model.js?v=10';
 import {transportMessages} from './road-sign-transport.js?v=7';
 import {holidayMessages} from './road-sign-holidays.js?v=1';
 import {mountRoadSign} from './road-sign-template.js?v=2';
@@ -8,6 +8,7 @@ import {clearSignCalendar,refreshSignCalendar,signCalendarMessages} from './road
 const card=document.getElementById('road-sign-widget');
 mountRoadSign(card);
 const board=card.querySelector('.road-sign-board'),message=board.querySelector('[data-sign-message]'),symbol=board.querySelector('[data-sign-symbol]'),meta=card.querySelector('[data-sign-status]');
+const rightSymbol=document.createElement('div');rightSymbol.className='road-sign-symbol road-sign-symbol-right';rightSymbol.setAttribute('aria-hidden','true');board.append(rightSymbol);
 const fullscreen=card.querySelector('[data-sign-fullscreen]');
 const simple=()=>document.documentElement.lang==='zh-CN';
 const t=(sc,tc)=>simple()?sc:tc;
@@ -38,14 +39,16 @@ function render(){
     const rain=rainfallAdvisory(rainfall,simple());
     const wind=strongWindAdvisory(summary,simple());
     const custom=preferences.custom.map(row=>({english:row.english?[row.english]:[],chinese:row.chinese,source:'custom'}));
-    const queue=[...warnings,...(wind?[wind]:[]),...(rain?[rain]:[]),...transportMessages(),...holidayMessages(document,simple()),...signCalendarMessages(),...custom,...(loaded?[{english:[generalRow[0]],chinese:generalRow[simple()?2:1],symbol:generalRow[3],source:'general'}]:[])].filter(item=>preferences.enabled[item.source]),current=queue[index%Math.max(1,queue.length)],warning=current?.warning;
+    const queue=[...warnings,...(wind?[wind]:[]),...(rain?[rain]:[]),...transportMessages(),...holidayMessages(document,simple()),...signCalendarMessages(),...custom,...(loaded?[generalSignMessage(generalRow,simple())]:[])].filter(item=>preferences.enabled[item.source]),current=queue[index%Math.max(1,queue.length)],warning=current?.warning;
     currentWarning=warning||null;
     currentSource=current?.source||null;
-    board.classList.toggle('road-sign-text-only',currentSource==='custom');
-    board.classList.toggle('has-warning',!!current&&!['general','holiday','calendar','custom'].includes(current.source));symbol.replaceChildren();message.replaceChildren();
+    board.classList.toggle('road-sign-text-only',currentSource==='custom'||(currentSource==='general'&&!current.artwork));
+    board.classList.toggle('road-sign-paired-symbols',!!current?.artwork);
+    board.classList.toggle('has-warning',!!current&&!['general','holiday','calendar','custom'].includes(current.source));symbol.replaceChildren();rightSymbol.replaceChildren();message.replaceChildren();
     const english=document.createElement('div'),chinese=document.createElement('div');english.className='road-sign-english';chinese.className='road-sign-chinese';
     if(current){
-        if(warning?.icon){const img=document.createElement('img');img.src='/img/hko-warnings/'+warning.icon+'.gif';img.alt=warning.name||warning.code;symbol.append(img);}
+        if(current.artwork){const img=document.createElement('img');img.src=current.artwork;img.alt='80';symbol.append(img);rightSymbol.append(img.cloneNode(true));}
+        else if(warning?.icon){const img=document.createElement('img');img.src='/img/hko-warnings/'+warning.icon+'.gif';img.alt=warning.name||warning.code;symbol.append(img);}
         else {const icon=document.createElement('span');icon.className='material-icons';icon.textContent=current.symbol||'warning_amber';symbol.append(icon);}
         english.textContent=current.english.join('\n');chinese.textContent=current.chinese;message.append(english,chinese);
     }else if(loaded){

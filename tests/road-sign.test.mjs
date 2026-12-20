@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {activeSignWarnings,generalMessages,warningMessage,rainfallAdvisory,strongWindAdvisory,randomGeneralMessageIndex} from '../js/road-sign-model.js';
+import {activeSignWarnings,generalMessages,warningMessage,rainfallAdvisory,strongWindAdvisory,randomGeneralMessageIndex,generalSignMessage} from '../js/road-sign-model.js';
 import {sanitizePreset} from '../js/preset-schema.js';
 const now=Date.parse('2026-12-20T12:00:00+08:00');
 const rows=activeSignWarnings({WCOLD:{code:'WCOLD',name:'寒冷天氣警告',actionCode:'ISSUE'},WRAIN:{code:'WRAINR',actionCode:'CANCEL'},WTS:{code:'WTS',expireTime:'2026-12-20T11:00:00+08:00'}},now);
@@ -7,7 +7,13 @@ assert.equal(rows.length,1);assert.equal(rows[0].icon,'cold');
 assert.equal(activeSignWarnings({WRAIN:{code:'WRAINB'}},now)[0].icon,'rainb');
 assert.equal(activeSignWarnings({},now).length,0);
 assert.ok(generalMessages.length>1);
-assert.equal(generalMessages.length,32);
+assert.equal(generalMessages.length,33);
+assert.equal(generalSignMessage(generalMessages[0]).symbol,undefined);
+assert.equal(generalSignMessage(generalMessages[0]).artwork,undefined);
+const maWan=generalSignMessage(generalMessages.find(row=>row[3]==='speed80'));
+assert.equal(maWan.english[0],'TO MA WAN\nAUTHORIZED VEHICLES ONLY');
+assert.equal(maWan.chinese,'馬灣祇限獲授權車輛');
+assert.equal(maWan.artwork,'/img/road-sign/speed-80.svg');
 for(let n=0;n<100;n++){
     const picked=randomGeneralMessageIndex(-1,()=>n/100);
     assert.ok(!/^(?:SLIPPERY ROAD|TRAFFIC RESUMED NORMAL)/i.test(generalMessages[picked][0]));

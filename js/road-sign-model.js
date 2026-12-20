@@ -34,6 +34,9 @@ export function rainfallAdvisory(data,simple=false){
 export function activeSignWarnings(summary,now=Date.now()){
     return Object.entries(summary||{}).filter(([,w])=>w&&w.actionCode!=='CANCEL'&&(!w.expireTime||Date.parse(w.expireTime)>now)).map(([key,w])=>({...w,key,icon:warningIcons[w.code]||warningIcons[key]}));
 }
+export function generalSignMessage(row,simple=false){
+    return {english:[row[0]],chinese:row[simple?2:1],source:'general',...(row[3]==='speed80'?{artwork:'/img/road-sign/speed-80.svg'}:{})};
+}
 // Full general-message category from tollauto.github.io/fvms/.
 export const generalMessages=[
   [
@@ -227,5 +230,6 @@ export const generalMessages=[
     "小心行人 切勿超速",
     "小心行人 切勿超速",
     "directions_car"
-  ]
+  ],
+  ["TO MA WAN\nAUTHORIZED VEHICLES ONLY","馬灣祇限獲授權車輛","马湾只限获授权车辆","speed80"]
 ];
