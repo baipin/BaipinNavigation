@@ -1,6 +1,6 @@
 import {customSignMessage} from './road-sign-custom.js';
 import {activeSignWarnings,generalMessages,warningMessage,rainfallAdvisory,strongWindAdvisory,randomGeneralMessageIndex,generalSignMessage} from './road-sign-model.js?v=16';
-import {transportMessages} from './road-sign-transport.js?v=13';
+import {transportMessages} from './road-sign-transport.js?v=14';
 import {holidayMessages} from './road-sign-holidays.js?v=2';
 import {ledTraditional} from './road-sign-text.js';
 import {mountRoadSign} from './road-sign-template.js?v=3';
@@ -19,6 +19,9 @@ let currentWarning=null,currentSource=null;
 let rainfall=null,windReadings=[];
 let advisories=[],advisoriesExpire=0;
 let preferences=loadSignPreferences(),fitFrame=0;
+function normalizeTrafficText(value){
+    return String(value??'').replace(/車多慢駛|车多慢驶/g,'慢車');
+}
 function fitMessage(){
     if(fitFrame)return;fitFrame=requestAnimationFrame(()=>{
         fitFrame=0;message.style.removeProperty('--sign-fit');
@@ -54,7 +57,7 @@ function render(){
         if(current.artwork){const img=document.createElement('img');img.src=current.artwork;img.alt=current.artworkAlt||'80';symbol.append(img);if(!current.artworkSingle){const right=img.cloneNode(true);right.src=current.artworkRight||current.artwork;right.alt=current.artworkRightAlt||img.alt;rightSymbol.append(right);}}
         else if(warning?.icon){const img=document.createElement('img');img.src='/img/hko-warnings/'+warning.icon+'.gif';img.alt=warning.name||warning.code;symbol.append(img);}
         else {const icon=document.createElement('span');icon.className='material-icons';icon.textContent=current.symbol||'warning_amber';symbol.append(icon);}
-        english.textContent=ledTraditional(current.english.join('\n'));chinese.textContent=ledTraditional(current.chinese);chinese.lang='zh-HK';message.append(english,chinese);
+        english.textContent=ledTraditional(current.english.join('\n'));chinese.textContent=normalizeTrafficText(ledTraditional(current.chinese));chinese.lang='zh-HK';message.append(english,chinese);
     }else if(loaded){
         chinese.textContent='暫無已選擇的輪播內容';message.append(chinese);
     }else {
