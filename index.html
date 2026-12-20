@@ -5,7 +5,7 @@
 
 <!DOCTYPE html>
 <html lang="zh-CN" class="mdui-theme-light">
-<head><script src="/js/widgets.js?v=road-sign-v4"></script><script src="/js/quick-access-spacing.js?v=spacing-v3"></script><script src="/js/background-startup.js?v=source-priority-v2"></script>
+<head><script src="/js/ui-language.js?v=1"></script><script src="/js/widgets.js?v=road-sign-v4"></script><script src="/js/quick-access-spacing.js?v=spacing-v3"></script><script src="/js/background-startup.js?v=source-priority-v2"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>百品导航 - 客制化高自由度网址导航</title>
@@ -1086,18 +1086,18 @@
     <header class="app-bar">
         <div class="logo-area">
             <img src="img/logo.png" alt="Logo">
-            <span>导航</span>
+            <span data-ui-sc="导航" data-ui-tc="導航">导航</span>
         </div>
         <div class="app-bar-spacer" style="flex-grow:1"></div>
-        <div class="header-search-host"><mdui-button-icon id="header-search-close" icon="close" aria-label="关闭顶栏搜索" title="关闭搜索"></mdui-button-icon></div>
-        <mdui-button-icon id="header-search-toggle" icon="search" aria-label="打开顶栏搜索" title="搜索" aria-expanded="false"></mdui-button-icon>
+        <div class="header-search-host"><mdui-button-icon id="header-search-close" icon="close" aria-label="关闭顶栏搜索" data-ui-aria-label-sc="关闭顶栏搜索" data-ui-aria-label-tc="關閉頂欄搜索" title="关闭搜索" data-ui-title-sc="关闭搜索" data-ui-title-tc="關閉搜索"></mdui-button-icon></div>
+        <mdui-button-icon id="header-search-toggle" icon="search" aria-label="打开顶栏搜索" data-ui-aria-label-sc="打开顶栏搜索" data-ui-aria-label-tc="打開頂欄搜索" title="搜索" aria-expanded="false"></mdui-button-icon>
         <mdui-button-icon id="theme-btn" icon="light_mode" style="color: inherit;"></mdui-button-icon>
     </header>
     <section class="hero-space">
         <div class="hero-search-slot">
         <div class="search-container">
             <mdui-dropdown id="engine-dropdown" placement="bottom-start" trigger="manual">
-                <button type="button" class="engine-trigger" id="engine-trigger" slot="trigger" aria-label="切换搜索引擎" aria-haspopup="menu" aria-expanded="false" aria-controls="engine-menu"><img id="cur-engine-img" class="engine-favicon" src="https://www.google.com/favicon.ico" alt="搜索引擎"></button>
+                <button type="button" class="engine-trigger" id="engine-trigger" slot="trigger" aria-label="切换搜索引擎" data-ui-aria-label-sc="切换搜索引擎" data-ui-aria-label-tc="切換搜索引擎" aria-haspopup="menu" aria-expanded="false" aria-controls="engine-menu"><img id="cur-engine-img" class="engine-favicon" src="https://www.google.com/favicon.ico" alt="搜索引擎"></button>
                 <mdui-menu id="engine-menu">
                     <!-- 预设搜索引擎已恢复并置于最前面 -->
                     <mdui-menu-item value="google"><img class="engine-favicon" src="https://www.google.com/favicon.ico" slot="icon">Google</mdui-menu-item>
@@ -1109,11 +1109,11 @@
                     <mdui-menu-item value="github"><img class="engine-favicon" src="https://github.com/favicon.ico" slot="icon">GitHub</mdui-menu-item>
                     <mdui-divider></mdui-divider>
                     <mdui-menu-item id="add-engine-btn"><mdui-icon name="add" slot="icon"></mdui-icon>添加搜索引擎</mdui-menu-item>
-                    <mdui-menu-item id="manage-engine-btn"><mdui-icon name="settings" slot="icon"></mdui-icon>管理自定义搜索引擎</mdui-menu-item>
+                    <mdui-menu-item id="manage-engine-btn"><mdui-icon name="settings" slot="icon"></mdui-icon><span data-ui-sc="管理自定义搜索引擎" data-ui-tc="管理自定義搜索引擎">管理自定义搜索引擎</span></mdui-menu-item>
                 </mdui-menu>
             </mdui-dropdown>
-            <input type="text" class="search-input" id="search-input" aria-label="搜索" placeholder="键入内容并搜索..." autocomplete="off">
-            <mdui-button-icon id="search-clear" icon="close" aria-label="清除搜索内容" title="清除搜索内容" hidden></mdui-button-icon>
+            <input type="text" class="search-input" id="search-input" aria-label="搜索" placeholder="键入内容并搜索..." data-ui-placeholder-sc="键入内容并搜索..." data-ui-placeholder-tc="鍵入內容並搜索..." autocomplete="off">
+            <mdui-button-icon id="search-clear" icon="close" aria-label="清除搜索内容" data-ui-aria-label-sc="清除搜索内容" data-ui-aria-label-tc="清除搜索內容" title="清除搜索内容" data-ui-title-sc="清除搜索内容" data-ui-title-tc="清除搜索內容" hidden></mdui-button-icon>
             <div id="suggestions" class="suggestions-dropdown"></div>
         </div>
         </div>
@@ -1122,10 +1122,10 @@
     <div class="content-layout">
         <main class="card-glass" id="main-container">
             <div style="display:flex; align-items:center; justify-content:space-between;">
-                <div style="font-size: 1.3rem; font-weight: 900;">快捷访问</div>
+                <div style="font-size: 1.3rem; font-weight: 900;" data-ui-sc="快捷访问" data-ui-tc="快捷訪問">快捷访问</div>
                 <div class="quick-access-actions">
-                    <mdui-button-icon id="add-btn" icon="add" aria-label="添加快捷访问" title="添加快捷访问" style="display:none;"></mdui-button-icon>
-                    <mdui-button-icon id="edit-btn" icon="edit" aria-label="编辑快捷访问" title="编辑快捷访问" aria-pressed="false"></mdui-button-icon>
+                    <mdui-button-icon id="add-btn" icon="add" aria-label="添加快捷访问" data-ui-aria-label-sc="添加快捷访问" data-ui-aria-label-tc="添加快捷訪問" title="添加快捷访问" data-ui-title-sc="添加快捷访问" data-ui-title-tc="添加快捷訪問" style="display:none;"></mdui-button-icon>
+                    <mdui-button-icon id="edit-btn" icon="edit" aria-label="编辑快捷访问" data-ui-aria-label-sc="编辑快捷访问" data-ui-aria-label-tc="編輯快捷訪問" title="编辑快捷访问" data-ui-title-sc="编辑快捷访问" data-ui-title-tc="編輯快捷訪問" aria-pressed="false"></mdui-button-icon>
                 </div>
             </div>
             <div class="links-grid" id="links-wrapper"></div>
@@ -1137,11 +1137,11 @@
         </main>
         <aside class="side-stack" style="display:flex; flex-direction:column; gap:24px;">
             <div class="card-glass">
-                <div style="font-size:0.7rem; opacity:0.6; font-weight:bold; margin-bottom:12px; letter-spacing:1px;">拾遗</div>
-                <strong><span id="jinrishici-sentence">加载中...</span></strong>
+                <div style="font-size:0.7rem; opacity:0.6; font-weight:bold; margin-bottom:12px; letter-spacing:1px;" data-ui-sc="拾遗" data-ui-tc="拾遺">拾遗</div>
+                <strong><span id="jinrishici-sentence" data-ui-sc="加载中..." data-ui-tc="加載中...">加载中...</span></strong>
             </div>
             <div class="card-glass">
-                <div class="weather-card-heading"><span style="font-size:0.7rem; opacity:0.6; font-weight:bold; letter-spacing:1px;">本港天气</span><mdui-button-icon id="weather-detail-btn" icon="open_in_full" aria-label="查看详细天气" aria-haspopup="dialog" title="详细天气"></mdui-button-icon></div>
+                <div class="weather-card-heading"><span style="font-size:0.7rem; opacity:0.6; font-weight:bold; letter-spacing:1px;" data-ui-sc="本港天气" data-ui-tc="本港天氣">本港天气</span><mdui-button-icon id="weather-detail-btn" icon="open_in_full" aria-label="查看详细天气" data-ui-aria-label-sc="查看详细天气" data-ui-aria-label-tc="查看詳細天氣" aria-haspopup="dialog" title="详细天气" data-ui-title-sc="详细天气" data-ui-title-tc="詳細天氣"></mdui-button-icon></div>
                 <div class="weather-header">
                     <img id="weather-icon-img" src="" style="display:none;">
                     <div>
@@ -1151,17 +1151,17 @@
                 </div>
                 <div class="weather-extremes" data-weather-extremes aria-live="polite"></div>
                 <div class="weather-details">
-                    <div id="weather-info">正在从香港天文台获取天气预报…</div>
+                    <div id="weather-info" data-ui-sc="正在从香港天文台获取天气预报…" data-ui-tc="正在從香港天文台獲取天氣預報…">正在从香港天文台获取天气预报…</div>
                     <div id="warning-info" style="color:#ff5252; font-weight:bold; margin-top:10px;"></div>
                     <div id="i-info" style="font-size:0.85rem; opacity:0.8; border-top:1px solid rgba(128,128,128,0.2); margin-top:10px; padding-top:10px;"></div>
-                    <div id="home-rainfall" style="font-size:0.85rem; opacity:0.9; border-top:1px solid rgba(128,128,128,0.2); margin-top:10px; padding-top:10px;">降雨量：读取中…</div>
+                    <div id="home-rainfall" style="font-size:0.85rem; opacity:0.9; border-top:1px solid rgba(128,128,128,0.2); margin-top:10px; padding-top:10px;" data-ui-sc="降雨量：读取中…" data-ui-tc="降雨量：讀取中…">降雨量：读取中…</div>
                     <div id="home-aqhi-panel" style="font-size:.85rem; opacity:.9; border-top:1px solid rgba(128,128,128,.2); margin-top:10px; padding-top:10px;">空氣質素 AQHI：<strong id="city-aqhi">--</strong> · <span id="city-aqhi-place">中環</span><div id="city-aqhi-risk" style="font-size:.75rem; opacity:.7; margin-top:3px;">讀取中</div></div>
                 </div>
             </div>
 
-            <section class="card-glass" id="home-calendar" aria-label="日历" aria-busy="true">
-                <div class="calendar-card-heading"><strong data-calendar-title>日历</strong><div><mdui-button-icon icon="refresh" data-calendar-refresh aria-label="刷新日历"></mdui-button-icon><mdui-button-icon icon="manage_accounts" data-calendar-accounts aria-label="日历账号与显示"></mdui-button-icon><mdui-button-icon icon="add" data-calendar-add aria-label="新增日程"></mdui-button-icon></div></div>
-                <div class="calendar-body"><div class="calendar-month"><div class="calendar-month-heading"><mdui-button-icon icon="chevron_left" data-calendar-prev aria-label="上个月"></mdui-button-icon><strong data-calendar-month></strong><mdui-button-icon icon="chevron_right" data-calendar-next aria-label="下个月"></mdui-button-icon><mdui-button variant="text" data-calendar-today>今天</mdui-button></div>
+            <section class="card-glass" id="home-calendar" aria-label="日历" data-ui-aria-label-sc="日历" data-ui-aria-label-tc="日曆" aria-busy="true">
+                <div class="calendar-card-heading"><strong data-calendar-title>日历</strong><div><mdui-button-icon icon="refresh" data-calendar-refresh aria-label="刷新日历" data-ui-aria-label-sc="刷新日历" data-ui-aria-label-tc="刷新日曆"></mdui-button-icon><mdui-button-icon icon="manage_accounts" data-calendar-accounts aria-label="日历账号与显示" data-ui-aria-label-sc="日历账号与显示" data-ui-aria-label-tc="日曆賬號與顯示"></mdui-button-icon><mdui-button-icon icon="add" data-calendar-add aria-label="新增日程"></mdui-button-icon></div></div>
+                <div class="calendar-body"><div class="calendar-month"><div class="calendar-month-heading"><mdui-button-icon icon="chevron_left" data-calendar-prev aria-label="上个月" data-ui-aria-label-sc="上个月" data-ui-aria-label-tc="上個月"></mdui-button-icon><strong data-calendar-month></strong><mdui-button-icon icon="chevron_right" data-calendar-next aria-label="下个月" data-ui-aria-label-sc="下个月" data-ui-aria-label-tc="下個月"></mdui-button-icon><mdui-button variant="text" data-calendar-today>今天</mdui-button></div>
                 <div class="calendar-month-grid" data-calendar-grid></div></div><div class="calendar-list-panel"><div class="calendar-agenda" data-calendar-agenda></div><small class="calendar-hint" data-calendar-status role="status">正在载入日历…</small></div></div>
             </section>
 
@@ -1170,22 +1170,22 @@
                 <mdui-button-icon id="fullscreen-btn" icon="fullscreen" style="position:absolute; top:12px; right:52px; color:inherit; z-index:10;"></mdui-button-icon>
                 <mdui-button-icon id="manage-rss-btn" icon="rss_feed" style="position:absolute; top:12px; right:12px; color:inherit; z-index:10;"></mdui-button-icon>
                 
-                <div style="font-size:0.7rem; opacity:0.6; font-weight:bold; margin-bottom:12px; letter-spacing:1px;">香港新闻</div>
+                <div style="font-size:0.7rem; opacity:0.6; font-weight:bold; margin-bottom:12px; letter-spacing:1px;" data-ui-sc="香港新闻" data-ui-tc="香港新聞">香港新闻</div>
                 
                 <div style="margin-bottom: 16px;">
-                    <div style="font-size:0.85rem; opacity:0.8;">香港时间</div>
+                    <div style="font-size:0.85rem; opacity:0.8;" data-ui-sc="香港时间" data-ui-tc="香港時間">香港时间</div>
                     <div id="hkt-time" style="font-size:1.35rem; font-weight:700; letter-spacing:1px;">--:--:--</div>
                 </div>
 
                 <div class="news-ticker">
-                    <div id="news-marquee" class="hk-news-viewport" aria-label="香港新闻跑马灯">
+                    <div id="news-marquee" class="hk-news-viewport" aria-label="香港新闻跑马灯" data-ui-aria-label-sc="香港新闻跑马灯" data-ui-aria-label-tc="香港新聞跑馬燈">
                         正在加载新闻...
                     </div>
                 </div>
 
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
-                    <div id="update-time" class="update-time">更新时间: --</div>
-                    <mdui-button variant="tonal" id="refresh-news-btn" class="refresh-btn" icon="refresh">刷新新闻</mdui-button>
+                    <div id="update-time" class="update-time" data-ui-sc="更新时间: --" data-ui-tc="更新時間: --">更新时间: --</div>
+                    <mdui-button variant="tonal" id="refresh-news-btn" class="refresh-btn" icon="refresh" data-ui-sc="刷新新闻" data-ui-tc="刷新新聞">刷新新闻</mdui-button>
                 </div>
             </div>
         </aside>
@@ -1193,22 +1193,22 @@
     <section id="city-ticker">
         <div class="city-ticker-card"><span class="city-ticker-label">CITY FEED</span><span class="city-ticker-window"><span class="city-ticker-track" id="city-ticker-track">正在匯集交通、新聞及市場資料…</span></span></div>
     </section>
-    <section class="city-dashboard" aria-label="香港实时城市仪表盘">
+    <section class="city-dashboard" aria-label="香港实时城市仪表盘" data-ui-aria-label-sc="香港实时城市仪表盘" data-ui-aria-label-tc="香港實時城市儀表盤">
         <div class="city-dashboard-grid">
             <article class="city-card" id="road-sign-widget">
             </article>
             <article class="city-card">
                 <div class="city-card-head">
-                    <div><div class="city-card-title">香港行车时间监测</div><div class="city-card-caption">运输署行车时间 · 海底隧道与机场方向</div></div>
+                    <div><div class="city-card-title" data-ui-sc="香港行车时间监测" data-ui-tc="香港行車時間監測">香港行车时间监测</div><div class="city-card-caption" data-ui-sc="运输署行车时间 · 海底隧道与机场方向" data-ui-tc="運輸署行車時間 · 海底隧道與機場方向">运输署行车时间 · 海底隧道与机场方向</div></div>
                     <span class="city-live" id="city-traffic-live">同步中</span>
                 </div>
-                <div class="city-journey-grid" id="city-journey-grid"><div class="city-card-caption">正在读取官方行车时间…</div></div>
-                <div class="city-source">实时交通消息与行车时间 <span id="city-journey-updated">等待数据</span></div>
+                <div class="city-journey-grid" id="city-journey-grid"><div class="city-card-caption" data-ui-sc="正在读取官方行车时间…" data-ui-tc="正在讀取官方行車時間…">正在读取官方行车时间…</div></div>
+                <div class="city-source">实时交通消息与行车时间 <span id="city-journey-updated" data-ui-sc="等待数据" data-ui-tc="等待數據">等待数据</span></div>
             </article>
             <article class="city-card">
-                <div class="city-card-head"><div><div class="city-card-title">港铁网络</div><div class="city-card-caption">点击线路查看港铁服务详情</div></div><span class="city-live" id="city-rail-live">实时</span></div>
+                <div class="city-card-head"><div><div class="city-card-title" data-ui-sc="港铁网络" data-ui-tc="港鐵網絡">港铁网络</div><div class="city-card-caption" data-ui-sc="点击线路查看港铁服务详情" data-ui-tc="點擊線路查看港鐵服務詳情">点击线路查看港铁服务详情</div></div><span class="city-live" id="city-rail-live" data-ui-sc="实时" data-ui-tc="實時">实时</span></div>
                 <div class="city-rail-grid" id="city-rails"></div>
-                <div class="city-mtr-arrivals"><div class="city-mtr-controls"><select id="city-mtr-station" class="city-mtr-select" aria-label="港铁站点"></select><button class="city-button" id="city-mtr-nearby">附近站</button></div><div class="city-mini-list" id="city-mtr-arrivals">正在读取下一班列车…</div></div>
+                <div class="city-mtr-arrivals"><div class="city-mtr-controls"><select id="city-mtr-station" class="city-mtr-select" aria-label="港铁站点" data-ui-aria-label-sc="港铁站点" data-ui-aria-label-tc="港鐵站點"></select><button class="city-button" id="city-mtr-nearby">附近站</button></div><div class="city-mini-list" id="city-mtr-arrivals" data-ui-sc="正在读取下一班列车…" data-ui-tc="正在讀取下一班列車…">正在读取下一班列车…</div></div>
             </article>
             <article class="city-card" id="city-flights">
                 <div class="city-card-head"><div><div class="city-card-title" data-city-i18n="airportTitle">香港機場航班</div><div class="city-card-caption" data-city-i18n="airportCaption">即時抵達與離港資料</div></div><div class="city-flight-header-actions"><button type="button" class="city-refresh-btn material-icons" id="city-flights-refresh" title="刷新航班">refresh</button><mdui-button-icon id="city-flights-expand" icon="open_in_full" aria-label="放大航班表" title="放大航班表" aria-haspopup="dialog" aria-expanded="false"></mdui-button-icon></div></div>
@@ -1219,53 +1219,53 @@
                 <div class="city-card-caption" id="city-flight-note">資料更新時間 --</div>
             </article>
             <article class="city-card city-initial-hidden">
-                <div class="city-card-head"><div><div class="city-card-title">出发时间</div><div class="city-card-caption">热门通道与机场路线</div></div><span class="city-live" id="city-journey-live">实时</span></div>
-                <div class="city-list" id="city-journeys"><div class="city-card-caption">正在读取运输署行车时间…</div></div>
+                <div class="city-card-head"><div><div class="city-card-title" data-ui-sc="出发时间" data-ui-tc="出發時間">出发时间</div><div class="city-card-caption" data-ui-sc="热门通道与机场路线" data-ui-tc="熱門通道與機場路線">热门通道与机场路线</div></div><span class="city-live" id="city-journey-live" data-ui-sc="实时" data-ui-tc="實時">实时</span></div>
+                <div class="city-list" id="city-journeys"><div class="city-card-caption" data-ui-sc="正在读取运输署行车时间…" data-ui-tc="正在讀取運輸署行車時間…">正在读取运输署行车时间…</div></div>
             </article>
             <article class="city-card">
-                <div class="city-card-head"><div><div class="city-card-title">最新交通消息</div><div class="city-card-caption">运输署特别交通消息</div></div><span class="city-live" id="city-news-live">同步中</span></div>
-                <div class="city-news" id="city-news"><div class="city-card-caption">正在读取交通消息…</div></div>
+                <div class="city-card-head"><div><div class="city-card-title">最新交通消息</div><div class="city-card-caption" data-ui-sc="运输署特别交通消息" data-ui-tc="運輸署特別交通消息">运输署特别交通消息</div></div><span class="city-live" id="city-news-live">同步中</span></div>
+                <div class="city-news" id="city-news"><div class="city-card-caption" data-ui-sc="正在读取交通消息…" data-ui-tc="正在讀取交通消息…">正在读取交通消息…</div></div>
             </article>
             <article class="city-card">
-                <div class="city-card-head"><div><div class="city-card-title">巴士到站</div><div class="city-card-caption">附近站点，或直接查询路线与站点</div></div><span class="city-live" id="city-bus-live">待查询</span></div>
+                <div class="city-card-head"><div><div class="city-card-title">巴士到站</div><div class="city-card-caption" data-ui-sc="附近站点，或直接查询路线与站点" data-ui-tc="附近站點，或直接查詢路線與站點">附近站点，或直接查询路线与站点</div></div><span class="city-live" id="city-bus-live" data-ui-sc="待查询" data-ui-tc="待查詢">待查询</span></div>
                 <div class="city-form">
-                    <input class="city-input" id="city-bus-route" placeholder="路线，例如 60X / 962X" aria-label="巴士路线">
-                    <div class="city-bus-stop-field"><input class="city-input" id="city-bus-stop" placeholder="站点名称或 KMB 站点 ID" aria-label="巴士站点"><div id="city-bus-suggestions" class="city-bus-suggestions" hidden></div></div>
+                    <input class="city-input" id="city-bus-route" placeholder="路线，例如 60X / 962X" data-ui-placeholder-sc="路线，例如 60X / 962X" data-ui-placeholder-tc="路線，例如 60X / 962X" aria-label="巴士路线" data-ui-aria-label-sc="巴士路线" data-ui-aria-label-tc="巴士路線">
+                    <div class="city-bus-stop-field"><input class="city-input" id="city-bus-stop" placeholder="站点名称或 KMB 站点 ID" data-ui-placeholder-sc="站点名称或 KMB 站点 ID" data-ui-placeholder-tc="站點名稱或 KMB 站點 ID" aria-label="巴士站点" data-ui-aria-label-sc="巴士站点" data-ui-aria-label-tc="巴士站點"><div id="city-bus-suggestions" class="city-bus-suggestions" hidden></div></div>
                     <button class="city-button" id="city-bus-search">查询</button>
                     <button class="city-button" id="city-bus-nearby">附近</button>
                 </div>
-                <div class="city-mini-list" id="city-bus-results"><div class="city-card-caption">输入路线后查询；允许定位后可寻找附近九巴站点。</div></div>
+                <div class="city-mini-list" id="city-bus-results"><div class="city-card-caption" data-ui-sc="输入路线后查询；允许定位后可寻找附近九巴站点。" data-ui-tc="輸入路線後查詢；允許定位後可尋找附近九巴站點。">输入路线后查询；允许定位后可寻找附近九巴站点。</div></div>
             </article>
             <article class="city-card city-initial-hidden">
-                <div class="city-card-head"><div><div class="city-card-title">空气与降雨</div><div class="city-card-caption">AQHI 空气质素健康指数 · 香港天文台逐小时雨量</div></div><span class="city-live" id="city-air-live">同步中</span></div>
+                <div class="city-card-head"><div><div class="city-card-title" data-ui-sc="空气与降雨" data-ui-tc="空氣與降雨">空气与降雨</div><div class="city-card-caption" data-ui-sc="AQHI 空气质素健康指数 · 香港天文台逐小时雨量" data-ui-tc="AQHI 空氣質素健康指數 · 香港天文台逐小時雨量">AQHI 空气质素健康指数 · 香港天文台逐小时雨量</div></div><span class="city-live" id="city-air-live">同步中</span></div>
                 <div class="city-two-col">
-                    <div class="city-stat-box"><label id="city-aqhi-legacy-place">AQHI · 中环</label><strong id="city-aqhi-legacy">--</strong><div class="city-card-caption" id="city-aqhi-legacy-risk">读取中</div></div>
-                    <div class="city-stat-box"><label id="city-rain-place">附近雨量</label><strong id="city-rain">--</strong><div class="city-card-caption" id="city-rain-time">读取中</div></div>
+                    <div class="city-stat-box"><label id="city-aqhi-legacy-place">AQHI · 中环</label><strong id="city-aqhi-legacy">--</strong><div class="city-card-caption" id="city-aqhi-legacy-risk" data-ui-sc="读取中" data-ui-tc="讀取中">读取中</div></div>
+                    <div class="city-stat-box"><label id="city-rain-place">附近雨量</label><strong id="city-rain">--</strong><div class="city-card-caption" id="city-rain-time" data-ui-sc="读取中" data-ui-tc="讀取中">读取中</div></div>
                 </div>
-                <div class="city-location" id="city-location">可开启定位，以选择最近的雨量站；未授权时使用中环作为默认参考。</div>
+                <div class="city-location" id="city-location" data-ui-sc="可开启定位，以选择最近的雨量站；未授权时使用中环作为默认参考。" data-ui-tc="可開啓定位，以選擇最近的雨量站；未授權時使用中環作為默認參考。">可开启定位，以选择最近的雨量站；未授权时使用中环作为默认参考。</div>
                 <button class="city-button" id="city-location-btn" style="margin-top:12px">使用我的位置</button>
             </article>
             <article class="city-card">
-                <div class="city-card-head"><div><div class="city-card-title">急症室等候时间</div><div class="city-card-caption">医院管理局 · 甲类 T3 / 乙丙类 T45 中位数</div></div><span class="city-live" id="city-aed-live">同步中</span></div>
-                <div class="city-mini-list city-scroll" id="city-aed"><div class="city-card-caption">正在读取急症室资料…</div></div>
+                <div class="city-card-head"><div><div class="city-card-title" data-ui-sc="急症室等候时间" data-ui-tc="急症室等候時間">急症室等候时间</div><div class="city-card-caption" data-ui-sc="医院管理局 · 甲类 T3 / 乙丙类 T45 中位数" data-ui-tc="醫院管理局 · 甲類 T3 / 乙丙類 T45 中位數">医院管理局 · 甲类 T3 / 乙丙类 T45 中位数</div></div><span class="city-live" id="city-aed-live">同步中</span></div>
+                <div class="city-mini-list city-scroll" id="city-aed"><div class="city-card-caption" data-ui-sc="正在读取急症室资料…" data-ui-tc="正在讀取急症室資料…">正在读取急症室资料…</div></div>
             </article>
             <article class="city-card">
-                <div class="city-card-head"><div><div class="city-card-title">本月公众假期</div><div class="city-card-caption">1823 香港公众假期日历</div></div><span class="city-live" id="city-holiday-live">同步中</span></div>
-                <div class="city-mini-list" id="city-holidays"><div class="city-card-caption">正在读取公众假期…</div></div>
+                <div class="city-card-head"><div><div class="city-card-title" data-ui-sc="本月公众假期" data-ui-tc="本月公眾假期">本月公众假期</div><div class="city-card-caption" data-ui-sc="1823 香港公众假期日历" data-ui-tc="1823 香港公眾假期日曆">1823 香港公众假期日历</div></div><span class="city-live" id="city-holiday-live">同步中</span></div>
+                <div class="city-mini-list" id="city-holidays"><div class="city-card-caption" data-ui-sc="正在读取公众假期…" data-ui-tc="正在讀取公眾假期…">正在读取公众假期…</div></div>
             </article>
             <article class="city-card">
-                <div class="city-card-head"><div><div class="city-card-title">陆路口岸轮候时间</div><div class="city-card-caption">入境处 · 香港居民 / 访客 · 入境及出境</div></div><span class="city-live" id="city-boundary-live">同步中</span></div>
-                <div class="city-boundary-list" id="city-boundary"><div class="city-card-caption">正在读取口岸轮候时间…</div></div>
+                <div class="city-card-head"><div><div class="city-card-title" data-ui-sc="陆路口岸轮候时间" data-ui-tc="陸路口岸輪候時間">陆路口岸轮候时间</div><div class="city-card-caption" data-ui-sc="入境处 · 香港居民 / 访客 · 入境及出境" data-ui-tc="入境處 · 香港居民 / 訪客 · 入境及出境">入境处 · 香港居民 / 访客 · 入境及出境</div></div><span class="city-live" id="city-boundary-live">同步中</span></div>
+                <div class="city-boundary-list" id="city-boundary"><div class="city-card-caption" data-ui-sc="正在读取口岸轮候时间…" data-ui-tc="正在讀取口岸輪候時間…">正在读取口岸轮候时间…</div></div>
             </article>
         </div>
     </section>
-    <section id="discover" aria-label="热门内容">
-        <article class="discover-panel"><div class="discover-header"><div><h2 id="discover-repo-title">热门 GitHub 仓库</h2><p id="discover-repo-caption">See Github Trends in 30 days</p></div><mdui-button-icon icon="open_in_new" data-discover-open="github" href="https://github.com/trending" target="_blank" rel="noopener noreferrer" aria-label="在新窗口打开 GitHub" title="在新窗口打开 GitHub"></mdui-button-icon><mdui-button-icon icon="refresh" data-discover-refresh="github" aria-label="刷新热门内容"></mdui-button-icon></div><div class="discover-track" id="discover-repos" aria-label="GitHub"></div><p class="discover-status" id="discover-repo-status" role="status"></p></article>
-        <article class="discover-panel"><div class="discover-header"><div><h2 id="discover-video-title">热门影片</h2></div><div id="discover-platform" class="discover-platform" role="radiogroup" aria-label="影片平台"><span class="discover-platform-thumb" aria-hidden="true"></span><button type="button" role="radio" data-platform="bilibili" aria-checked="true" tabindex="0" aria-label="Bilibili" title="Bilibili"><span class="platform-icon platform-icon-bilibili" aria-hidden="true"></span></button><button type="button" role="radio" data-platform="youtube" aria-checked="false" tabindex="-1" aria-label="YouTube" title="YouTube"><span class="platform-icon platform-icon-youtube" aria-hidden="true"></span></button></div><mdui-button-icon icon="open_in_new" data-discover-open="video" href="https://www.bilibili.com/v/popular/all" target="_blank" rel="noopener noreferrer" aria-label="在新窗口打开 Bilibili" title="在新窗口打开 Bilibili"></mdui-button-icon><mdui-button-icon icon="refresh" data-discover-refresh="video" aria-label="刷新热门内容"></mdui-button-icon></div><div class="discover-track" id="discover-videos" aria-label="影片"></div><p class="discover-status" id="discover-video-status" role="status"></p></article>
-        <article class="discover-panel" id="discover-music"><div class="discover-header"><div><h2 id="discover-music-title">热门音乐</h2><p id="discover-music-caption">Apple Music · 香港热门歌曲</p></div><mdui-segmented-button-group id="music-platform" selects="single" value="apple" aria-label="音乐来源"><mdui-segmented-button value="apple" aria-label="Apple Music" title="Apple Music"><span class="music-platform-icon music-platform-apple" aria-hidden="true"></span></mdui-segmented-button><mdui-segmented-button value="qq" aria-label="QQ 音乐" title="QQ 音乐"><span class="music-platform-icon music-platform-qq" aria-hidden="true"></span></mdui-segmented-button></mdui-segmented-button-group><select id="music-chart" class="music-chart" aria-label="音乐榜单"></select><mdui-button-icon id="music-back" icon="arrow_back" aria-label="返回上一批" hidden></mdui-button-icon><mdui-button-icon id="music-open" icon="open_in_new" href="https://music.apple.com/hk/new" target="_blank" rel="noopener noreferrer" aria-label="打开音乐平台"></mdui-button-icon><mdui-button-icon id="music-refresh" icon="refresh" aria-label="刷新热门音乐"></mdui-button-icon></div><div class="discover-track" id="discover-music-track" aria-label="热门音乐"></div><p class="discover-status" id="discover-music-status" role="status"></p></article>
+    <section id="discover" aria-label="热门内容" data-ui-aria-label-sc="热门内容" data-ui-aria-label-tc="熱門內容">
+        <article class="discover-panel"><div class="discover-header"><div><h2 id="discover-repo-title" data-ui-sc="热门 GitHub 仓库" data-ui-tc="熱門 GitHub 倉庫">热门 GitHub 仓库</h2><p id="discover-repo-caption">See Github Trends in 30 days</p></div><mdui-button-icon icon="open_in_new" data-discover-open="github" href="https://github.com/trending" target="_blank" rel="noopener noreferrer" aria-label="在新窗口打开 GitHub" data-ui-aria-label-sc="在新窗口打开 GitHub" data-ui-aria-label-tc="在新窗口打開 GitHub" title="在新窗口打开 GitHub" data-ui-title-sc="在新窗口打开 GitHub" data-ui-title-tc="在新窗口打開 GitHub"></mdui-button-icon><mdui-button-icon icon="refresh" data-discover-refresh="github" aria-label="刷新热门内容" data-ui-aria-label-sc="刷新热门内容" data-ui-aria-label-tc="刷新熱門內容"></mdui-button-icon></div><div class="discover-track" id="discover-repos" aria-label="GitHub"></div><p class="discover-status" id="discover-repo-status" role="status"></p></article>
+        <article class="discover-panel"><div class="discover-header"><div><h2 id="discover-video-title" data-ui-sc="热门影片" data-ui-tc="熱門影片">热门影片</h2></div><div id="discover-platform" class="discover-platform" role="radiogroup" aria-label="影片平台"><span class="discover-platform-thumb" aria-hidden="true"></span><button type="button" role="radio" data-platform="bilibili" aria-checked="true" tabindex="0" aria-label="Bilibili" title="Bilibili"><span class="platform-icon platform-icon-bilibili" aria-hidden="true"></span></button><button type="button" role="radio" data-platform="youtube" aria-checked="false" tabindex="-1" aria-label="YouTube" title="YouTube"><span class="platform-icon platform-icon-youtube" aria-hidden="true"></span></button></div><mdui-button-icon icon="open_in_new" data-discover-open="video" href="https://www.bilibili.com/v/popular/all" target="_blank" rel="noopener noreferrer" aria-label="在新窗口打开 Bilibili" data-ui-aria-label-sc="在新窗口打开 Bilibili" data-ui-aria-label-tc="在新窗口打開 Bilibili" title="在新窗口打开 Bilibili" data-ui-title-sc="在新窗口打开 Bilibili" data-ui-title-tc="在新窗口打開 Bilibili"></mdui-button-icon><mdui-button-icon icon="refresh" data-discover-refresh="video" aria-label="刷新热门内容" data-ui-aria-label-sc="刷新热门内容" data-ui-aria-label-tc="刷新熱門內容"></mdui-button-icon></div><div class="discover-track" id="discover-videos" aria-label="影片"></div><p class="discover-status" id="discover-video-status" role="status"></p></article>
+        <article class="discover-panel" id="discover-music"><div class="discover-header"><div><h2 id="discover-music-title" data-ui-sc="热门音乐" data-ui-tc="熱門音樂">热门音乐</h2><p id="discover-music-caption" data-ui-sc="Apple Music · 香港热门歌曲" data-ui-tc="Apple Music · 香港熱門歌曲">Apple Music · 香港热门歌曲</p></div><mdui-segmented-button-group id="music-platform" selects="single" value="apple" aria-label="音乐来源" data-ui-aria-label-sc="音乐来源" data-ui-aria-label-tc="音樂來源"><mdui-segmented-button value="apple" aria-label="Apple Music" title="Apple Music"><span class="music-platform-icon music-platform-apple" aria-hidden="true"></span></mdui-segmented-button><mdui-segmented-button value="qq" aria-label="QQ 音乐" data-ui-aria-label-sc="QQ 音乐" data-ui-aria-label-tc="QQ 音樂" title="QQ 音乐" data-ui-title-sc="QQ 音乐" data-ui-title-tc="QQ 音樂"><span class="music-platform-icon music-platform-qq" aria-hidden="true"></span></mdui-segmented-button></mdui-segmented-button-group><select id="music-chart" class="music-chart" aria-label="音乐榜单" data-ui-aria-label-sc="音乐榜单" data-ui-aria-label-tc="音樂榜單"></select><mdui-button-icon id="music-back" icon="arrow_back" aria-label="返回上一批" hidden></mdui-button-icon><mdui-button-icon id="music-open" icon="open_in_new" href="https://music.apple.com/hk/new" target="_blank" rel="noopener noreferrer" aria-label="打开音乐平台" data-ui-aria-label-sc="打开音乐平台" data-ui-aria-label-tc="打開音樂平台"></mdui-button-icon><mdui-button-icon id="music-refresh" icon="refresh" aria-label="刷新热门音乐" data-ui-aria-label-sc="刷新热门音乐" data-ui-aria-label-tc="刷新熱門音樂"></mdui-button-icon></div><div class="discover-track" id="discover-music-track" aria-label="热门音乐" data-ui-aria-label-sc="热门音乐" data-ui-aria-label-tc="熱門音樂"></div><p class="discover-status" id="discover-music-status" role="status"></p></article>
     </section>
-    <section id="epg-section" aria-label="香港电视与电台节目表" aria-busy="true">
-        <header class="epg-section-head"><div><h2 data-epg-main-title>节目表</h2><small data-epg-main-caption>香港频道 · 香港时间</small></div><div class="epg-head-spacer"></div><span class="epg-date-label"><span class="material-icons" aria-hidden="true">today</span><span data-epg-today>今天</span></span><select class="epg-filter" data-epg-filter aria-label="筛选频道"><option value="all">全部</option><option value="TVB">TVB</option><option value="HOY">HOY</option><option value="ViuTV">ViuTV</option><option value="Now">now</option><option value="RTHK">港台电视</option><option value="香港電台">香港电台</option><option value="新城">新城</option><option value="商業電台">商业电台</option></select><div class="epg-scroll-actions"><mdui-button-icon icon="chevron_left" data-epg-scroll="left" aria-label="时间轴向左"></mdui-button-icon><mdui-button-icon icon="chevron_right" data-epg-scroll="right" aria-label="时间轴向右"></mdui-button-icon></div></header>
+    <section id="epg-section" aria-label="香港电视与电台节目表" data-ui-aria-label-sc="香港电视与电台节目表" data-ui-aria-label-tc="香港電視與電台節目表" aria-busy="true">
+        <header class="epg-section-head"><div><h2 data-epg-main-title>节目表</h2><small data-epg-main-caption>香港频道 · 香港时间</small></div><div class="epg-head-spacer"></div><span class="epg-date-label"><span class="material-icons" aria-hidden="true">today</span><span data-epg-today>今天</span></span><select class="epg-filter" data-epg-filter aria-label="筛选频道" data-ui-aria-label-sc="筛选频道" data-ui-aria-label-tc="篩選頻道"><option value="all">全部</option><option value="TVB">TVB</option><option value="HOY">HOY</option><option value="ViuTV">ViuTV</option><option value="Now">now</option><option value="RTHK">港台电视</option><option value="香港電台">香港电台</option><option value="新城">新城</option><option value="商業電台">商业电台</option></select><div class="epg-scroll-actions"><mdui-button-icon icon="chevron_left" data-epg-scroll="left" aria-label="时间轴向左" data-ui-aria-label-sc="时间轴向左" data-ui-aria-label-tc="時間軸向左"></mdui-button-icon><mdui-button-icon icon="chevron_right" data-epg-scroll="right" aria-label="时间轴向右" data-ui-aria-label-sc="时间轴向右" data-ui-aria-label-tc="時間軸向右"></mdui-button-icon></div></header>
         <article class="epg-card" data-epg-panel="tv"><header class="epg-card-head"><h3 data-epg-title="tv">香港电视节目</h3><span class="epg-updated" data-epg-updated>--:--</span></header><div class="epg-timeline-scroll" data-epg-scroll-area="tv"><div class="epg-timeline" data-epg-timeline="tv"></div></div><details class="epg-now-free"><summary><span data-epg-now-free-title>now免费频道</span><span class="epg-now-free-count" data-epg-now-free-count></span><mdui-icon name="expand_more" aria-hidden="true"></mdui-icon></summary><div class="epg-timeline-scroll" data-epg-scroll-area="nowfree"><div class="epg-timeline" data-epg-timeline="nowfree"></div></div></details><details class="epg-now-free epg-mytv-free"><summary><span data-epg-mytv-free-title>MyTV SUPER 免费频道</span><span class="epg-now-free-count" data-epg-mytv-free-count></span><mdui-icon name="expand_more" aria-hidden="true"></mdui-icon></summary><div class="epg-timeline-scroll" data-epg-scroll-area="mytvfree"><div class="epg-timeline" data-epg-timeline="mytvfree"></div></div></details></article>
         <article class="epg-card" data-epg-panel="radio"><header class="epg-card-head"><h3 data-epg-title="radio">香港电台节目</h3><span class="epg-updated" data-epg-updated>--:--</span></header><div class="epg-timeline-scroll" data-epg-scroll-area="radio"><div class="epg-timeline" data-epg-timeline="radio"></div></div></article>
         <div class="epg-source-note" data-epg-source></div>
@@ -1287,15 +1287,15 @@
         font-size: 0.9rem;
         opacity: 0.9;
     ">
-         <span id="photo-attribution">浙江丽水云和梯田 / 站长拍摄</span>
-         <mdui-button-icon id="language-toggle-btn" class="city-language-btn" icon="translate" title="切换简繁中文" aria-label="切换简繁中文"></mdui-button-icon>
+         <span id="photo-attribution" data-ui-sc="浙江丽水云和梯田 / 站长拍摄" data-ui-tc="浙江麗水雲和梯田 / 站長拍攝">浙江丽水云和梯田 / 站长拍摄</span>
+         <mdui-button-icon id="language-toggle-btn" class="city-language-btn" icon="translate" title="切换简繁中文" data-ui-title-sc="切换简繁中文" data-ui-title-tc="切換簡繁中文" aria-label="切换简繁中文" data-ui-aria-label-sc="切换简繁中文" data-ui-aria-label-tc="切換簡繁中文"></mdui-button-icon>
     </div>
 </div>
     </div>
 
     <!-- Page-level dialog: glass containers must not constrain the viewport overlay. -->
         <mdui-dialog id="epg-program-dialog" close-on-overlay-click>
-            <div slot="headline" class="epg-program-dialog-heading"><span data-epg-dialog-title>节目详情</span><mdui-button-icon icon="close" data-epg-dialog-close aria-label="关闭" title="关闭"></mdui-button-icon></div>
+            <div slot="headline" class="epg-program-dialog-heading"><span data-epg-dialog-title>节目详情</span><mdui-button-icon icon="close" data-epg-dialog-close aria-label="关闭" data-ui-aria-label-sc="关闭" data-ui-aria-label-tc="關閉" title="关闭" data-ui-title-sc="关闭" data-ui-title-tc="關閉"></mdui-button-icon></div>
             <div class="epg-program-dialog-content"><div class="epg-program-dialog-channel"><span class="material-icons" aria-hidden="true">live_tv</span><strong data-epg-dialog-channel></strong></div><div class="epg-program-dialog-time"><span class="material-icons" aria-hidden="true">schedule</span><span data-epg-dialog-time></span></div><p class="epg-program-dialog-description" data-epg-dialog-description></p></div>
             <mdui-button slot="action" variant="text" icon="play_arrow" data-epg-dialog-watch>观看直播</mdui-button>
             <mdui-button slot="action" variant="filled" icon="event_available" data-epg-dialog-calendar>加入日历</mdui-button>
@@ -1312,30 +1312,30 @@
 
     <!-- 原有对话框（完全保留） -->
     <mdui-dialog id="edit-dialog" close-on-overlay-click>
-        <span slot="headline">管理书签</span>
+        <span slot="headline" data-ui-sc="管理书签" data-ui-tc="管理書籤">管理书签</span>
         <div style="display:flex; flex-direction:column; gap:15px; padding:10px 0;">
             <mdui-text-field label="URL" id="f-url"></mdui-text-field>
             <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap: wrap;" class="button-row">
-                <mdui-text-field label="图标 (MDUI名或URL)" id="f-icon" style="flex:1; min-width: 200px;"></mdui-text-field>
-                <mdui-button variant="tonal" id="btn-get-icon">抓取图标</mdui-button>
-                <mdui-button variant="tonal" id="btn-pick-icon-bookmark">挑选图标</mdui-button>
+                <mdui-text-field label="图标 (MDUI名或URL)" data-ui-label-sc="图标 (MDUI名或URL)" data-ui-label-tc="圖標 (MDUI名或URL)" id="f-icon" style="flex:1; min-width: 200px;"></mdui-text-field>
+                <mdui-button variant="tonal" id="btn-get-icon" data-ui-sc="抓取图标" data-ui-tc="抓取圖標">抓取图标</mdui-button>
+                <mdui-button variant="tonal" id="btn-pick-icon-bookmark" data-ui-sc="挑选图标" data-ui-tc="挑選圖標">挑选图标</mdui-button>
             </div>
-            <div class="bookmark-title-row"><mdui-text-field label="显示名称" id="f-name"></mdui-text-field><mdui-button variant="tonal" id="btn-get-title" icon="title">抓取标题</mdui-button></div>
+            <div class="bookmark-title-row"><mdui-text-field label="显示名称" data-ui-label-sc="显示名称" data-ui-label-tc="顯示名稱" id="f-name"></mdui-text-field><mdui-button variant="tonal" id="btn-get-title" icon="title" data-ui-sc="抓取标题" data-ui-tc="抓取標題">抓取标题</mdui-button></div>
         </div>
         <mdui-button slot="action" variant="text" id="act-cancel">取消</mdui-button>
-        <mdui-button slot="action" variant="text" id="act-del" style="color:red">删除</mdui-button>
+        <mdui-button slot="action" variant="text" id="act-del" style="color:red" data-ui-sc="删除" data-ui-tc="刪除">删除</mdui-button>
         <mdui-button slot="action" variant="tonal" id="act-save">保存</mdui-button>
     </mdui-dialog>
 
     <mdui-dialog id="add-engine-dialog" close-on-overlay-click>
-        <span slot="headline">添加自定义搜索引擎</span>
+        <span slot="headline" data-ui-sc="添加自定义搜索引擎" data-ui-tc="添加自定義搜索引擎">添加自定义搜索引擎</span>
         <div style="display:flex; flex-direction:column; gap:15px; padding:10px 0;">
-            <mdui-text-field label="搜索引擎名称" id="engine-name"></mdui-text-field>
-            <mdui-text-field label="搜索 URL（用 {q} 代表关键词）" id="engine-url" placeholder="https://example.com/search?q={q}"></mdui-text-field>
+            <mdui-text-field label="搜索引擎名称" data-ui-label-sc="搜索引擎名称" data-ui-label-tc="搜索引擎名稱" id="engine-name"></mdui-text-field>
+            <mdui-text-field label="搜索 URL（用 {q} 代表关键词）" data-ui-label-sc="搜索 URL（用 {q} 代表关键词）" data-ui-label-tc="搜索 URL（用 {q} 代表關鍵詞）" id="engine-url" placeholder="https://example.com/search?q={q}"></mdui-text-field>
             <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap: wrap;" class="button-row">
-                <mdui-text-field label="图标 URL（可选）" id="engine-icon" style="flex:1; min-width: 200px;"></mdui-text-field>
-                <mdui-button variant="tonal" id="btn-get-engine-icon">抓取图标</mdui-button>
-                <mdui-button variant="tonal" id="btn-pick-icon-engine">挑选图标</mdui-button>
+                <mdui-text-field label="图标 URL（可选）" data-ui-label-sc="图标 URL（可选）" data-ui-label-tc="圖標 URL（可選）" id="engine-icon" style="flex:1; min-width: 200px;"></mdui-text-field>
+                <mdui-button variant="tonal" id="btn-get-engine-icon" data-ui-sc="抓取图标" data-ui-tc="抓取圖標">抓取图标</mdui-button>
+                <mdui-button variant="tonal" id="btn-pick-icon-engine" data-ui-sc="挑选图标" data-ui-tc="挑選圖標">挑选图标</mdui-button>
             </div>
         </div>
         <mdui-button slot="action" variant="text" id="engine-cancel">取消</mdui-button>
@@ -1343,40 +1343,40 @@
     </mdui-dialog>
 
     <mdui-dialog id="manage-engine-dialog" close-on-overlay-click>
-        <span slot="headline">管理自定义搜索引擎</span>
+        <span slot="headline" data-ui-sc="管理自定义搜索引擎" data-ui-tc="管理自定義搜索引擎">管理自定义搜索引擎</span>
         <div id="custom-engine-list" style="max-height: 400px; overflow-y: auto; padding: 8px 0;"></div>
-        <mdui-button slot="action" variant="text" id="manage-engine-close">关闭</mdui-button>
+        <mdui-button slot="action" variant="text" id="manage-engine-close" data-ui-sc="关闭" data-ui-tc="關閉">关闭</mdui-button>
         <mdui-button slot="action" variant="tonal" id="manage-engine-add">添加新引擎</mdui-button>
     </mdui-dialog>
 
     <mdui-dialog id="manage-rss-dialog" close-on-overlay-click>
-        <span slot="headline">管理新闻RSS源</span>
+        <span slot="headline" data-ui-sc="管理新闻RSS源" data-ui-tc="管理新聞RSS源">管理新闻RSS源</span>
         <div id="custom-rss-list" style="max-height: 400px; overflow-y: auto; padding: 8px 0;"></div>
-        <mdui-button slot="action" variant="text" id="manage-rss-close">关闭</mdui-button>
+        <mdui-button slot="action" variant="text" id="manage-rss-close" data-ui-sc="关闭" data-ui-tc="關閉">关闭</mdui-button>
         <mdui-button slot="action" variant="tonal" id="manage-rss-add">添加RSS源</mdui-button>
     </mdui-dialog>
 
     <mdui-dialog id="icon-picker-dialog" close-on-overlay-click>
-        <span slot="headline" id="icon-picker-heading">挑选图标</span>
-        <div id="icon-picker-content" role="region" aria-label="Material 图标选择器"></div>
-        <mdui-button slot="action" variant="text" id="icon-picker-close">关闭</mdui-button>
+        <span slot="headline" id="icon-picker-heading" data-ui-sc="挑选图标" data-ui-tc="挑選圖標">挑选图标</span>
+        <div id="icon-picker-content" role="region" aria-label="Material 图标选择器" data-ui-aria-label-sc="Material 图标选择器" data-ui-aria-label-tc="Material 圖標選擇器"></div>
+        <mdui-button slot="action" variant="text" id="icon-picker-close" data-ui-sc="关闭" data-ui-tc="關閉">关闭</mdui-button>
     </mdui-dialog>
 
     <!-- 新增：首页背景设置对话框 -->
 <!-- 新增：数据导出导入对话框 -->
     <mdui-dialog id="data-manage-dialog" close-on-overlay-click>
         <span slot="headline" data-settings-text="title">设置</span>
-        <mdui-tabs id="settings-tabs" class="settings-tabs" value="general" full-width aria-label="设置分类">
+        <mdui-tabs id="settings-tabs" class="settings-tabs" value="general" full-width aria-label="设置分类" data-ui-aria-label-sc="设置分类" data-ui-aria-label-tc="設置分類">
             <mdui-tab value="general" data-settings-tab="general" data-settings-text="general">常规</mdui-tab>
             <mdui-tab value="background" data-settings-tab="background" data-settings-text="background">背景</mdui-tab>
             <mdui-tab value="sync" data-settings-tab="sync" data-settings-text="sync">登录与备份</mdui-tab>
         <mdui-tab-panel slot="panel" value="general" class="settings-panel" data-settings-panel="general">
             <h3 data-settings-text="appearance">语言与显示</h3>
             <div class="settings-actions">
-                <mdui-button variant="tonal" icon="translate" id="settings-language">切换语言</mdui-button>
-                <mdui-button variant="tonal" icon="contrast" id="settings-theme">切换深浅色模式</mdui-button>
+                <mdui-button variant="tonal" icon="translate" id="settings-language" data-ui-sc="切换语言" data-ui-tc="切換語言">切换语言</mdui-button>
+                <mdui-button variant="tonal" icon="contrast" id="settings-theme" data-ui-sc="切换深浅色模式" data-ui-tc="切換深淺色模式">切换深浅色模式</mdui-button>
             </div>
-            <div class="settings-districts" style="margin-top:16px;"><label><span data-settings-text="engine">当前搜索引擎</span><select id="settings-current-engine" aria-label="当前搜索引擎"></select></label></div>
+            <div class="settings-districts" style="margin-top:16px;"><label><span data-settings-text="engine">当前搜索引擎</span><select id="settings-current-engine" aria-label="当前搜索引擎" data-ui-aria-label-sc="当前搜索引擎" data-ui-aria-label-tc="當前搜索引擎"></select></label></div>
             <div class="settings-spacing">
                 <div class="settings-spacing-heading"><label for="settings-quick-access-spacing" data-settings-text="spacing">快捷访问起始位置</label><output id="settings-spacing-value" for="settings-quick-access-spacing">0%</output></div>
                 <input id="settings-quick-access-spacing" type="range" min="-8" max="100" step="1" value="0" aria-describedby="settings-spacing-hint">
@@ -1384,8 +1384,8 @@
             </div>
             <h3 data-settings-text="weather">天气预设地区</h3>
             <div class="settings-districts">
-                <label><span data-settings-text="rain">降雨量监测地区</span><select id="settings-rain-region" aria-label="降雨量监测地区"></select></label>
-                <label><span data-settings-text="aqhi">空气质素 AQHI 监测地区</span><select id="settings-aqhi-region" aria-label="空气质素 AQHI 监测地区"></select></label>
+                <label><span data-settings-text="rain">降雨量监测地区</span><select id="settings-rain-region" aria-label="降雨量监测地区" data-ui-aria-label-sc="降雨量监测地区" data-ui-aria-label-tc="降雨量監測地區"></select></label>
+                <label><span data-settings-text="aqhi">空气质素 AQHI 监测地区</span><select id="settings-aqhi-region" aria-label="空气质素 AQHI 监测地区" data-ui-aria-label-sc="空气质素 AQHI 监测地区" data-ui-aria-label-tc="空氣質素 AQHI 監測地區"></select></label>
             </div>
             <details class="settings-widget-disclosure"><summary><span class="material-icons" aria-hidden="true">widgets</span><span data-settings-text="widgets">小工具显示</span><span class="material-icons settings-widget-chevron" aria-hidden="true">expand_more</span></summary><div id="settings-widgets" class="settings-widget-list"></div></details>
             <h3 data-settings-text="content">内容配置</h3>
@@ -1394,13 +1394,13 @@
                 <mdui-button variant="outlined" icon="manage_search" id="settings-engines" data-settings-text="engines">搜索引擎配置</mdui-button>
                 <mdui-button variant="outlined" icon="rss_feed" id="settings-rss" data-settings-text="rss">RSS 配置</mdui-button>
                 <mdui-button variant="outlined" icon="dashboard_customize" id="settings-city-feed" data-settings-text="city">CITY FEED 配置</mdui-button>
-                <mdui-button variant="outlined" icon="calendar_month" id="settings-calendar">日历账号与显示</mdui-button>
+                <mdui-button variant="outlined" icon="calendar_month" id="settings-calendar" data-ui-sc="日历账号与显示" data-ui-tc="日曆賬號與顯示">日历账号与显示</mdui-button>
             </div>
             <div class="settings-reset"><mdui-button variant="outlined" icon="restart_alt" id="settings-reset" data-settings-text="resetAll">恢复默认设置</mdui-button> <mdui-button variant="text" id="settings-reset-undo" data-settings-text="undoReset" hidden>撤销上次恢复</mdui-button></div>
         </mdui-tab-panel>
         <mdui-tab-panel slot="panel" value="background" class="settings-panel" data-settings-panel="background">
             <h3 data-settings-text="backgroundTitle">首页背景</h3>
-            <div class="settings-districts"><label><span data-camera-source-label>背景来源</span><select id="background-camera-source"><option value="photo">照片／默认背景</option><option value="bing">Bing 每日图片</option><option value="hko">天文台天气摄影机</option><option value="traffic">交通快拍图像</option><option value="webcast">交通直播首帧</option><option value="webcast-live">交通直播视频</option></select></label></div>
+            <div class="settings-districts"><label><span data-camera-source-label data-ui-sc="背景来源" data-ui-tc="背景來源">背景来源</span><select id="background-camera-source"><option value="photo">照片／默认背景</option><option value="bing">Bing 每日图片</option><option value="hko">天文台天气摄影机</option><option value="traffic">交通快拍图像</option><option value="webcast">交通直播首帧</option><option value="webcast-live">交通直播视频</option></select></label></div>
             <div class="settings-background-actions">
                 <mdui-button variant="tonal" id="random-bg-btn" icon="image" data-settings-text="random">从 Unsplash 获取随机背景</mdui-button>
                 <mdui-button variant="outlined" id="reset-bg-btn" icon="restore" data-settings-text="reset">恢复默认背景</mdui-button>
@@ -1408,17 +1408,17 @@
             <p class="preset-sync-hint" data-settings-text="backgroundHint">背景会保存在此设备，开启同步后也可随预设同步。</p>
             <div data-camera-controls hidden>
                 <p class="preset-sync-hint" data-camera-hint></p>
-                <input type="search" class="camera-search" id="background-camera-search" aria-label="搜索地点、地区或镜头编号" placeholder="搜索地点、地区或镜头编号">
+                <input type="search" class="camera-search" id="background-camera-search" aria-label="搜索地点、地区或镜头编号" data-ui-aria-label-sc="搜索地点、地区或镜头编号" data-ui-aria-label-tc="搜索地點、地區或鏡頭編號" placeholder="搜索地点、地区或镜头编号" data-ui-placeholder-sc="搜索地点、地区或镜头编号" data-ui-placeholder-tc="搜索地點、地區或鏡頭編號">
                 <div class="camera-gallery" id="background-camera-gallery"></div>
-                <mdui-button variant="text" id="background-camera-more" hidden>载入更多镜头</mdui-button>
+                <mdui-button variant="text" id="background-camera-more" hidden data-ui-sc="载入更多镜头" data-ui-tc="載入更多鏡頭">载入更多镜头</mdui-button>
                 <div class="settings-actions"><mdui-checkbox id="background-camera-refresh" checked>自动更新摄影机背景</mdui-checkbox><mdui-button variant="text" icon="refresh" id="background-camera-retry">立即更新背景</mdui-button></div>
             </div>
             <p id="background-camera-status" role="status" aria-live="polite"></p>
         </mdui-tab-panel>
         <mdui-tab-panel slot="panel" value="sync" class="settings-panel" data-settings-panel="sync"><div class="settings-sync-content">
-            <section id="preset-sync-panel" aria-label="多端预设同步">
+            <section id="preset-sync-panel" aria-label="多端预设同步" data-ui-aria-label-sc="多端预设同步" data-ui-aria-label-tc="多端預設同步">
                 <strong>多端预设同步</strong>
-                <div class="preset-sync-actions" role="group" aria-label="选择同步服务" style="margin-top:12px;">
+                <div class="preset-sync-actions" role="group" aria-label="选择同步服务" data-ui-aria-label-sc="选择同步服务" data-ui-aria-label-tc="選擇同步服務" style="margin-top:12px;">
                     <mdui-button variant="tonal" data-sync-provider="google" aria-pressed="true">Google 登录</mdui-button>
                     <mdui-button variant="outlined" data-sync-provider="github" aria-pressed="false">GitHub 登录</mdui-button>
                     <mdui-button variant="outlined" data-sync-provider="microsoft" aria-pressed="false">Microsoft 登录</mdui-button>
@@ -1429,7 +1429,7 @@
                 <p class="preset-sync-hint" data-sync-storage>预设保存在你的 Google Drive 应用专用空间。</p>
                 <p class="preset-sync-hint" data-sync-github-warning hidden>Secret Gist 不是真正私有存储，知道链接的人可以读取预设。GitHub 的 gist 权限允许访问账号下的 Gist；本站仅定位并读写标记为本站预设的 Secret Gist，不申请仓库或私人邮箱权限。</p>
                 <p class="preset-sync-hint" data-sync-feishu-warning hidden>飞书云空间没有应用私有空间；授权包含云空间读写。本站仅操作 BaipinNavigation-Presets 文件夹内自己的预设文件，不改变共享权限。</p>
-                <p class="preset-sync-hint">同步包括书签、搜索引擎、RSS、CITY FEED 自选股票与显示配置、语言、天气地区、主题、照片及摄影机背景。各服务独立保存预设，切换服务不会自动复制或合并账号。</p>
+                <p class="preset-sync-hint" data-ui-sc="同步包括书签、搜索引擎、RSS、CITY FEED 自选股票与显示配置、语言、天气地区、主题、照片及摄影机背景。各服务独立保存预设，切换服务不会自动复制或合并账号。" data-ui-tc="同步包括書籤、搜索引擎、RSS、CITY FEED 自選股票與顯示配置、語言、天氣地區、主題、照片及攝影機背景。各服務獨立保存預設，切換服務不會自動複製或合併賬號。">同步包括书签、搜索引擎、RSS、CITY FEED 自选股票与显示配置、语言、天气地区、主题、照片及摄影机背景。各服务独立保存预设，切换服务不会自动复制或合并账号。</p>
                 <div class="preset-sync-actions">
                     <mdui-button variant="outlined" icon="login" data-sync-login>使用 Google 登录</mdui-button>
                     <mdui-button variant="tonal" icon="sync" data-sync-now disabled>立即同步</mdui-button>
@@ -1442,36 +1442,36 @@
                     <mdui-button variant="tonal" icon="cloud_download" data-sync-use-cloud>使用云端预设</mdui-button>
                     <mdui-button variant="outlined" icon="cloud_upload" data-sync-use-local>用本机替换云端</mdui-button>
                 </div>
-                <p class="preset-sync-hint">首次同步或两端均有修改时，请选择保留哪一端。自动同步在编辑时暂停；退出登录不会删除预设。</p>
+                <p class="preset-sync-hint" data-ui-sc="首次同步或两端均有修改时，请选择保留哪一端。自动同步在编辑时暂停；退出登录不会删除预设。" data-ui-tc="首次同步或兩端均有修改時，請選擇保留哪一端。自動同步在編輯時暫停；退出登錄不會刪除預設。">首次同步或两端均有修改时，请选择保留哪一端。自动同步在编辑时暂停；退出登录不会删除预设。</p>
                 </div>
             </section>
             <section class="settings-calendar-section" aria-labelledby="settings-calendar-heading">
                 <strong id="settings-calendar-heading">日历账号与授权</strong>
                 <div id="settings-calendar-accounts" class="settings-calendar-accounts" role="status" aria-live="polite"></div>
-                <div class="preset-sync-actions" style="margin-top:12px;"><mdui-button variant="outlined" icon="calendar_month" data-open-calendar-accounts>日历账号与显示</mdui-button></div>
+                <div class="preset-sync-actions" style="margin-top:12px;"><mdui-button variant="outlined" icon="calendar_month" data-open-calendar-accounts data-ui-sc="日历账号与显示" data-ui-tc="日曆賬號與顯示">日历账号与显示</mdui-button></div>
                 <div class="preset-sync-actions" style="margin-top:12px;"><small id="settings-calendar-vault-status"></small></div>
             </section>
             <mdui-divider></mdui-divider>
-            <mdui-button variant="tonal" id="export-data-btn" icon="download">导出预设（JSON）</mdui-button>
-            <mdui-button variant="tonal" id="import-data-btn" icon="upload">导入预设</mdui-button>
+            <mdui-button variant="tonal" id="export-data-btn" icon="download" data-ui-sc="导出预设（JSON）" data-ui-tc="導出預設（JSON）">导出预设（JSON）</mdui-button>
+            <mdui-button variant="tonal" id="import-data-btn" icon="upload" data-ui-sc="导入预设" data-ui-tc="導入預設">导入预设</mdui-button>
             <input type="file" id="import-file-input" accept=".json" style="display: none;">
             
             <div style="margin-top: 8px; font-size: 0.85rem; opacity: 0.7; line-height: 1.5;">
-                <span id="settings-preset-scope-hint">导出与同步使用相同的完整预设范围；不包含明文登录凭证或实时数据缓存，默认包含 iCloud／Canvas 日历登录状态的密文（如果有）。</span><br>
+                <span id="settings-preset-scope-hint" data-ui-sc="导出与同步使用相同的完整预设范围；不包含明文登录凭证或实时数据缓存，默认包含 iCloud／Canvas 日历登录状态的密文（如果有）。" data-ui-tc="導出與同步使用相同的完整預設範圍；不包含明文登錄憑證或實時數據緩存，默認包含 iCloud／Canvas 日曆登錄狀態的密文（如果有）。">导出与同步使用相同的完整预设范围；不包含明文登录凭证或实时数据缓存，默认包含 iCloud／Canvas 日历登录状态的密文（如果有）。</span><br>
                 导入后页面将自动刷新。
             </div>
         </div></mdui-tab-panel>
         </mdui-tabs>
-        <mdui-button slot="action" variant="text" id="data-manage-close">关闭</mdui-button>
+        <mdui-button slot="action" variant="text" id="data-manage-close" data-ui-sc="关闭" data-ui-tc="關閉">关闭</mdui-button>
     </mdui-dialog>
 
     <mdui-dialog id="settings-reset-dialog" close-on-overlay-click>
-        <span slot="headline" data-reset-title>恢复默认设置？</span>
-        <p data-reset-description>将恢复本设备的书签、搜索引擎、RSS、CITY FEED、天气地区、语言、主题和背景。登录状态及云端预设保留；本设备自动同步将暂停。可先导出备份，恢复后也可在本标签页撤销。</p>
+        <span slot="headline" data-reset-title data-ui-sc="恢复默认设置？" data-ui-tc="恢復默認設置？">恢复默认设置？</span>
+        <p data-reset-description data-ui-sc="将恢复本设备的书签、搜索引擎、RSS、CITY FEED、天气地区、语言、主题和背景。登录状态及云端预设保留；本设备自动同步将暂停。可先导出备份，恢复后也可在本标签页撤销。" data-ui-tc="將恢復本設備的書籤、搜索引擎、RSS、CITY FEED、天氣地區、語言、主題和背景。登錄狀態及雲端預設保留；本設備自動同步將暫停。可先導出備份，恢復後也可在本標籤頁撤銷。">将恢复本设备的书签、搜索引擎、RSS、CITY FEED、天气地区、语言、主题和背景。登录状态及云端预设保留；本设备自动同步将暂停。可先导出备份，恢复后也可在本标签页撤销。</p>
         <p data-reset-error role="status" aria-live="polite"></p>
-        <mdui-button slot="action" variant="text" id="settings-reset-export">先导出备份</mdui-button>
+        <mdui-button slot="action" variant="text" id="settings-reset-export" data-ui-sc="先导出备份" data-ui-tc="先導出備份">先导出备份</mdui-button>
         <mdui-button slot="action" variant="text" id="settings-reset-cancel">取消</mdui-button>
-        <mdui-button slot="action" variant="filled" id="settings-reset-confirm">恢复默认设置</mdui-button>
+        <mdui-button slot="action" variant="filled" id="settings-reset-confirm" data-ui-sc="恢复默认设置" data-ui-tc="恢復默認設置">恢复默认设置</mdui-button>
     </mdui-dialog>
     <script src="js/flight-status.js?v=1"></script>
     <script src="js/weather-warning-names.js?v=1"></script>
@@ -1548,9 +1548,9 @@
                     const actions = document.createElement('div');
                     actions.className = 'bookmark-actions';
                     for (const [icon, label, action, disabled] of [
-                        ['edit', '编辑书签', () => openDialog(i), false],
-                        ['arrow_upward', '向前移动', () => moveBookmark(i, -1), i === 0],
-                        ['arrow_downward', '向后移动', () => moveBookmark(i, 1), i === bookmarks.length - 1]
+                        ['edit', naviUiText('编辑书签', "編輯書籤"), () => openDialog(i), false],
+                        ['arrow_upward', naviUiText('向前移动', "向前移動"), () => moveBookmark(i, -1), i === 0],
+                        ['arrow_downward', naviUiText('向后移动', "向後移動"), () => moveBookmark(i, 1), i === bookmarks.length - 1]
                     ]) {
                         const button = document.createElement('mdui-button-icon');
                         button.setAttribute('icon', icon);
@@ -1569,8 +1569,8 @@
             document.getElementById('add-btn').style.display = isEdit ? 'inline-block' : 'none';
             const editButton = document.getElementById('edit-btn');
             editButton.setAttribute('icon', isEdit ? 'check' : 'edit');
-            editButton.setAttribute('aria-label', isEdit ? '完成编辑' : '编辑快捷访问');
-            editButton.setAttribute('title', isEdit ? '完成编辑' : '编辑快捷访问');
+            editButton.setAttribute('aria-label', isEdit ? naviUiText('完成编辑','完成編輯') : naviUiText('编辑快捷访问','編輯快速訪問'));
+            editButton.setAttribute('title', isEdit ? naviUiText('完成编辑','完成編輯') : naviUiText('编辑快捷访问','編輯快速訪問'));
             editButton.setAttribute('aria-pressed', String(isEdit));
         }
 
@@ -1614,8 +1614,8 @@
             const name = document.getElementById('engine-name').value.trim();
             let url = document.getElementById('engine-url').value.trim();
             const icon = document.getElementById('engine-icon').value.trim();
-            if (!name || !url) { alert('名称和搜索 URL 不能为空'); return; }
-            if (!url.includes('{q}')) { alert('搜索 URL 必须包含 {q}'); return; }
+            if (!name || !url) { alert(naviUiText('名称和搜索 URL 不能为空', "名稱和搜索 URL 不能為空")); return; }
+            if (!url.includes('{q}')) { alert(naviUiText('搜索 URL 必须包含 {q}','搜尋 URL 必須包含 {q}')); return; }
 
             const key = name.toLowerCase().replace(/\s+/g, '');
             customEngines[key] = { url: url, icon: icon || 'https://www.google.com/favicon.ico' };
@@ -1665,8 +1665,8 @@
                         <div style="font-weight:600;">${key}</div>
                         <div style="font-size:0.85rem;opacity:0.7;">${data.url}</div>
                     </div>
-                    <mdui-button variant="tonal" size="small" onclick="editCustomEngine('${key}')">编辑</mdui-button>
-                    <mdui-button variant="tonal" size="small" style="color:red;" onclick="deleteCustomEngine('${key}')">删除</mdui-button>
+                    <mdui-button variant="tonal" size="small" onclick="editCustomEngine('${key}')">${naviUiText('编辑','編輯')}</mdui-button>
+                    <mdui-button variant="tonal" size="small" style="color:red;" onclick="deleteCustomEngine('${key}')">${naviUiText('删除','刪除')}</mdui-button>
                 `;
                 list.appendChild(div);
             });
@@ -1684,7 +1684,7 @@
         };
 
         window.deleteCustomEngine = function(key) {
-            if (confirm(`确定删除 "${key}" 吗？`)) {
+            if (confirm(naviUiText(`确定删除 "${key}" 吗？`, `確定刪除「${key}」嗎？`))) {
                 delete customEngines[key];
                 delete engines[key];
                 localStorage.setItem('custom_engines', JSON.stringify(customEngines));
@@ -1706,7 +1706,7 @@
             iconPickerTarget=target;
             document.getElementById('icon-picker-heading').textContent=document.documentElement.lang==='zh-CN'?'挑选图标':'挑選圖示';
             document.getElementById('icon-picker-close').textContent=document.documentElement.lang==='zh-CN'?'关闭':'關閉';
-            const host=document.getElementById('icon-picker-content');if(!host.dataset.loaded){host.dataset.loaded='1';import('./js/icon-picker.js?v=mobile-v4').then(m=>m.initIconPicker(host,window.naviSelectIcon)).catch(()=>{host.dataset.loaded='';host.textContent='图标库暂不可用，请关闭后重试。';});}
+            const host=document.getElementById('icon-picker-content');if(!host.dataset.loaded){host.dataset.loaded='1';import('./js/icon-picker.js?v=mobile-v4').then(m=>m.initIconPicker(host,window.naviSelectIcon)).catch(()=>{host.dataset.loaded='';host.textContent=naviUiText('图标库暂不可用，请关闭后重试。', "圖標庫暫不可用，請關閉後重試。");});}
             const parentDialog=document.getElementById(target==='f-icon'?'edit-dialog':'add-engine-dialog');
             if(parentDialog.open){parentDialog.addEventListener('closed',()=>{iconPickerDialog.open=true;},{once:true});parentDialog.open=false;}
             else iconPickerDialog.open=true;
@@ -2017,24 +2017,27 @@
         async function fetchData(url, elementId, formatData) {
             const element = document.getElementById(elementId);
             try {
-                const response = await fetch(url);
-                if (!response.ok) throw new Error('网络响应不正常');
+                const language = naviUiLanguage();
+                const localized = new URL(url, location.href);
+                if (localized.hostname === 'data.weather.gov.hk') localized.searchParams.set('lang', language);
+                const response = await fetch(localized);
+                if (!response.ok) throw new Error(naviUiText('网络响应不正常', '網絡回應異常'));
                 const data = await response.json();
-                element.innerHTML = formatData(data);
-            } catch (error) { element.innerHTML = `无法加载数据：${error.message}`; }
+                if (language === naviUiLanguage()) element.innerHTML = formatData(data);
+            } catch (error) { element.innerHTML = naviUiText('无法载入资料，请稍后重试。', '無法載入資料，請稍後重試。'); }
         }
         function formatWeatherData(data) {
-            return `<p><strong>总体情况：</strong>${data.generalSituation}</p>
-                    <p><strong>天气预测：</strong>${data.forecastDesc}</p>
+            return `<p><strong>${naviUiText('总体情况', '總體情況')}：</strong>${data.generalSituation}</p>
+                    <p><strong>${naviUiText('天气预测', '天氣預測')}：</strong>${data.forecastDesc}</p>
                     <p><strong>展望：</strong>${data.outlook}</p>
-                    <p style="font-size:0.8rem; opacity:0.6;">更新时间：${data.updateTime}</p>`;
+                    <p style="font-size:0.8rem; opacity:0.6;">${naviUiText('更新时间', '更新時間')}：${data.updateTime}</p>`;
         }
         function formatWarningData(data) {
-            if (!data.details || data.details.length === 0) return '现时没有警告生效。';
+            if (!data.details || data.details.length === 0) return naviUiText('现时没有警告生效。', "現時沒有警告生效。");
             return data.details.map(detail => `<p>⚠️ ${detail.contents.join(' ')}</p>`).join('');
         }
         function formatSpecialWeatherData(data) {
-            if (!data.swt || data.swt.length === 0) return '现时没有特别天气提示。';
+            if (!data.swt || data.swt.length === 0) return naviUiText('现时没有特别天气提示。', "現時沒有特別天氣提示。");
             return data.swt.map(item => `<p>ℹ️ ${item.desc}</p>`).join('');
         }
 
@@ -2194,10 +2197,10 @@
             const results = await Promise.allSettled(customRSS.map(cityReadRss));
             if (revision !== cityRssRevision) return;
             const headlines = [...new Set(results.flatMap(result=>result.status === 'fulfilled' ? result.value.slice(0,12) : []))];
-            const text = headlines.length ? headlines.join('　|　') : '暂无最新新闻，请稍后刷新...';
+            const text = headlines.length ? headlines.join('　|　') : naviUiText('暂无最新新闻，请稍后刷新...', "暫無最新新聞，請稍後刷新...");
             if(typeof window.hkNewsSetHeadlines==='function') window.hkNewsSetHeadlines(headlines.length?headlines:[text]);
             else {document.getElementById('news-marquee').textContent=text;document.getElementById('fullscreen-marquee').textContent=text;}
-            document.getElementById('update-time').textContent = '更新时间: ' + new Date().toLocaleTimeString('zh-CN');
+            document.getElementById('update-time').textContent = naviUiText('更新时间: ', '更新時間: ') + new Date().toLocaleTimeString(naviUiLocale());
             document.dispatchEvent(new CustomEvent('city-feed-source-update',{detail:{kind:'rss',success:headlines.length>0}}));
             await updateCityTicker();
         }
@@ -2213,8 +2216,8 @@
                 div.style = 'display:flex; align-items:center; gap:12px; padding:8px; border-bottom:1px solid rgba(128,128,128,0.2);';
                 div.innerHTML = `
                     <div style="flex:1; word-break:break-all;">${url}</div>
-                    <mdui-button variant="tonal" size="small" onclick="editRSS(${index})">编辑</mdui-button>
-                    <mdui-button variant="tonal" size="small" style="color:red;" onclick="deleteRSS(${index})">删除</mdui-button>
+                    <mdui-button variant="tonal" size="small" onclick="editRSS(${index})">${naviUiText('编辑','編輯')}</mdui-button>
+                    <mdui-button variant="tonal" size="small" style="color:red;" onclick="deleteRSS(${index})">${naviUiText('删除','刪除')}</mdui-button>
                 `;
                 list.appendChild(div);
             });
@@ -2222,7 +2225,7 @@
         }
 
         window.editRSS = function(index) {
-            const newUrl = prompt("请输入新的RSS地址：", customRSS[index]);
+            const newUrl = prompt(naviUiText("请输入新的RSS地址：", "請輸入新的RSS地址："), customRSS[index]);
             if (newUrl) {
                 customRSS[index] = newUrl;
                 saveCustomRSS();
@@ -2232,7 +2235,7 @@
         };
 
         window.deleteRSS = function(index) {
-            if (confirm("确定删除此RSS源吗？")) {
+            if (confirm(naviUiText("确定删除此RSS源吗？", "確定刪除此RSS源嗎？"))) {
                 customRSS.splice(index, 1);
                 saveCustomRSS();
                 showManageRSSDialog();
@@ -2243,7 +2246,7 @@
 
         document.getElementById('manage-rss-close').onclick = () => document.getElementById('manage-rss-dialog').open = false;
         document.getElementById('manage-rss-add').onclick = () => {
-            const newUrl = prompt("请输入RSS源地址：");
+            const newUrl = prompt(naviUiText("请输入RSS源地址：", "請輸入RSS源地址："));
             if (newUrl) {
                 customRSS.push(newUrl);
                 saveCustomRSS();
@@ -2272,7 +2275,7 @@ document.getElementById('random-bg-btn').onclick = async () => {
         const res = await fetch('/api/unsplash');
         const data = await res.json();
 
-        if (!data.url) throw new Error('无图片');
+        if (!data.url) throw new Error(naviUiText('无图片', "無圖片"));
         window.naviStopCameraBackground?.();
 
         // ✅ 应用背景
@@ -2295,7 +2298,7 @@ document.getElementById('random-bg-btn').onclick = async () => {
 
     } catch (e) {
         console.error(e);
-        alert('获取背景失败');
+        alert(naviUiText('获取背景失败', "獲取背景失敗"));
     }
 };
 
@@ -2333,7 +2336,7 @@ function updateAttributionFooter(info) {
 
     // 默认背景
     if (!info || info.isDefault) {
-        footer.innerHTML = ' 浙江丽水云和梯田 / 站长拍摄';
+        footer.innerHTML = naviUiText(' 浙江丽水云和梯田 / 站长拍摄', " 浙江麗水雲和梯田 / 站長拍攝");
         return;
     }
 
@@ -2394,7 +2397,7 @@ function updateAttributionFooter(info) {
     // --- 核心修复：如果没有背景或加载失败，显示你的原稿署名 ---
     updateAttributionFooter({
         isDefault: true,
-        text: 'Photo by 浙江丽水云和梯田 / 站长拍摄'
+        text: naviUiText('Photo by 浙江丽水云和梯田 / 站长拍摄', "Photo by 浙江麗水雲和梯田 / 站長拍攝")
     });
 }
 
@@ -2441,8 +2444,8 @@ function setBackgroundToCookie(value) {
             const button = document.createElement('mdui-button-icon');
             button.id = 'data-manage-btn';
             button.setAttribute('icon','settings');
-            button.setAttribute('aria-label','设置');
-            button.setAttribute('title','设置');
+            button.setAttribute('aria-label',naviUiText('设置', "設定"));
+            button.setAttribute('title',naviUiText('设置', "設置"));
             button.style.color = 'inherit';
             header.insertBefore(button,document.getElementById('theme-btn'));
             button.onclick = () => {
@@ -2650,7 +2653,7 @@ function setBackgroundToCookie(value) {
         }
         async function updateCityRails() {
             const wrap = document.getElementById('city-rails');
-            wrap.innerHTML = cityRailLines.map(([code, station, name, colour]) => `<a class="city-rail" href="https://www.mtr.com.hk/alert/alert_simpletxt_title_tc.html" target="_blank" rel="noreferrer"><span class="city-rail-color" style="background:${colour}"></span><span class="city-rail-name">${name}</span><span class="city-rail-status" data-city-line="${code}">读取中</span></a>`).join('');
+            wrap.innerHTML = cityRailLines.map(([code, station, name, colour]) => `<a class="city-rail" href="https://www.mtr.com.hk/alert/alert_simpletxt_title_tc.html" target="_blank" rel="noreferrer"><span class="city-rail-color" style="background:${colour}"></span><span class="city-rail-name">${name}</span><span class="city-rail-status" data-city-line="${code}">${naviUiText('读取中','讀取中')}</span></a>`).join('');
             try {
                 const response = await fetch('/api/sync?content=mtr-status&_='+Date.now(),{cache:'no-store'});
                 if(!response.ok)throw Error('MTR service status unavailable');
@@ -2676,14 +2679,14 @@ function setBackgroundToCookie(value) {
 
         const cityBusCache = { stops: null };
         const cityRainStations = [
-            { id:'RF001', name:'流浮山', lat:22.468, lon:113.984 }, { id:'RF002', name:'湿地公园', lat:22.466, lon:114.006 },
-            { id:'N12', name:'水边围', lat:22.443, lon:114.024 }, { id:'RF003', name:'石岗', lat:22.412, lon:114.086 },
-            { id:'RF005', name:'大埔墟', lat:22.452, lon:114.168 }, { id:'RF008', name:'将军澳', lat:22.317, lon:114.258 },
-            { id:'N15', name:'西贡', lat:22.381, lon:114.273 }, { id:'RF011', name:'中环', lat:22.282, lon:114.158 },
-            { id:'RF013', name:'香港国际机场', lat:22.309, lon:113.918 }, { id:'RF017', name:'沙田', lat:22.403, lon:114.210 }
+            { id:'RF001', name:'流浮山', lat:22.468, lon:113.984 }, { id:'RF002', name:naviUiText('湿地公园', "濕地公園"), lat:22.466, lon:114.006 },
+            { id:'N12', name:naviUiText('水边围', "水邊圍"), lat:22.443, lon:114.024 }, { id:'RF003', name:naviUiText('石岗', "石崗"), lat:22.412, lon:114.086 },
+            { id:'RF005', name:'大埔墟', lat:22.452, lon:114.168 }, { id:'RF008', name:naviUiText('将军澳', "將軍澳"), lat:22.317, lon:114.258 },
+            { id:'N15', name:naviUiText('西贡', "西貢"), lat:22.381, lon:114.273 }, { id:'RF011', name:naviUiText('中环', "中環"), lat:22.282, lon:114.158 },
+            { id:'RF013', name:naviUiText('香港国际机场', "香港國際機場"), lat:22.309, lon:113.918 }, { id:'RF017', name:'沙田', lat:22.403, lon:114.210 }
         ];
         const cityBusEtaText = (eta, remark) => {
-            if (!eta) return remark || '暂无班次';
+            if (!eta) return remark || naviUiText('暂无班次', "暫無班次");
             const diff = Math.round((new Date(eta) - new Date()) / 60000);
             return diff <= 0 ? '即将抵达' : diff + ' 分钟';
         };
@@ -2710,8 +2713,8 @@ function setBackgroundToCookie(value) {
             }));
             const matching = enriched.filter((item) => item?.info && (!stopQuery || item.info.name_tc.includes(stopQuery) || item.info.name_en.toUpperCase().includes(stopQuery.toUpperCase()) || item.stop === stopQuery)).slice(0, 14);
             if (!matching.length) {
-                results.innerHTML = '<div class="city-card-caption">找不到九巴或城巴的符合站点，请检查路线号和站点名称。</div>';
-                cityLive('city-bus-live', 'offline', '无结果');
+                results.innerHTML = naviUiText('<div class="city-card-caption">找不到九巴或城巴的符合站点，请检查路线号和站点名称。</div>', "<div class=\"city-card-caption\">找不到九巴或城巴的符合站點，請檢查路線號和站點名稱。</div>");
+                cityLive('city-bus-live', 'offline', naviUiText('无结果', "無結果"));
                 return;
             }
             results.innerHTML = matching.map((item) => `<button class="city-mini-row" data-kmb-stop="${item.stop}" data-kmb-route="${route}" data-kmb-operator="CTB"><span><strong>${cityEsc(item.info.name_tc)}</strong><small>城巴 · ${cityEsc(item.info.name_en)}</small></span><span class="city-chip">查看 ETA →</span></button>`).join('');
@@ -2727,25 +2730,25 @@ function setBackgroundToCookie(value) {
             }));
             const stops = groups.flat().filter((stop) => !stopQuery || stop.stopName_c.includes(stopQuery) || stop.stopName_e.toUpperCase().includes(stopQuery.toUpperCase()) || stop.stopId === stopQuery).slice(0, 14);
             if (!stops.length) {
-                results.innerHTML = '<div class="city-card-caption">找不到九巴、城巴或大屿山巴士的符合站点。</div>';
-                cityLive('city-bus-live', 'offline', '无结果');
+                results.innerHTML = naviUiText('<div class="city-card-caption">找不到九巴、城巴或大屿山巴士的符合站点。</div>', "<div class=\"city-card-caption\">找不到九巴、城巴或大嶼山巴士的符合站點。</div>");
+                cityLive('city-bus-live', 'offline', naviUiText('无结果', "無結果"));
                 return;
             }
             results.innerHTML = stops.map((stop) => `<button class="city-mini-row" data-nlb-stop="${stop.stopId}" data-nlb-route="${stop.routeId}"><span><strong>${cityEsc(stop.stopName_c)}</strong><small>大屿山巴士 · ${cityEsc(stop.routeName)}</small></span><span class="city-chip">查看 ETA →</span></button>`).join('');
             results.querySelectorAll('[data-nlb-stop]').forEach((button) => button.addEventListener('click', async () => {
-                button.querySelector('.city-chip').textContent = '读取中…';
+                button.querySelector('.city-chip').textContent = naviUiText('读取中…', "讀取中…");
                 const payload = await (await fetch('https://rt.data.gov.hk/v2/transport/nlb/stop.php?action=estimatedArrivals&routeId=' + button.dataset.nlbRoute + '&stopId=' + button.dataset.nlbStop + '&language=tc', { cache:'no-store' })).json();
-                const arrivals = (payload.estimatedArrivals || []).slice(0, 3).map((arrival) => cityBusEtaText(arrival.estimatedArrivalTime, '暂无班次'));
-                button.querySelector('.city-chip').textContent = arrivals.join(' · ') || '暂无班次';
+                const arrivals = (payload.estimatedArrivals || []).slice(0, 3).map((arrival) => cityBusEtaText(arrival.estimatedArrivalTime, naviUiText('暂无班次', "暫無班次")));
+                button.querySelector('.city-chip').textContent = arrivals.join(' · ') || naviUiText('暂无班次', "暫無班次");
             }));
-            cityLive('city-bus-live', 'online', '大屿山巴士');
+            cityLive('city-bus-live', 'online', naviUiText('大屿山巴士', "大嶼山巴士"));
         }
         async function citySearchBus() {
             const route = document.getElementById('city-bus-route').value.trim().toUpperCase();
             const stopQuery = document.getElementById('city-bus-stop').value.trim();
             const results = document.getElementById('city-bus-results');
-            if (!route) { results.innerHTML = '<div class="city-card-caption">请先输入九巴路线，例如 60X。</div>'; return; }
-            results.innerHTML = '<div class="city-card-caption">正在查询路线站点…</div>';
+            if (!route) { results.innerHTML = naviUiText('<div class="city-card-caption">请先输入九巴路线，例如 60X。</div>', "<div class=\"city-card-caption\">請先輸入九巴路線，例如 60X。</div>"); return; }
+            results.innerHTML = naviUiText('<div class="city-card-caption">正在查询路线站点…</div>', "<div class=\"city-card-caption\">正在查詢路線站點…</div>");
             try {
                 const [outbound, inbound] = await Promise.allSettled([
                     fetch('https://data.etabus.gov.hk/v1/transport/kmb/route-stop/' + encodeURIComponent(route) + '/outbound/1').then(r => r.json()),
@@ -2769,7 +2772,7 @@ function setBackgroundToCookie(value) {
                 results.querySelectorAll('[data-kmb-stop]').forEach((button) => button.addEventListener('click', () => cityLoadBusEta(button.dataset.kmbStop, button.dataset.kmbRoute, button, 'KMB')));
                 cityAppendCtb(route, stopQuery, results);
                 cityLive('city-bus-live', 'online', '已找到');
-            } catch (error) { results.innerHTML = '<div class="city-card-caption">巴士接口暂时无法连接，请稍后再试。</div>'; cityLive('city-bus-live', 'offline', '离线'); }
+            } catch (error) { results.innerHTML = naviUiText('<div class="city-card-caption">巴士接口暂时无法连接，请稍后再试。</div>', "<div class=\"city-card-caption\">巴士接口暫時無法連接，請稍後再試。</div>"); cityLive('city-bus-live', 'offline', naviUiText('离线', "離線")); }
         }
         async function cityAppendCtb(route, stopQuery, results) {
             try {
@@ -2782,13 +2785,13 @@ function setBackgroundToCookie(value) {
                 const matches = stops.filter((item) => item.info && (!stopQuery || item.info.name_tc?.includes(stopQuery) || item.info.name_en?.toUpperCase().includes(stopQuery.toUpperCase())));
                 if (!matches.length) return;
                 const section = document.createElement('div');
-                section.innerHTML = '<div class="city-card-caption" style="margin:12px 0 7px">城巴站点</div>' + matches.map((item) => `<button class="city-mini-row" data-ctb-stop="${item.stop}"><span><strong>${cityEsc(item.info.name_tc)}</strong><small>城巴 · ${cityEsc(item.info.name_en)}</small></span><span class="city-chip">查看 ETA →</span></button>`).join('');
+                section.innerHTML = naviUiText('<div class="city-card-caption" style="margin:12px 0 7px">城巴站点</div>', "<div class=\"city-card-caption\" style=\"margin:12px 0 7px\">城巴站點</div>") + matches.map((item) => `<button class="city-mini-row" data-ctb-stop="${item.stop}"><span><strong>${cityEsc(item.info.name_tc)}</strong><small>城巴 · ${cityEsc(item.info.name_en)}</small></span><span class="city-chip">查看 ETA →</span></button>`).join('');
                 results.appendChild(section);
                 section.querySelectorAll('[data-ctb-stop]').forEach((button) => button.addEventListener('click', () => cityLoadBusEta(button.dataset.ctbStop, route, button, 'CTB')));
             } catch (error) {}
         }
         async function cityLoadBusEta(stopId, route, button, operator = 'KMB') {
-            button.querySelector('.city-chip').textContent = '读取中…';
+            button.querySelector('.city-chip').textContent = naviUiText('读取中…', "讀取中…");
             try {
                 const etaUrl = operator === 'CTB'
                     ? 'https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/' + encodeURIComponent(stopId) + '/' + encodeURIComponent(route)
@@ -2796,14 +2799,14 @@ function setBackgroundToCookie(value) {
                 const response = await fetch(etaUrl, { cache:'no-store' });
                 const data = await response.json();
                 const etas = (data.data || []).filter((eta) => eta.eta || eta.rmk_tc).slice(0, 4);
-                button.querySelector('.city-chip').textContent = etas.length ? etas.map((eta) => cityBusEtaText(eta.eta, eta.rmk_tc)).join(' · ') : '暂无班次';
+                button.querySelector('.city-chip').textContent = etas.length ? etas.map((eta) => cityBusEtaText(eta.eta, eta.rmk_tc)).join(' · ') : naviUiText('暂无班次', "暫無班次");
                 cityLive('city-bus-live', 'online', '已更新');
-            } catch (error) { button.querySelector('.city-chip').textContent = '读取失败'; cityLive('city-bus-live', 'offline', '离线'); }
+            } catch (error) { button.querySelector('.city-chip').textContent = naviUiText('读取失败', "讀取失敗"); cityLive('city-bus-live', 'offline', naviUiText('离线', "離線")); }
         }
         async function cityFindNearbyBusDirect() {
             const results = document.getElementById('city-bus-results');
-            if (!navigator.geolocation) { results.innerHTML = '<div class="city-card-caption">当前浏览器不支持定位。</div>'; return; }
-            results.innerHTML = '<div class="city-card-caption">正在定位并读取附近站点的所有线路…</div>';
+            if (!navigator.geolocation) { results.innerHTML = naviUiText('<div class="city-card-caption">当前浏览器不支持定位。</div>', "<div class=\"city-card-caption\">當前瀏覽器不支持定位。</div>"); return; }
+            results.innerHTML = naviUiText('<div class="city-card-caption">正在定位并读取附近站点的所有线路…</div>', "<div class=\"city-card-caption\">正在定位並讀取附近站點的所有線路…</div>");
             navigator.geolocation.getCurrentPosition(async (position) => {
                 try {
                     const stops = await cityGetKmbStops(), { latitude, longitude } = position.coords;
@@ -2819,32 +2822,32 @@ function setBackgroundToCookie(value) {
                         const lines = Object.entries(grouped).slice(0, 8).map(([line, eta]) => `<div class="city-mini-row"><span><strong>${cityEsc(line)}</strong></span><span class="city-chip">${eta.join(' · ')}</span></div>`).join('');
                         return `<div><div class="city-card-caption" style="margin:12px 0 7px">${cityEsc(stop.name_tc.replace(/\s*\([A-Z]{2,}\d+\)\s*$/, ''))} · 约 ${(stop.distance * 1000).toFixed(0)} 米</div>${lines || '<div class="city-card-caption">暂无实时班次</div>'}</div>`;
                     }));
-                    results.innerHTML = cards.join('') || '<div class="city-card-caption">附近没有可显示的九巴站点。</div>';
-                    cityLive('city-bus-live', 'online', '附近线路');
+                    results.innerHTML = cards.join('') || naviUiText('<div class="city-card-caption">附近没有可显示的九巴站点。</div>', "<div class=\"city-card-caption\">附近沒有可顯示的九巴站點。</div>");
+                    cityLive('city-bus-live', 'online', naviUiText('附近线路', "附近線路"));
                 } catch (error) {
-                    results.innerHTML = '<div class="city-card-caption">附近站点或 ETA 暂时无法取得，请稍后再试。</div>';
-                    cityLive('city-bus-live', 'offline', '离线');
+                    results.innerHTML = naviUiText('<div class="city-card-caption">附近站点或 ETA 暂时无法取得，请稍后再试。</div>', "<div class=\"city-card-caption\">附近站點或 ETA 暫時無法取得，請稍後再試。</div>");
+                    cityLive('city-bus-live', 'offline', naviUiText('离线', "離線"));
                 }
-            }, () => { results.innerHTML = '<div class="city-card-caption">定位权限未开启，请允许定位后重试。</div>'; cityLive('city-bus-live', 'offline', '需定位'); }, { enableHighAccuracy:false, timeout:8000, maximumAge:300000 });
+            }, () => { results.innerHTML = naviUiText('<div class="city-card-caption">定位权限未开启，请允许定位后重试。</div>', "<div class=\"city-card-caption\">定位權限未開啓，請允許定位後重試。</div>"); cityLive('city-bus-live', 'offline', '需定位'); }, { enableHighAccuracy:false, timeout:8000, maximumAge:300000 });
         }
         async function cityFindNearbyBus() {
             const results = document.getElementById('city-bus-results');
-            if (!navigator.geolocation) { results.innerHTML = '<div class="city-card-caption">当前浏览器不支持定位，请输入路线和站点查询。</div>'; return; }
-            results.innerHTML = '<div class="city-card-caption">正在请求位置并寻找附近九巴站点…</div>';
+            if (!navigator.geolocation) { results.innerHTML = naviUiText('<div class="city-card-caption">当前浏览器不支持定位，请输入路线和站点查询。</div>', "<div class=\"city-card-caption\">當前瀏覽器不支持定位，請輸入路線和站點查詢。</div>"); return; }
+            results.innerHTML = naviUiText('<div class="city-card-caption">正在请求位置并寻找附近九巴站点…</div>', "<div class=\"city-card-caption\">正在請求位置並尋找附近九巴站點…</div>");
             navigator.geolocation.getCurrentPosition(async (position) => {
                 try {
                     const stops = await cityGetKmbStops(), { latitude, longitude } = position.coords;
                     const nearby = stops.map((stop) => ({ ...stop, distance: Math.hypot((Number(stop.lat) - latitude) * 111, (Number(stop.long) - longitude) * 102) })).sort((a, b) => a.distance - b.distance).slice(0, 6);
                     results.innerHTML = nearby.map((stop) => `<button class="city-mini-row" data-nearby-stop="${stop.stop}"><span><strong>${cityEsc(stop.name_tc.replace(/\s*\([A-Z]{2,}\d+\)\s*$/, ''))}</strong><small>约 ${(stop.distance * 1000).toFixed(0)} 米 · ${cityEsc(stop.name_en)}</small></span><span class="city-chip">先选路线</span></button>`).join('');
                     results.querySelectorAll('[data-nearby-stop]').forEach((button) => button.addEventListener('click', () => { document.getElementById('city-bus-stop').value = button.dataset.nearbyStop; document.getElementById('city-bus-route').focus(); }));
-                    cityLive('city-bus-live', 'online', '附近站点');
-                } catch (error) { results.innerHTML = '<div class="city-card-caption">附近站点暂时无法取得，请改用路线查询。</div>'; }
-            }, () => { results.innerHTML = '<div class="city-card-caption">定位权限未开启。请输入路线和站点查询，或在浏览器设置中允许定位。</div>'; cityLive('city-bus-live', 'offline', '需定位'); }, { enableHighAccuracy:false, timeout:8000, maximumAge:300000 });
+                    cityLive('city-bus-live', 'online', naviUiText('附近站点', "附近站點"));
+                } catch (error) { results.innerHTML = naviUiText('<div class="city-card-caption">附近站点暂时无法取得，请改用路线查询。</div>', "<div class=\"city-card-caption\">附近站點暫時無法取得，請改用路線查詢。</div>"); }
+            }, () => { results.innerHTML = naviUiText('<div class="city-card-caption">定位权限未开启。请输入路线和站点查询，或在浏览器设置中允许定位。</div>', "<div class=\"city-card-caption\">定位權限未開啓。請輸入路線和站點查詢，或在瀏覽器設置中允許定位。</div>"); cityLive('city-bus-live', 'offline', '需定位'); }, { enableHighAccuracy:false, timeout:8000, maximumAge:300000 });
         }
         async function cityLoadDefaultBusStop() {
             const results = document.getElementById('city-bus-results');
             const stopId = '29A62A8FE112766B';
-            results.innerHTML = '<div class="city-card-caption">正在读取红隧转车站的所有巴士线路…</div>';
+            results.innerHTML = naviUiText('<div class="city-card-caption">正在读取红隧转车站的所有巴士线路…</div>', "<div class=\"city-card-caption\">正在讀取紅隧轉車站的所有巴士線路…</div>");
             try {
                 const stop = (await cityGetKmbStops()).find((item) => item.stop === stopId);
                 const payload = await (await fetch('https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/' + stopId, { cache:'no-store' })).json();
@@ -2858,14 +2861,14 @@ function setBackgroundToCookie(value) {
                 results.innerHTML = `<div class="city-card-caption" style="margin:12px 0 7px">${cityEsc(stop?.name_tc || '豐力樓')} · 預設站點</div><div class="city-bus-line-list">${lines || '<div class="city-card-caption">目前沒有可顯示的即時班次。</div>'}</div>`;
                 cityLive('city-bus-live', 'online', '豐力樓');
             } catch (error) {
-                results.innerHTML = '<div class="city-card-caption">红隧转车站资料暂时无法取得，请稍后刷新。</div>';
-                cityLive('city-bus-live', 'offline', '离线');
+                results.innerHTML = naviUiText('<div class="city-card-caption">红隧转车站资料暂时无法取得，请稍后刷新。</div>', "<div class=\"city-card-caption\">紅隧轉車站資料暫時無法取得，請稍後刷新。</div>");
+                cityLive('city-bus-live', 'offline', naviUiText('离线', "離線"));
             }
         }
         cityFindNearbyBusDirect = function() {
             const results = document.getElementById('city-bus-results');
             if (!navigator.geolocation) { cityLoadDefaultBusStop(); return; }
-            results.innerHTML = '<div class="city-card-caption">正在定位附近站点…</div>';
+            results.innerHTML = naviUiText('<div class="city-card-caption">正在定位附近站点…</div>', "<div class=\"city-card-caption\">正在定位附近站點…</div>");
             navigator.geolocation.getCurrentPosition(
                 (position) => {
                     const { latitude, longitude } = position.coords;
@@ -2882,8 +2885,8 @@ function setBackgroundToCookie(value) {
                             const lines = Object.entries(grouped).map(([line, etas]) => `<div class="city-mini-row"><span><strong>${cityEsc(line)}</strong></span><span class="city-chip">${etas.join(' · ')}</span></div>`).join('');
                             return `<div><div class="city-card-caption" style="margin:12px 0 7px">${cityEsc(stop.name_tc)} · ${(stop.distance * 1000).toFixed(0)} 米</div><div class="city-bus-line-list">${lines || '<div class="city-card-caption">暂无实时班次。</div>'}</div></div>`;
                         }));
-                        results.innerHTML = cards.join('') || '<div class="city-card-caption">附近没有可显示的巴士站点。</div>';
-                        cityLive('city-bus-live', 'online', '附近站点');
+                        results.innerHTML = cards.join('') || naviUiText('<div class="city-card-caption">附近没有可显示的巴士站点。</div>', "<div class=\"city-card-caption\">附近沒有可顯示的巴士站點。</div>");
+                        cityLive('city-bus-live', 'online', naviUiText('附近站点', "附近站點"));
                     }).catch(() => cityLoadDefaultBusStop());
                 },
                 () => cityLoadDefaultBusStop(),
@@ -2902,8 +2905,8 @@ function setBackgroundToCookie(value) {
                 const rainMap = new Map((rainfall.hourlyRainfall || []).map((item) => [item.automaticWeatherStationID, item]));
                 const centralRain = rainMap.get('RF011') || (rainfall.hourlyRainfall || []).find((item) => item.automaticWeatherStation.includes('中环'));
                 const rainText = centralRain ? centralRain.value + ' mm' : '--';
-                document.getElementById('city-rain').textContent = rainText; document.getElementById('home-rainfall').textContent = '降雨量（中环参考站）：' + rainText; document.getElementById('city-rain-place').textContent = '雨量 · 中环参考站'; document.getElementById('city-rain-time').textContent = rainfall.obsTime ? new Date(rainfall.obsTime).toLocaleTimeString('zh-HK', { hour:'2-digit', minute:'2-digit' }) : '暂无时间'; document.getElementById('city-location').textContent = '默认使用中环雨量站；开启定位后会改用距离最近的参考雨量站。'; cityLive('city-air-live', 'online', '在线');
-            } catch (error) { cityLive('city-air-live', 'offline', '离线'); }
+                document.getElementById('city-rain').textContent = rainText; document.getElementById('home-rainfall').textContent = naviUiText('降雨量（中环参考站）：', "降雨量（中環參考站）：") + rainText; document.getElementById('city-rain-place').textContent = naviUiText('雨量 · 中环参考站', "雨量 · 中環參考站"); document.getElementById('city-rain-time').textContent = rainfall.obsTime ? new Date(rainfall.obsTime).toLocaleTimeString('zh-HK', { hour:'2-digit', minute:'2-digit' }) : naviUiText('暂无时间', "暫無時間"); document.getElementById('city-location').textContent = naviUiText('默认使用中环雨量站；开启定位后会改用距离最近的参考雨量站。', "默認使用中環雨量站；開啓定位後會改用距離最近的參考雨量站。"); cityLive('city-air-live', 'online', naviUiText('在线', "在線"));
+            } catch (error) { cityLive('city-air-live', 'offline', naviUiText('离线', "離線")); }
         }
         async function updateCityLocation() {
             if (!navigator.geolocation) return;
@@ -2914,16 +2917,16 @@ function setBackgroundToCookie(value) {
                     const rainfall = await (await fetch('https://data.weather.gov.hk/weatherAPI/opendata/hourlyRainfall.php?lang=tc&_=' + Date.now(), { cache:'no-store' })).json();
                     const rain = (rainfall.hourlyRainfall || []).find((item) => item.automaticWeatherStationID === station.id);
                     const rainText = rain ? rain.value + ' mm' : '--';
-                    document.getElementById('city-rain').textContent = rainText; document.getElementById('home-rainfall').textContent = '降雨量（' + station.name + '）：' + rainText; document.getElementById('city-rain-place').textContent = '最近雨量站 · ' + station.name; document.getElementById('city-location').textContent = '已使用当前位置选择最近雨量站。';
+                    document.getElementById('city-rain').textContent = rainText; document.getElementById('home-rainfall').textContent = '降雨量（' + station.name + '）：' + rainText; document.getElementById('city-rain-place').textContent = '最近雨量站 · ' + station.name; document.getElementById('city-location').textContent = naviUiText('已使用当前位置选择最近雨量站。', "已使用當前位置選擇最近雨量站。");
                 } catch (error) {}
-            }, () => { document.getElementById('city-location').textContent = '定位权限未开启，继续使用中环参考站。'; }, { enableHighAccuracy:false, timeout:8000, maximumAge:300000 });
+            }, () => { document.getElementById('city-location').textContent = naviUiText('定位权限未开启，继续使用中环参考站。', "定位權限未開啓，繼續使用中環參考站。"); }, { enableHighAccuracy:false, timeout:8000, maximumAge:300000 });
         }
         async function updateCityAed() {
             try {
                 const data = await (await fetch('https://www.ha.org.hk/opendata/aed/aedwtdata2-tc.json?_=' + Date.now(), { cache:'no-store' })).json();
                 const list = (data.waitTime || []).slice(0, 8);
-                document.getElementById('city-aed').innerHTML = list.map((hospital) => `<div class="city-mini-row"><span><strong>${cityEsc(hospital.hospName)}</strong><small>T3 中位数 <span class="aed-wait aed-wait-${window.naviWaitLevel(hospital.t3p50)}">${cityEsc(hospital.t3p50 || '--')}</span> · T45 中位数 <span class="aed-wait aed-wait-${window.naviWaitLevel(hospital.t45p50)}">${cityEsc(hospital.t45p50 || '--')}</span></small></span><span class="city-chip aed-wait aed-wait-${window.naviWaitLevel(hospital.t45p50)}">${cityEsc(hospital.t45p50 || '--')}</span></div>`).join('') || '<div class="city-card-caption">暂无急症室资料。</div>'; cityLive('city-aed-live', 'online', '在线');
-            } catch (error) { document.getElementById('city-aed').innerHTML = '<div class="city-card-caption">急症室资料暂时无法取得。</div>'; cityLive('city-aed-live', 'offline', '离线'); }
+                document.getElementById('city-aed').innerHTML = list.map((hospital) => `<div class="city-mini-row"><span><strong>${cityEsc(hospital.hospName)}</strong><small>T3 ${naviUiText('中位数','中位數')} <span class="aed-wait aed-wait-${window.naviWaitLevel(hospital.t3p50)}">${cityEsc(hospital.t3p50 || '--')}</span> · T45 ${naviUiText('中位数','中位數')} <span class="aed-wait aed-wait-${window.naviWaitLevel(hospital.t45p50)}">${cityEsc(hospital.t45p50 || '--')}</span></small></span><span class="city-chip aed-wait aed-wait-${window.naviWaitLevel(hospital.t45p50)}">${cityEsc(hospital.t45p50 || '--')}</span></div>`).join('') || naviUiText('<div class="city-card-caption">暂无急症室资料。</div>', "<div class=\"city-card-caption\">暫無急症室資料。</div>"); cityLive('city-aed-live', 'online', naviUiText('在线', "在線"));
+            } catch (error) { document.getElementById('city-aed').innerHTML = naviUiText('<div class="city-card-caption">急症室资料暂时无法取得。</div>', "<div class=\"city-card-caption\">急症室資料暫時無法取得。</div>"); cityLive('city-aed-live', 'offline', naviUiText('离线', "離線")); }
         }
         async function updateCityHolidaysLive() {
             try {
@@ -2934,18 +2937,18 @@ function setBackgroundToCookie(value) {
                     const raw = Array.isArray(event.dtstart) ? event.dtstart[0] : event.dtstart;
                     const date = String(raw || '').replace(/[^0-9]/g, '').slice(0, 8);
                     if (date.length !== 8 || Number(date.slice(0, 4)) !== year || Number(date.slice(4, 6)) !== month) return null;
-                    return { date: date.slice(4, 6) + '/' + date.slice(6, 8), name: event.summary || '公众假期' };
+                    return { date: date.slice(4, 6) + '/' + date.slice(6, 8), name: event.summary || naviUiText('公众假期', "公眾假期") };
                 }).filter(Boolean);
-                document.getElementById('city-holidays').innerHTML = holidays.length ? holidays.map((holiday) => `<div class="city-mini-row"><span><strong>${cityEsc(holiday.name)}</strong></span><span class="city-chip">${holiday.date}</span></div>`).join('') : '<div class="city-card-caption">本月没有公众假期。</div>';
-                cityLive('city-holiday-live', 'online', '在线');
+                document.getElementById('city-holidays').innerHTML = holidays.length ? holidays.map((holiday) => `<div class="city-mini-row"><span><strong>${cityEsc(holiday.name)}</strong></span><span class="city-chip">${holiday.date}</span></div>`).join('') : naviUiText('<div class="city-card-caption">本月没有公众假期。</div>', "<div class=\"city-card-caption\">本月沒有公眾假期。</div>");
+                cityLive('city-holiday-live', 'online', naviUiText('在线', "在線"));
             } catch (error) { updateCityHolidays(); }
         }
         async function updateCityHolidays() {
             try {
                 const text = await (await fetch('https://www.1823.gov.hk/common/ical/tc.ics?_=' + Date.now(), { cache:'no-store' })).text(), now = new Date(), year = now.getFullYear(), month = now.getMonth() + 1;
                 const blocks = text.split('BEGIN:VEVENT').slice(1).map((block) => { const dateMatch = block.match(/DTSTART(?:;VALUE=DATE)?:([0-9]{8})/), nameMatch = block.match(/SUMMARY:(.+)/); if (!dateMatch || !nameMatch) return null; const date = dateMatch[1]; if (Number(date.slice(0, 4)) !== year || Number(date.slice(4, 6)) !== month) return null; return { date:date.slice(4, 6) + '/' + date.slice(6, 8), name:nameMatch[1].trim() }; }).filter(Boolean);
-                document.getElementById('city-holidays').innerHTML = blocks.length ? blocks.map((holiday) => `<div class="city-mini-row"><span><strong>${cityEsc(holiday.name)}</strong></span><span class="city-chip">${holiday.date}</span></div>`).join('') : '<div class="city-card-caption">本月没有公众假期。</div>'; cityLive('city-holiday-live', 'online', '在线');
-            } catch (error) { document.getElementById('city-holidays').innerHTML = '<div class="city-card-caption">公众假期资料暂时无法取得。</div>'; cityLive('city-holiday-live', 'offline', '离线'); }
+                document.getElementById('city-holidays').innerHTML = blocks.length ? blocks.map((holiday) => `<div class="city-mini-row"><span><strong>${cityEsc(holiday.name)}</strong></span><span class="city-chip">${holiday.date}</span></div>`).join('') : naviUiText('<div class="city-card-caption">本月没有公众假期。</div>', "<div class=\"city-card-caption\">本月沒有公眾假期。</div>"); cityLive('city-holiday-live', 'online', naviUiText('在线', "在線"));
+            } catch (error) { document.getElementById('city-holidays').innerHTML = naviUiText('<div class="city-card-caption">公众假期资料暂时无法取得。</div>', "<div class=\"city-card-caption\">公眾假期資料暫時無法取得。</div>"); cityLive('city-holiday-live', 'offline', naviUiText('离线', "離線")); }
         }
         async function updateCityBoundary() {
             const wrap = document.getElementById('city-boundary');
@@ -2965,15 +2968,15 @@ function setBackgroundToCookie(value) {
                 const state = (code) => code === 99 ? 'no-data' : code === 4 ? 'busy' : code === 2 ? 'warn' : '';
                 const display = (value) => ({ 0:'暢順', 1:'輪候較短', 2:'輪候一般', 4:'輪候較長', 99:'開放 · 暫無輪候資料' }[value] || '狀態未明');
                 wrap.innerHTML = rows.map((row) => `<div class="city-boundary-row ${state(row.max)}"><div class="city-boundary-name">${cityEsc(row.name)}</div><div class="city-boundary-values"><span>居民 入 ${display(Number(row.resident.arrQueue) || 0)}</span><span>出 ${display(Number(row.resident.depQueue) || 0)}</span><span>访客 入 ${display(Number(row.visitor.arrQueue) || 0)}</span><span>出 ${display(Number(row.visitor.depQueue) || 0)}</span></div></div>`).join('');
-                cityLive('city-boundary-live', 'online', '在线');
+                cityLive('city-boundary-live', 'online', naviUiText('在线', "在線"));
             } catch (error) {
-                wrap.innerHTML = '<div class="city-card-caption">口岸轮候资料暂时无法取得，请稍后刷新。</div>';
-                cityLive('city-boundary-live', 'offline', '离线');
+                wrap.innerHTML = naviUiText('<div class="city-card-caption">口岸轮候资料暂时无法取得，请稍后刷新。</div>', "<div class=\"city-card-caption\">口岸輪候資料暫時無法取得，請稍後刷新。</div>");
+                cityLive('city-boundary-live', 'offline', naviUiText('离线', "離線"));
             }
         }
         document.getElementById('city-bus-search').addEventListener('click', citySearchBus);
         document.getElementById('city-bus-nearby').addEventListener('click', cityFindNearbyBusDirect);
-        document.getElementById('city-bus-nearby').textContent = '定位附近站点';
+        document.getElementById('city-bus-nearby').textContent = naviUiText('定位附近站点', "定位附近站點");
         document.getElementById('city-location-btn').addEventListener('click', updateCityLocation);
         document.getElementById('city-bus-route').addEventListener('keydown', (event) => { if (event.key === 'Enter') citySearchBus(); });
         document.getElementById('city-bus-stop').addEventListener('keydown', (event) => { if (event.key === 'Enter') citySearchBus(); });
@@ -2985,7 +2988,7 @@ function setBackgroundToCookie(value) {
             if (airCard && weatherDetails) {
                 const aqhiPanel = document.createElement('div');
                 aqhiPanel.id = 'home-aqhi-panel';
-                aqhiPanel.innerHTML = '<div style="font-size:.85rem; opacity:.9; border-top:1px solid rgba(128,128,128,.2); margin-top:10px; padding-top:10px;">空气质素 AQHI：<strong id="city-aqhi">--</strong> · <span id="city-aqhi-place">中环</span><div id="city-aqhi-risk" style="font-size:.75rem; opacity:.7; margin-top:3px;">读取中</div></div>';
+                aqhiPanel.innerHTML = naviUiText('<div style="font-size:.85rem; opacity:.9; border-top:1px solid rgba(128,128,128,.2); margin-top:10px; padding-top:10px;">空气质素 AQHI：<strong id="city-aqhi">--</strong> · <span id="city-aqhi-place">中环</span><div id="city-aqhi-risk" style="font-size:.75rem; opacity:.7; margin-top:3px;">读取中</div></div>', "<div style=\"font-size:.85rem; opacity:.9; border-top:1px solid rgba(128,128,128,.2); margin-top:10px; padding-top:10px;\">空氣質素 AQHI：<strong id=\"city-aqhi\">--</strong> · <span id=\"city-aqhi-place\">中環</span><div id=\"city-aqhi-risk\" style=\"font-size:.75rem; opacity:.7; margin-top:3px;\">讀取中</div></div>");
                 weatherDetails.appendChild(aqhiPanel);
                 airCard.remove();
             }
@@ -3053,13 +3056,13 @@ function setBackgroundToCookie(value) {
                 document.getElementById('city-chf').textContent = 'HK$1 = CHF ' + chf;
                 document.getElementById('city-usd').textContent = 'US$1 = HK$' + usd;
                 const updated = fx.time_last_update_utc || fx.time_last_update_unix;
-                document.getElementById('city-fx-note').textContent = '更新 ' + (updated ? new Date(typeof updated === 'number' ? updated * 1000 : updated).toLocaleDateString('zh-HK') : '实时');
+                document.getElementById('city-fx-note').textContent = '更新 ' + (updated ? new Date(typeof updated === 'number' ? updated * 1000 : updated).toLocaleDateString('zh-HK') : naviUiText('实时', "實時"));
                 const usdNote = document.getElementById('city-usd-note');
                 if (usdNote) usdNote.textContent = 'HK$1 = US$' + (fx.rates?.USD ? fx.rates.USD.toFixed(4) : '--');
             } catch (error) {
                 document.getElementById('city-fx').textContent = 'HK$1 = ¥--';
                 document.getElementById('city-usd').textContent = 'US$1 = HK$--';
-                document.getElementById('city-fx-note').textContent = '汇率资料暂不可用';
+                document.getElementById('city-fx-note').textContent = naviUiText('汇率资料暂不可用', "匯率資料暫不可用");
             }
             try {
                 const data = await (await fetch('https://query2.finance.yahoo.com/v8/finance/chart/%5EHSI?interval=1d&range=1d&_=' + Date.now(), { cache:'no-store' })).json();
@@ -3164,10 +3167,10 @@ function setBackgroundToCookie(value) {
                     if (meter && card.data) meter.style.width = Math.min(100, Math.max(8, card.data.time * 2.3)) + '%';
                 });
                 const updated = document.getElementById('city-journey-updated');
-                if (updated) updated.textContent = '更新于 ' + new Date().toLocaleTimeString('zh-HK', { hour:'2-digit', minute:'2-digit', hour12:false });
-                cityLive('city-traffic-live', 'online', '在线');
+                if (updated) updated.textContent = naviUiText('更新于 ', "更新於 ") + new Date().toLocaleTimeString('zh-HK', { hour:'2-digit', minute:'2-digit', hour12:false });
+                cityLive('city-traffic-live', 'online', naviUiText('在线', "在線"));
             } catch (error) {
-                cityLive('city-traffic-live', 'offline', '离线');
+                cityLive('city-traffic-live', 'offline', naviUiText('离线', "離線"));
             }
         };
         updateCityJourneys = async function() {
@@ -3218,13 +3221,13 @@ function setBackgroundToCookie(value) {
                     return `<div class="city-journey-card ${stateClass}"><div class="city-journey-top"><div><div class="city-journey-name">${cityEsc(definition.name)}</div><div class="city-journey-direction">${cityEsc(definition.direction)}</div></div><span class="city-journey-status">${statusLabel(row)}</span></div><div class="city-journey-value ${stateClass}">${row ? row.time : '--'} <small>${row ? (lang === 'sc' ? '分钟' : '分鐘') : ''}</small></div></div>`;
                 }).join('');
                 const updated = document.getElementById('city-journey-updated');
-                if (updated) updated.textContent = '更新于 ' + new Date().toLocaleTimeString('zh-HK', { hour:'2-digit', minute:'2-digit', hour12:false });
-                cityLive('city-traffic-live', 'online', '在线');
-                cityLive('city-journey-live', 'online', '实时');
+                if (updated) updated.textContent = naviUiText('更新于 ', "更新於 ") + new Date().toLocaleTimeString('zh-HK', { hour:'2-digit', minute:'2-digit', hour12:false });
+                cityLive('city-traffic-live', 'online', naviUiText('在线', "在線"));
+                cityLive('city-journey-live', 'online', naviUiText('实时', "實時"));
                 document.dispatchEvent(new CustomEvent('city-feed-source-update',{detail:{kind:'traffic',success:true}}));
             } catch (error) {
-                grid.innerHTML = '<div class="city-card-caption">行车时间暂时无法取得，请稍后刷新。</div>';
-                cityLive('city-traffic-live', 'offline', '离线');
+                grid.innerHTML = naviUiText('<div class="city-card-caption">行车时间暂时无法取得，请稍后刷新。</div>', "<div class=\"city-card-caption\">行車時間暫時無法取得，請稍後刷新。</div>");
+                cityLive('city-traffic-live', 'offline', naviUiText('离线', "離線"));
                 cityLive('city-journey-live', 'offline', '不可用');
                 document.dispatchEvent(new CustomEvent('city-feed-source-update',{detail:{kind:'traffic',success:false}}));
             }
@@ -3244,14 +3247,14 @@ function setBackgroundToCookie(value) {
                 if (central && aqhiEl) {
                     aqhiEl.textContent = central.aqhi ?? '--';
                     aqhiEl.className = aqhiValue >= 10 ? 'city-aqhi-very-high' : aqhiValue >= 7 ? 'city-aqhi-high' : aqhiValue >= 4 ? 'city-aqhi-moderate' : 'city-aqhi-low';
-                    document.getElementById('city-aqhi-place').textContent = 'AQHI · ' + (central.station || '中环');
+                    document.getElementById('city-aqhi-place').textContent = 'AQHI · ' + (central.station || naviUiText('中环', "中環"));
                     document.getElementById('city-aqhi-risk').textContent = central.health_risk || (aqhiValue >= 10 ? '甚高健康风险' : aqhiValue >= 7 ? '高健康风险' : aqhiValue >= 4 ? '中等健康风险' : '低健康风险');
                 }
                 const rain = weather.rainfall?.data?.find((item) => item.place === '油尖旺') || weather.rainfall?.data?.[0];
                 const rainText = rain ? `${rain.max} ${rain.unit || 'mm'}` : '--';
                 document.getElementById('city-rain').textContent = rainText;
                 document.getElementById('city-rain-place').textContent = '雨量 · ' + (rain?.place || '油尖旺');
-                document.getElementById('city-rain-time').textContent = weather.updateTime ? new Date(weather.updateTime).toLocaleTimeString('zh-HK', { hour:'2-digit', minute:'2-digit' }) : '暂无观测时间';
+                document.getElementById('city-rain-time').textContent = weather.updateTime ? new Date(weather.updateTime).toLocaleTimeString('zh-HK', { hour:'2-digit', minute:'2-digit' }) : naviUiText('暂无观测时间', "暫無觀測時間");
                 document.getElementById('home-rainfall').textContent = '降雨量（' + (rain?.place || '油尖旺') + '）：' + rainText;
                 cityAddRainStationPicker();
                 const icon = document.getElementById('weather-icon-img');
@@ -3260,26 +3263,26 @@ function setBackgroundToCookie(value) {
                 const humidity = weather.humidity?.data?.[0];
                 document.getElementById('curr-temp').textContent = temperature?.value ?? '--';
                 document.getElementById('curr-hum').textContent = humidity?.value ?? '--';
-                cityLive('city-air-live', 'online', '在线');
+                cityLive('city-air-live', 'online', naviUiText('在线', "在線"));
             } catch (error) {
                 document.getElementById('city-rain').textContent = '--';
-                document.getElementById('city-rain-time').textContent = '资料暂不可用';
-                document.getElementById('home-rainfall').textContent = '降雨量：资料暂不可用';
+                document.getElementById('city-rain-time').textContent = naviUiText('资料暂不可用', "資料暫不可用");
+                document.getElementById('home-rainfall').textContent = naviUiText('降雨量：资料暂不可用', "降雨量：資料暫不可用");
                 cityAddRainStationPicker();
-                cityLive('city-air-live', 'offline', '离线');
+                cityLive('city-air-live', 'offline', naviUiText('离线', "離線"));
             }
         };
         function cityAddRefreshButtons() {
             const actions = [
-                ['.city-dashboard-grid article:nth-child(1)', updateCityJourneys, '刷新行车时间'],
-                ['.city-dashboard-grid article:nth-child(2)', updateCityRails, '刷新港铁状态'],
-                ['.city-dashboard-grid article:nth-child(3)', updateCityJourneys, '刷新行车时间'],
+                ['.city-dashboard-grid article:nth-child(1)', updateCityJourneys, naviUiText('刷新行车时间', "刷新行車時間")],
+                ['.city-dashboard-grid article:nth-child(2)', updateCityRails, naviUiText('刷新港铁状态', "刷新港鐵狀態")],
+                ['.city-dashboard-grid article:nth-child(3)', updateCityJourneys, naviUiText('刷新行车时间', "刷新行車時間")],
                 ['.city-dashboard-grid article:nth-child(4)', updateCityNews, '刷新交通消息'],
                 ['.city-dashboard-grid article:nth-child(5)', cityFindNearbyBusDirect, '刷新巴士到站'],
-                ['.city-dashboard-grid article:nth-child(6)', updateCityAir, '刷新空气与降雨'],
-                ['.city-dashboard-grid article:nth-child(7)', updateCityAed, '刷新急症室等候时间'],
-                ['.city-dashboard-grid article:nth-child(8)', updateCityHolidaysLive, '刷新公众假期'],
-                ['.city-dashboard-grid article:nth-child(9)', updateCityBoundary, '刷新口岸轮候时间']
+                ['.city-dashboard-grid article:nth-child(6)', updateCityAir, naviUiText('刷新空气与降雨', "刷新空氣與降雨")],
+                ['.city-dashboard-grid article:nth-child(7)', updateCityAed, naviUiText('刷新急症室等候时间', "刷新急症室等候時間")],
+                ['.city-dashboard-grid article:nth-child(8)', updateCityHolidaysLive, naviUiText('刷新公众假期', "刷新公眾假期")],
+                ['.city-dashboard-grid article:nth-child(9)', updateCityBoundary, naviUiText('刷新口岸轮候时间', "刷新口岸輪候時間")]
             ];
             actions.forEach(([selector, action, label]) => {
                 const head = document.querySelector(selector + ' .city-card-head');
@@ -3304,10 +3307,10 @@ function setBackgroundToCookie(value) {
                 const rainText = rain ? rain.value + ' ' + (rain.unit || 'mm') : '--';
                 document.getElementById('city-rain').textContent = rainText;
                 document.getElementById('city-rain-place').textContent = '雨量 · ' + (station?.name || stationId);
-                document.getElementById('city-rain-time').textContent = rainfall.obsTime ? new Date(rainfall.obsTime).toLocaleTimeString('zh-HK', { hour:'2-digit', minute:'2-digit' }) : '暂无观测时间';
+                document.getElementById('city-rain-time').textContent = rainfall.obsTime ? new Date(rainfall.obsTime).toLocaleTimeString('zh-HK', { hour:'2-digit', minute:'2-digit' }) : naviUiText('暂无观测时间', "暫無觀測時間");
                 document.getElementById('home-rainfall').childNodes[0].textContent = '降雨量（' + (station?.name || stationId) + '）：' + rainText + ' ';
             } catch (error) {
-                document.getElementById('city-rain-time').textContent = '资料暂不可用';
+                document.getElementById('city-rain-time').textContent = naviUiText('资料暂不可用', "資料暫不可用");
             }
         }
         function cityAddRainStationPicker() {
@@ -3316,11 +3319,11 @@ function setBackgroundToCookie(value) {
             const button = document.createElement('mdui-button-icon');
             button.className = 'rain-station-picker';
             button.setAttribute('icon', 'edit_location');
-            button.setAttribute('title', '选择雨量监测点');
-            button.setAttribute('aria-label', '选择雨量监测点');
+            button.setAttribute('title', naviUiText('选择雨量监测点', "選擇雨量監測點"));
+            button.setAttribute('aria-label', naviUiText('选择雨量监测点', "選擇雨量監測點"));
             const select = document.createElement('select');
             select.className = 'rain-station-select';
-            select.setAttribute('aria-label', '雨量监测点');
+            select.setAttribute('aria-label', naviUiText('雨量监测点', "雨量監測點"));
             select.innerHTML = cityRainStations.map((station) => `<option value="${station.id}">${cityEsc(station.name)}</option>`).join('');
             select.value = 'RF023';
             select.hidden = true;
@@ -3344,9 +3347,9 @@ function setBackgroundToCookie(value) {
                     const humidity = weather.humidity?.data?.[0];
                     document.getElementById('curr-temp').textContent = temperature?.value ?? '--';
                     document.getElementById('curr-hum').textContent = humidity?.value ?? '--';
-                    document.getElementById('city-location').textContent = '附近气象站：' + (temperature?.place || nearest[0]) + '；湿度采用香港天文台观测。';
-                } catch (error) { document.getElementById('city-location').textContent = '附近天气资料暂不可用。'; }
-            }, () => { document.getElementById('city-location').textContent = '定位权限未开启，继续显示香港天文台观测。'; });
+                    document.getElementById('city-location').textContent = naviUiText('附近气象站：', "附近氣象站：") + (temperature?.place || nearest[0]) + naviUiText('；湿度采用香港天文台观测。', "；濕度採用香港天文台觀測。");
+                } catch (error) { document.getElementById('city-location').textContent = naviUiText('附近天气资料暂不可用。', "附近天氣資料暫不可用。"); }
+            }, () => { document.getElementById('city-location').textContent = naviUiText('定位权限未开启，继续显示香港天文台观测。', "定位權限未開啓，繼續顯示香港天文台觀測。"); });
         };
         updateCityFinance = async function() {
             try {
@@ -3356,9 +3359,9 @@ function setBackgroundToCookie(value) {
                 document.getElementById('city-jpy').textContent = 'HK$1 = ¥' + rate('JPY', 2);
                 document.getElementById('city-chf').textContent = 'HK$1 = CHF ' + rate('CHF', 4);
                 document.getElementById('city-usd').textContent = 'US$1 = HK$' + (fx.rates?.USD ? (1 / fx.rates.USD).toFixed(4) : '--');
-                document.getElementById('city-fx-note').textContent = '更新 ' + (fx.time_last_update_utc || '实时');
+                document.getElementById('city-fx-note').textContent = '更新 ' + (fx.time_last_update_utc || naviUiText('实时', "實時"));
             } catch (error) {
-                ['city-fx','city-jpy','city-chf','city-usd'].forEach((id) => { const element = document.getElementById(id); if (element) element.textContent = '资料暂不可用'; });
+                ['city-fx','city-jpy','city-chf','city-usd'].forEach((id) => { const element = document.getElementById(id); if (element) element.textContent = naviUiText('资料暂不可用', "資料暫不可用"); });
             }
             try {
                 const payload = await cityProxyJson('https://query2.finance.yahoo.com/v8/finance/chart/%5EHSI?interval=1d&range=5d&includePrePost=false&_=' + Date.now());
@@ -3372,8 +3375,8 @@ function setBackgroundToCookie(value) {
                 hsi.style.color = change >= 0 ? '#65d4be' : '#f27f76';
                 document.getElementById('city-hsi-note').textContent = '前收市 ' + Number(meta.chartPreviousClose || 0).toLocaleString('en-HK', { maximumFractionDigits:2 });
             } catch (error) {
-                document.getElementById('city-hsi').textContent = '恒生指数暂不可用';
-                document.getElementById('city-hsi-note').textContent = '请稍后刷新';
+                document.getElementById('city-hsi').textContent = naviUiText('恒生指数暂不可用', "恒生指數暫不可用");
+                document.getElementById('city-hsi-note').textContent = naviUiText('请稍后刷新', "請稍後刷新");
             }
         };
         updateCityBoundary = async function() {
@@ -3405,10 +3408,10 @@ function setBackgroundToCookie(value) {
                     const rowClass = max === 2 ? 'busy' : max === 1 ? 'warn' : max === 4 || max === 99 ? 'no-data' : '';
                     return `<div class="city-boundary-row ${rowClass}"><div class="city-boundary-name">${cityEsc(name)}</div><div class="city-boundary-values">${markup('居民 入境：', r.arrQueue, 'resident')}${markup('居民 出境：', r.depQueue, 'resident')}${markup('訪客 入境：', v.arrQueue, 'visitor')}${markup('訪客 出境：', v.depQueue, 'visitor')}</div></div>`;
                 }).join('');
-                cityLive('city-boundary-live', 'online', '在线');
+                cityLive('city-boundary-live', 'online', naviUiText('在线', "在線"));
             } catch (error) {
-                wrap.innerHTML = '<div class="city-card-caption">口岸轮候资料暂时无法取得，请稍后刷新。</div>';
-                cityLive('city-boundary-live', 'offline', '离线');
+                wrap.innerHTML = naviUiText('<div class="city-card-caption">口岸轮候资料暂时无法取得，请稍后刷新。</div>', "<div class=\"city-card-caption\">口岸輪候資料暫時無法取得，請稍後刷新。</div>");
+                cityLive('city-boundary-live', 'offline', naviUiText('离线', "離線"));
             }
         };
         /* Final HKO weather implementation: rhrread is the single source for
@@ -3669,7 +3672,7 @@ function setBackgroundToCookie(value) {
         async function cityLoadStopAllEta(stopId) {
             const results = document.getElementById('city-bus-results');
             if (!results) return;
-            results.innerHTML = '<div class="city-card-caption">正在读取该站所有路线到站时间…</div>';
+            results.innerHTML = naviUiText('<div class="city-card-caption">正在读取该站所有路线到站时间…</div>', "<div class=\"city-card-caption\">正在讀取該站所有路線到站時間…</div>");
             try {
                 const stops = await cityGetKmbStopsFinal();
                 const stop = stops.find((item) => item.stop === stopId);
@@ -3681,11 +3684,11 @@ function setBackgroundToCookie(value) {
                     if (grouped[key].length < 3) grouped[key].push(cityBusEtaText(eta.eta, eta.rmk_tc || eta.rmk_sc || eta.rmk_en));
                 });
                 const lines = Object.entries(grouped).map(([line, etas]) => `<div class="city-mini-row"><span><strong>${cityEsc(line)}</strong></span><span class="city-chip">${cityEsc(etas.join(' · '))}</span></div>`).join('');
-                results.innerHTML = `<div class="city-card-caption" style="margin:12px 0 7px">${cityEsc(stop?.name_tc || stop?.name_sc || stopId)} · 九巴站点</div><div class="city-bus-line-list">${lines || '<div class="city-card-caption">目前没有可显示的即时班次。</div>'}</div>`;
+                results.innerHTML = `<div class="city-card-caption" style="margin:12px 0 7px">${cityEsc(stop?.name_tc || stop?.name_sc || stopId)} · ${naviUiText('九巴站点','九巴站點')}</div><div class="city-bus-line-list">${lines || naviUiText('<div class="city-card-caption">目前没有可显示的即时班次。</div>', '<div class="city-card-caption">目前沒有可顯示的即時班次。</div>')}</div>`;
                 cityLive('city-bus-live', 'online', '已更新');
             } catch (error) {
-                results.innerHTML = '<div class="city-card-caption">该站到站资料暂时无法取得。</div>';
-                cityLive('city-bus-live', 'offline', '离线');
+                results.innerHTML = naviUiText('<div class="city-card-caption">该站到站资料暂时无法取得。</div>', "<div class=\"city-card-caption\">該站到站資料暫時無法取得。</div>");
+                cityLive('city-bus-live', 'offline', naviUiText('离线', "離線"));
             }
         }
         const citySearchBusLegacy = citySearchBus;
@@ -3811,6 +3814,7 @@ function setBackgroundToCookie(value) {
             if (search) search.textContent = cityLanguageStrings[lang].busQuery;
             if (nearby) nearby.textContent = cityLanguageStrings[lang].busNearby;
             localStorage.setItem('navi_language', lang);
+            window.naviRenderUiLabels?.();
         }
         function cityInitLanguage() {
             const button = document.getElementById('language-toggle-btn');
@@ -3819,11 +3823,11 @@ function setBackgroundToCookie(value) {
             const browserLanguage = navigator.language || '';
             const initial = saved || (/zh-(CN|SG|MY)/i.test(browserLanguage) ? 'sc' : 'tc');
             cityApplyLanguage(initial);
-            button.title = initial === 'sc' ? '切换繁体中文' : '切换简体中文';
+            button.title = initial === 'sc' ? '切换繁体中文' : '切換簡體中文';
             button.addEventListener('click', () => {
                 const next = (localStorage.getItem('navi_language') || initial) === 'sc' ? 'tc' : 'sc';
                 cityApplyLanguage(next);
-                button.title = next === 'sc' ? '切换繁体中文' : '切换简体中文';
+                button.title = next === 'sc' ? '切换繁体中文' : '切換簡體中文';
             });
         }
         const cityLocalizedText = {
@@ -3888,6 +3892,7 @@ function setBackgroundToCookie(value) {
                     fetch('https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warningInfo&lang=' + hkoLang + '&_=' + Date.now(), { cache:'no-store' }).then((response) => response.json()),
                     fetch('https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=swt&lang=' + hkoLang + '&_=' + Date.now(), { cache:'no-store' }).then((response) => response.json())
                 ]);
+                if (lang !== cityCurrentLanguage()) return;
                 if (weatherInfo) weatherInfo.innerHTML = formatWeatherData(forecast);
                 if (warning) warning.innerHTML = formatWarningData(warningData);
                 if (special) special.innerHTML = formatSpecialWeatherData(specialData);
@@ -4019,13 +4024,15 @@ function setBackgroundToCookie(value) {
         cityApplyLanguage = function(language) {
             cityApplyLanguageBase(language);
             cityApplyFixedLanguage(language === 'sc' ? 'sc' : 'tc');
+            const stamp = document.getElementById('update-time');
+            if (stamp) stamp.textContent = stamp.textContent.replace(/^(?:更新时间|更新時間)/, naviUiText('更新时间','更新時間'));
             cityRefreshLocalizedHko();
             updateCityNews();
         };
         async function cityLoadCtbStopAllEta(stopId) {
             const results = document.getElementById('city-bus-results');
             if (!results) return;
-            results.innerHTML = '<div class="city-card-caption">正在读取城巴站点所有路线到站时间…</div>';
+            results.innerHTML = naviUiText('<div class="city-card-caption">正在读取城巴站点所有路线到站时间…</div>', "<div class=\"city-card-caption\">正在讀取城巴站點所有路線到站時間…</div>");
             try {
                 const stop = (await fetch('data/ctb-stops.json', { cache:'no-store' }).then((response) => response.json())).data.find((item) => item.stop === stopId);
                 const routeData = await (await fetch('https://rt.data.gov.hk/v1.1/transport/batch/stop-route/CTB/' + encodeURIComponent(stopId), { cache:'no-store' })).json();
@@ -4047,7 +4054,7 @@ function setBackgroundToCookie(value) {
         async function cityLoadGmbStopAllEta(stopId) {
             const results = document.getElementById('city-bus-results');
             if (!results) return;
-            results.innerHTML = '<div class="city-card-caption">正在读取专线小巴站点所有路线到站时间…</div>';
+            results.innerHTML = naviUiText('<div class="city-card-caption">正在读取专线小巴站点所有路线到站时间…</div>', "<div class=\"city-card-caption\">正在讀取專線小巴站點所有路線到站時間…</div>");
             try {
                 const stopRoutes = await fetch('https://data.etagmb.gov.hk/stop-route/' + encodeURIComponent(stopId), { cache:'no-store' }).then((response) => response.json());
                 const routes = [...new Map((stopRoutes.data || []).map((item) => [item.route_id, item])).values()];
@@ -4646,7 +4653,7 @@ function setBackgroundToCookie(value) {
         const cityLoadGmbStopAllEtaFinal = async function(stopId, stopName = stopId) {
             const results = document.getElementById('city-bus-results');
             if (!results) return;
-            results.innerHTML = '<div class="city-card-caption">正在读取专线小巴到站时间…</div>';
+            results.innerHTML = naviUiText('<div class="city-card-caption">正在读取专线小巴到站时间…</div>', "<div class=\"city-card-caption\">正在讀取專線小巴到站時間…</div>");
             try {
                 const [routesPayload, etaPayload] = await Promise.all([
                     fetch(`https://data.etagmb.gov.hk/stop-route/${encodeURIComponent(stopId)}`, { cache:'no-store' }).then((response) => response.json()),
@@ -4677,7 +4684,7 @@ function setBackgroundToCookie(value) {
         const cityLoadNlbStopAllEtaFinal = async function(stop) {
             const results = document.getElementById('city-bus-results');
             if (!results) return;
-            results.innerHTML = '<div class="city-card-caption">正在读取大嶼山巴士到站时间…</div>';
+            results.innerHTML = naviUiText('<div class="city-card-caption">正在读取大嶼山巴士到站时间…</div>', "<div class=\"city-card-caption\">正在讀取大嶼山巴士到站時間…</div>");
             try {
                 const routeIds = stop.routeIds || [stop.routeId];
                 const rows = (await Promise.all(routeIds.map(async (routeId) => {
@@ -4790,9 +4797,9 @@ function setBackgroundToCookie(value) {
         setInterval(()=>window.naviWidgets.run('traffic',updateCityNews), 60000);
         setTimeout(() => {
             const journeyGrid = document.getElementById('city-journey-grid');
-            if (journeyGrid && journeyGrid.textContent.includes('读取')) window.naviWidgets.run('journeys',updateCityJourneys);
+            if (journeyGrid && journeyGrid.textContent.match(/讀取|读取/)) window.naviWidgets.run('journeys',updateCityJourneys);
             const rain = document.getElementById('city-rain');
-            if (rain && rain.textContent.includes('读取')) window.naviWidgets.run('weather',updateCityAir);
+            if (rain && rain.textContent.match(/讀取|读取/)) window.naviWidgets.run('weather',updateCityAir);
         }, 1500);
         setInterval(updateCityDashboard, 120000);
     </script>
@@ -4835,7 +4842,7 @@ function setBackgroundToCookie(value) {
         })();
     </script>
     <script src="js/app-info.js?v=account-copy-v4"></script>
-    <script src="js/settings.js?v=widgets-folded-v5"></script>
+    <script src="js/settings.js?v=locale-v6"></script>
     <script type="module" src="js/camera-background.js?v=source-priority-v11"></script>
     <script type="module" src="js/sync.js?v=road-sign-v23"></script>
     <script type="module" src="js/transfer.js?v=transfer-v3"></script>
