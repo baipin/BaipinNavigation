@@ -17,5 +17,5 @@ try{
 const main=readFileSync(new URL('../index.html',import.meta.url),'utf8'),page=readFileSync(new URL('../airport-flights.html',import.meta.url),'utf8');
 for(const html of [main,page]){assert.match(html,/airport-board\.js/);assert.match(html,/airport-flights\.css/);}
 assert.match(main,/href="\/airport-flights\.html"/);assert.match(page,/airport-page\.js/);
-const shared=readFileSync(new URL('../js/airport-board.js',import.meta.url),'utf8');assert.match(shared,/city-flight-day/);assert.match(shared,/city-flight-close/);assert.match(shared,/finally\{busy=false;\}/);
+const shared=readFileSync(new URL('../js/airport-board.js',import.meta.url),'utf8');assert.match(shared,/city-flight-day/);assert.doesNotMatch(shared,/city-flight-close/);assert.match(shared,/finally\{busy=false;\}/);
 console.log('PASS: 20:00 HK boundary, year rollover, tomorrow departures, four upstream calls, partial tomorrow failure and shared page/dialog assets.');

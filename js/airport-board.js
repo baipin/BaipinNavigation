@@ -31,7 +31,7 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
         },{threshold:0,rootMargin:'24px'});
         const cityObserveFlightRows=()=>{
             cityFlightRowObserver.disconnect();cityFlightVisibleRows.clear();
-            document.querySelectorAll('#city-flights [data-flight-time],#city-flights-dialog [data-flight-time]').forEach(row=>{row.classList.remove('flight-row-visible');cityFlightRowObserver.observe(row);});
+            document.querySelectorAll('#city-flights [data-flight-time]').forEach(row=>{row.classList.remove('flight-row-visible');cityFlightRowObserver.observe(row);});
         };
         const cityMeasureFlightMarquees=()=>{
             if(cityFlightMeasureFrame)return;
@@ -40,7 +40,6 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
                 const reads=[];
                 for(const row of cityFlightVisibleRows){
                     if(!row.isConnected)continue;
-                    if(cityFlightDialog.open&&cityFlightCard.contains(row))continue;
                     for(const cell of row.querySelectorAll('.city-flight-codes.is-marquee,.city-flight-scroll')){
                         const group=cell.querySelector('.city-flight-code-group');if(!group)continue;
                         reads.push({cell,width:group.getBoundingClientRect().width,available:cell.clientWidth});
@@ -52,43 +51,6 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
                 }
             });
         };
-        const cityFlightCard=document.getElementById('city-flights');
-        const cityFlightExpand=document.getElementById('city-flights-expand');
-        const cityFlightDialog=document.createElement('mdui-dialog');
-        cityFlightDialog.id='city-flights-dialog';cityFlightDialog.setAttribute('close-on-overlay-click','');cityFlightDialog.setAttribute('close-on-esc','');
-        const cityFlightDialogCard=document.createElement('article');cityFlightDialogCard.className='city-card city-flight-dialog-card';cityFlightDialog.append(cityFlightDialogCard);document.body.append(cityFlightDialog);
-        function cityFlightExpandLabel(){
-            const sc=cityCurrentLanguage()==='sc';
-            cityFlightExpand.setAttribute('aria-expanded',String(cityFlightDialog.open));
-            cityFlightDialog.setAttribute('aria-label',sc?'香港机场航班':'香港機場航班');
-        }
-        let cityFlightDataRevision=0,cityFlightDialogRevision=-1;
-        function citySyncExpandedFlights(){
-            if(!cityFlightDialog.open||cityFlightDialogRevision===cityFlightDataRevision)return;
-            cityFlightDialogRevision=cityFlightDataRevision;
-            const positions=[...cityFlightDialogCard.querySelectorAll('.city-flight-list')].map(list=>list.scrollTop);
-            const fragment=document.createDocumentFragment();
-            for(const child of cityFlightCard.children)fragment.append(child.cloneNode(true));
-            cityFlightDialogCard.replaceChildren(fragment);
-            cityFlightDialogCard.querySelectorAll('[id]').forEach(node=>{node.dataset.flightControl=node.id;node.removeAttribute('id');});
-            const close=cityFlightDialogCard.querySelector('[data-flight-control="city-flights-expand"]');
-            close.classList.add('city-flight-close');close.icon='close';close.setAttribute('aria-label',cityCurrentLanguage()==='sc'?'关闭航班表':'關閉航班表');close.title=close.getAttribute('aria-label');
-            cityFlightDialogCard.querySelectorAll('.city-flight-list').forEach((list,i)=>{list.scrollTop=positions[i]??cityFlightCard.querySelectorAll('.city-flight-list')[i]?.scrollTop??0;});
-            cityObserveFlightRows();
-        }
-        cityFlightExpand.addEventListener('click',()=>{cityFlightDialog.open=true;cityFlightCard.classList.add('flight-board-paused');citySyncExpandedFlights();cityFlightExpandLabel();});
-        cityFlightDialogCard.addEventListener('click',event=>{
-            const control=event.target.closest('[data-flight-control]');
-            if(control?.dataset.flightControl==='city-flights-expand')cityFlightDialog.open=false;
-            if(control?.dataset.flightControl==='city-flights-refresh')document.getElementById('city-flights-refresh').click();
-        });
-        cityFlightDialog.addEventListener('closed',()=>{cityFlightCard.classList.remove('flight-board-paused');cityFlightVisibleRows.forEach(row=>{if(cityFlightDialogCard.contains(row))cityFlightVisibleRows.delete(row);});cityFlightExpandLabel();cityFlightExpand.focus({preventScroll:true});cityObserveFlightRows();});
-        cityFlightDialog.addEventListener('opened',()=>requestAnimationFrame(cityMeasureFlightMarquees));
-
-        new MutationObserver(cityFlightExpandLabel).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-        cityFlightExpandLabel();
-        const cityFlightMarqueeResize=new ResizeObserver(cityMeasureFlightMarquees);
-        cityFlightMarqueeResize.observe(document.getElementById('city-flights'));
         const cityPrepareFlightColumns = () => {
             const oldList = document.getElementById('city-flight-list');
             if (!oldList || document.getElementById('city-flight-arrivals-list')) return;
@@ -144,16 +106,16 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
                 requestAnimationFrame(cityMeasureFlightMarquees);
                 const stamp=new Date(data.updatedAt||data.fetchedAt).toLocaleString(sc?'zh-CN':'zh-HK',{timeZone:'Asia/Hong_Kong',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
                 document.getElementById('city-flight-note').textContent = (sc?'香港国际机场 · 来源更新 ':'香港國際機場 · 來源更新 ')+stamp+(data.includesTomorrow?(data.tomorrowAvailable?(sc?' · 含翌日航班':' · 含翌日航班'):(sc?' · 翌日资料暂不可用':' · 翌日資料暫不可用')):'');
-                cityFlightDataRevision++;citySyncExpandedFlights();cityObserveFlightRows();
+                cityObserveFlightRows();
             } catch (error) {
                 arrivalsList.innerHTML = '<div class="city-card-caption">航班資料暫時不可用</div>';
                 departuresList.innerHTML = '<div class="city-card-caption">航班資料暫時不可用</div>';
                 document.getElementById('city-flight-note').textContent = '航班資料暫時不可用';
-                cityFlightDataRevision++;citySyncExpandedFlights();cityObserveFlightRows();
+                cityObserveFlightRows();
             }finally{busy=false;}
         };
 
     document.getElementById('city-flights-refresh').addEventListener('click',()=>{cached=null;void updateCityFlights();});
-    new MutationObserver(()=>{cityFlightDataRevision++;void updateCityFlights();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+    new MutationObserver(()=>{void updateCityFlights();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
     return updateCityFlights;
 };
