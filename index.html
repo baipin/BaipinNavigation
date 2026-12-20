@@ -505,6 +505,17 @@
         #city-flights .city-flight-table-head { color:var(--flight-muted); letter-spacing:.02em; }
         #city-flights .city-flight-row:not(.city-flight-table-head):nth-child(odd) { background-color:rgba(40,96,90,.055); }
         .mdui-theme-dark #city-flights .city-flight-row:not(.city-flight-table-head):nth-child(odd) { background-color:rgba(145,217,236,.045); }
+        .city-flight-header-actions { display:flex; align-items:center; gap:4px; flex:none; }
+        #city-flights-expand { color:inherit; }
+        #city-flights-dialog { position:fixed; width:min(1440px,calc(100vw - 32px)); max-width:calc(100vw - 32px); max-height:calc(100dvh - 32px); padding:0; border:1px solid var(--glass-border); border-radius:22px; background:var(--glass-bg); color:var(--text-main); box-shadow:0 24px 90px #0006; overflow:hidden; }
+        #city-flights-dialog::backdrop { background:rgba(0,0,0,.5); backdrop-filter:blur(4px); }
+        #city-flights-dialog #city-flights { border:0; margin:0; padding:22px; max-height:calc(100dvh - 34px); overflow:auto; }
+        #city-flights-dialog .city-flight-list { height:min(65dvh,760px); max-height:65dvh; }
+        #city-flights-dialog .city-flight-row { font-size:.87rem; min-height:36px; padding:6px; }
+        #city-flights-dialog .city-flight-row > strong { font-size:inherit; }
+        #city-flights-dialog .city-flight-latest { font-size:.78rem; }
+        #city-flights-dialog .city-flight-table-head { min-height:30px; font-size:.74rem; }
+        @media(max-width:600px) { #city-flights-dialog #city-flights { padding:10px; } #city-flights-dialog .city-flight-row { font-size:.65rem; padding:5px 3px; } #city-flights-dialog .city-flight-latest { font-size:.62rem; } }
         .city-language-btn { margin-left:8px; color:inherit; vertical-align:middle; }
         .page-flow { margin-top:var(--quick-access-offset,0px); display:flex; flex-direction:column; align-items:stretch; width:100%; min-width:0; overflow:visible; }
         .page-flow > .content-layout,
@@ -1177,7 +1188,7 @@
                 <div class="city-mtr-arrivals"><div class="city-mtr-controls"><select id="city-mtr-station" class="city-mtr-select" aria-label="港铁站点"></select><button class="city-button" id="city-mtr-nearby">附近站</button></div><div class="city-mini-list" id="city-mtr-arrivals">正在读取下一班列车…</div></div>
             </article>
             <article class="city-card" id="city-flights">
-                <div class="city-card-head"><div><div class="city-card-title" data-city-i18n="airportTitle">香港機場航班</div><div class="city-card-caption" data-city-i18n="airportCaption">即時抵達與離港資料</div></div><button type="button" class="city-refresh-btn material-icons" id="city-flights-refresh" title="刷新航班">refresh</button></div>
+                <div class="city-card-head"><div><div class="city-card-title" data-city-i18n="airportTitle">香港機場航班</div><div class="city-card-caption" data-city-i18n="airportCaption">即時抵達與離港資料</div></div><div class="city-flight-header-actions"><button type="button" class="city-refresh-btn material-icons" id="city-flights-refresh" title="刷新航班">refresh</button><mdui-button-icon id="city-flights-expand" icon="open_in_full" aria-label="放大航班表" title="放大航班表" aria-haspopup="dialog" aria-expanded="false"></mdui-button-icon></div></div>
                 <div class="city-flight-columns">
                     <div class="city-flight-column"><div class="city-flight-column-title">抵達 ARRIVALS</div><div class="city-flight-list" id="city-flight-arrivals-list"><div class="city-card-caption">正在讀取…</div></div></div>
                     <div class="city-flight-column"><div class="city-flight-column-title">出發 DEPARTURES</div><div class="city-flight-list" id="city-flight-departures-list"><div class="city-card-caption">正在讀取…</div></div></div>
@@ -4434,6 +4445,36 @@ function setBackgroundToCookie(value) {
                 cell.style.setProperty('--flight-code-duration',(group.getBoundingClientRect().width/30)+'s');
             });
         };
+        const cityFlightCard=document.getElementById('city-flights');
+        const cityFlightExpand=document.getElementById('city-flights-expand');
+        const cityFlightAnchor=document.createComment('Airport flights widget position');
+        cityFlightCard.before(cityFlightAnchor);
+        const cityFlightDialog=document.createElement('dialog');
+        cityFlightDialog.id='city-flights-dialog';cityFlightDialog.setAttribute('aria-label','香港機場航班');
+        document.body.append(cityFlightDialog);
+        function cityFlightExpandLabel(){
+            const sc=cityCurrentLanguage()==='sc',open=cityFlightDialog.open;
+            const label=open?(sc?'关闭航班表':'關閉航班表'):(sc?'放大航班表':'放大航班表');
+            cityFlightExpand.icon=open?'close':'open_in_full';cityFlightExpand.title=label;
+            cityFlightExpand.setAttribute('aria-label',label);cityFlightExpand.setAttribute('aria-expanded',String(open));
+            cityFlightDialog.setAttribute('aria-label',sc?'香港机场航班':'香港機場航班');
+        }
+        cityFlightExpand.addEventListener('click',()=>{
+            if(cityFlightDialog.open){cityFlightDialog.close();return;}
+            cityFlightDialog.append(cityFlightCard);cityFlightDialog.showModal();cityFlightExpandLabel();
+            requestAnimationFrame(cityMeasureFlightMarquees);
+        });
+        cityFlightDialog.addEventListener('close',()=>{
+            cityFlightAnchor.after(cityFlightCard);cityFlightExpandLabel();
+            cityFlightExpand.focus({preventScroll:true});requestAnimationFrame(cityMeasureFlightMarquees);
+        });
+        cityFlightDialog.addEventListener('click',event=>{
+            if(event.target!==cityFlightDialog)return;
+            const rect=cityFlightDialog.getBoundingClientRect();
+            if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)cityFlightDialog.close();
+        });
+        new MutationObserver(cityFlightExpandLabel).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+        cityFlightExpandLabel();
         const cityFlightMarqueeResize=new ResizeObserver(cityMeasureFlightMarquees);
         cityFlightMarqueeResize.observe(document.getElementById('city-flights'));
         const cityPrepareFlightColumns = () => {
