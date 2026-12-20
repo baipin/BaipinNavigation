@@ -27,7 +27,7 @@ export function tunnelRows(data,now=Date.now()){
  }));
 }
 export const stateLabels={good:'暢順',slow:'較慢',amber:'稍慢',congested:'擠塞',closed:'封閉',unavailable:'資料暫不可用'};
-export function tunnelMessage(row){return {english:[row.english.toUpperCase(),row.directionEnglish,row.state==='congested'?'CONGESTED':'SLOW TRAFFIC'],chinese:[row.name,row.direction,row.state==='congested'?'交通擠塞':'車多慢駛',row.speed+' KM/H'].join(' '),artwork:'/img/road-sign/traffic-queue.svg',artworkSingle:true,artworkAlt:'車龍',source:'traffic'};}
+export function tunnelMessage(row){const status=row.state==='congested'?'CONGESTED':'SLOW TRAFFIC';return {english:[row.english.toUpperCase(),row.directionEnglish,`${status}: ${row.speed}KM/H`],chinese:[row.name,row.direction,row.state==='congested'?'交通擠塞':'車多慢駛'].join(' '),artwork:'/img/road-sign/traffic-queue.svg',artworkSingle:true,artworkAlt:'車龍',source:'traffic'};}
 
 export function journeySignMessages(rows,now=Date.now()){
  return rows.filter(row=>['slow','amber','congested','closed'].includes(row.state)&&Number.isFinite(row.at)&&row.at<=now+60000&&now-row.at<30*60000).map(row=>journeyMessage({name:row.name,direction:'往'+row.destination,status:stateLabels[row.state],time:row.minutes===null?'':row.minutes+' 分鐘',locationCode:row.location,destinationCode:row.destinationCode}));
