@@ -13,10 +13,20 @@ export function transportMessages(root=document){
         const title=[...(name?.childNodes||[])].filter(node=>node.nodeType===3).map(node=>node.textContent).join('').trim();
         messages.push({english:['MTR SERVICE ALERT'],chinese:[title,status.getAttribute('aria-label')||text(status),text(row.querySelector('.city-rail-detail'))].filter(Boolean).join(' · '),symbol:'train',source:'mtr'});
     }
+    const closed=[];
+    const englishNames={'沙頭角':'Sha Tau Kok','沙头角':'Sha Tau Kok','皇崗':'Lok Ma Chau','皇岗':'Lok Ma Chau','香園圍':'Heung Yuen Wai','香园围':'Heung Yuen Wai','港珠澳大橋':'Hong Kong-Zhuhai-Macao Bridge','港珠澳大桥':'Hong Kong-Zhuhai-Macao Bridge','落馬洲支線':'Lok Ma Chau Spur Line','落马洲支线':'Lok Ma Chau Spur Line','羅湖':'Lo Wu','罗湖':'Lo Wu','文錦渡':'Man Kam To','文锦渡':'Man Kam To','深圳灣':'Shenzhen Bay','深圳湾':'Shenzhen Bay'};
     for(const row of root.querySelectorAll('#city-boundary .city-boundary-row')){
+        const allStates=[...row.querySelectorAll('.city-boundary-state')];
+        const name=text(row.querySelector('.city-boundary-name'));
+        if(allStates.length===4&&allStates.every(state=>/非服務時間|非服务时间/.test(text(state)))){closed.push(name);continue;}
         const states=[...row.querySelectorAll('.city-boundary-state')].filter(state=>!state.classList.contains('normal'));
         if(!states.length)continue;
-        messages.push({english:['BOUNDARY CROSSING'],chinese:[text(row.querySelector('.city-boundary-name')),...states.map(text)].join(' · '),symbol:'directions_walk',source:'boundary'});
+        for(const state of states){
+            const value=text(state),english=/非服務時間|非服务时间/.test(value)?'OUTSIDE SERVICE HOURS':/維護|维护/.test(value)?'SYSTEM MAINTENANCE':/非常繁忙/.test(value)?'VERY BUSY':'BUSY';
+            messages.push({english:[englishNames[name]||name,english],chinese:[name,...new Set([value])].join('口岸 · '),symbol:'directions_walk',source:'boundary'});
+        }
     }
+    // Combine closed checkpoints; split into short pages rather than one tall panel.
+    for(let i=0;i<closed.length;i+=2){const names=closed.slice(i,i+2);messages.push({english:[names.map(name=>englishNames[name]||name).join(' / '),'OUTSIDE SERVICE HOURS'],chinese:names.join('、')+'口岸非服務時間',symbol:'directions_walk',source:'boundary'});}
     return messages;
 }

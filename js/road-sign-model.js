@@ -3,6 +3,11 @@ export const warningIcons={WCOLD:'cold',WHOT:'vhot',WMSGNL:'msn',WFROST:'frost',
 // strong-wind advisory: a weather warning alone does not imply lane closures.
 export function warningMessage(warning,simple=false){
     const code=warning.code||warning.key;
+    if(code==='WCOLD')return {english:['Cold Weather Warning','is now issued'],chinese:simple?'寒冷天气警告经已发出':'寒冷天氣警告經已發出'};
+    if(code==='WFIREY'||code==='WFIRER'){
+        const red=code==='WFIRER';
+        return {english:[(red?'Red':'Yellow')+' Fire Danger Warning','is now issued'],chinese:(red?(simple?'红色':'紅色'):(simple?'黄色':'黃色'))+(simple?'火灾危险警告经已发出':'火災危險警告經已發出')};
+    }
     const rain={WRAINA:['AMBER','黃色','黄色'],WRAINR:['RED','紅色','红色'],WRAINB:['BLACK','黑色','黑色']}[code];
     if(rain)return {english:[rain[0]+' RAINSTORM','WARNING','DRIVE CAREFULLY'],chinese:rain[simple?2:1]+(simple?'暴雨警告：小心驾驶':'暴雨警告：小心駕駛')};
     const cyclone=String(code).match(/^TC(10|9|8|3|1)/);
