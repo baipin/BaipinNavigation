@@ -1,14 +1,16 @@
-#road-sign-widget { padding:16px; }
-#road-sign-widget .road-sign-board { height:280px; }
+@font-face { font-family:'VCR_OSD_MONO'; src:url('/fonts/VCR_OSD_MONO_1.001.ttf') format('truetype'); font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:'NotoSerifHK-Regular'; src:url('/fonts/NotoSerifHK-Regular.ttf') format('truetype'); font-weight:400; font-style:normal; font-display:swap; }
+#road-sign-widget { padding:14px; }
+#road-sign-widget .road-sign-board { height:200px; }
 .road-sign-board [data-sign-message] { min-width:0; max-height:100%; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#c18a36 transparent; }
 .road-sign-actions { display:flex; flex:none; }
 .road-sign-actions mdui-button-icon { color:inherit; }
-.road-sign-board { position:relative; display:grid; grid-template-columns:64px minmax(0,1fr); align-items:center; gap:16px; width:100%; min-height:180px; box-sizing:border-box; padding:28px 30px; border:5px solid #333d39; border-radius:8px; background:#080c09; color:#ffba40; text-align:center; font-family:Consolas,'Courier New',monospace; box-shadow:inset 0 0 22px #000; }
+.road-sign-board { position:relative; display:grid; grid-template-columns:64px minmax(0,1fr); align-items:center; gap:12px; width:100%; min-height:160px; box-sizing:border-box; padding:16px 24px; border:5px solid #333d39; border-radius:8px; background:#080c09; color:#ffba40; text-align:center; font-family:Consolas,'Courier New',monospace; box-shadow:inset 0 0 22px #000; }
 .road-sign-board::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.05; background:radial-gradient(transparent 1px,#000 1.5px); background-size:4px 4px; }
 .road-sign-symbol img { width:64px; height:64px; object-fit:contain; }
 .road-sign-symbol .material-icons { font-size:54px; }
-.road-sign-english { font-weight:900; font-size:clamp(14px,2vw,22px); letter-spacing:.08em; line-height:1.4; white-space:pre-line; text-transform:uppercase; }
-.road-sign-chinese { font-family:'Noto Serif HK','PMingLiU',serif; font-size:clamp(20px,2.5vw,28px); font-weight:900; letter-spacing:.12em; line-height:1.6; overflow-wrap:anywhere; }
+.road-sign-english { font-family:'VCR_OSD_MONO',Consolas,monospace; font-weight:400; font-size:clamp(14px,2vw,22px); letter-spacing:.04em; line-height:1.25; white-space:pre-line; text-transform:uppercase; }
+.road-sign-chinese { font-family:'NotoSerifHK-Regular','PMingLiU',serif; font-size:clamp(20px,2.5vw,28px); font-weight:400; letter-spacing:.1em; line-height:1.45; overflow-wrap:anywhere; }
 @supports (background-clip:text) {
     .road-sign-english,.road-sign-chinese { color:transparent; background-image:radial-gradient(circle,#ffda75 0 63%,#d8952d 68%,transparent 74%); background-size:2px 2px; background-clip:text; -webkit-background-clip:text; filter:drop-shadow(0 0 1px #ffb83c66); }
     .road-sign-fullscreen .road-sign-english,.road-sign-fullscreen .road-sign-chinese { background-size:4px 4px; }

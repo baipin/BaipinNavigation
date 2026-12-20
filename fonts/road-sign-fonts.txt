@@ -1,0 +1,10 @@
+Road sign font assets
+
+NotoSerifHK-Regular.ttf
+VCR_OSD_MONO_1.001.ttf
+
+Retrieved from the font files publicly referenced by the requested design:
+https://tollauto.github.io/fvms/
+
+Fonts are loaded only through the road sign's @font-face rules; font-display:
+swap keeps the widget readable while the selected language font downloads.

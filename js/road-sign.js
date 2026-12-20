@@ -1,5 +1,6 @@
 import {activeSignWarnings,generalMessages,warningMessage} from './road-sign-model.js?v=3';
 import {transportMessages} from './road-sign-transport.js?v=2';
+import {holidayMessages} from './road-sign-holidays.js?v=1';
 const card=document.getElementById('road-sign-widget');
 const board=card.querySelector('.road-sign-board'),message=board.querySelector('[data-sign-message]'),symbol=board.querySelector('[data-sign-symbol]'),meta=card.querySelector('[data-sign-status]');
 const fullscreen=card.querySelector('[data-sign-fullscreen]');
@@ -11,10 +12,10 @@ function render(){
     card.querySelector('[data-sign-title]').textContent=t('道路信息牌','道路訊息牌');
     const warnings=activeSignWarnings(summary).map(w=>({warning:w,...warningMessage(w,simple()),source:'weather'}));
     const generalRow=generalMessages[general];
-    const queue=[...warnings,...transportMessages(),...(loaded?[{english:[generalRow[0]],chinese:generalRow[simple()?2:1],symbol:generalRow[3],source:'general'}]:[])],current=queue[index%Math.max(1,queue.length)],warning=current?.warning;
+    const queue=[...warnings,...transportMessages(),...holidayMessages(document,simple()),...(loaded?[{english:[generalRow[0]],chinese:generalRow[simple()?2:1],symbol:generalRow[3],source:'general'}]:[])],current=queue[index%Math.max(1,queue.length)],warning=current?.warning;
     currentWarning=warning||null;
     currentSource=current?.source||null;
-    board.classList.toggle('has-warning',!!current&&current.source!=='general');symbol.replaceChildren();message.replaceChildren();
+    board.classList.toggle('has-warning',!!current&&!['general','holiday'].includes(current.source));symbol.replaceChildren();message.replaceChildren();
     const english=document.createElement('div'),chinese=document.createElement('div');english.className='road-sign-english';chinese.className='road-sign-chinese';
     if(current){
         if(warning?.icon){const img=document.createElement('img');img.src='/img/hko-warnings/'+warning.icon+'.gif';img.alt=warning.name||warning.code;symbol.append(img);}
@@ -57,7 +58,7 @@ board.addEventListener('click',()=>{if(currentWarning)window.naviOpenWeatherWarn
 setInterval(()=>{if(document.hidden||!window.naviWidgets?.enabled('roadsign'))return;index++;if(currentSource==='general')general=(general+1+Math.floor(Math.random()*(generalMessages.length-1)))%generalMessages.length;render();},7000);
 let transportFrame=0;
 const transportObserver=new MutationObserver(()=>{if(!transportFrame)transportFrame=requestAnimationFrame(()=>{transportFrame=0;render();});});
-for(const id of ['city-journey-grid','city-rails','city-boundary']){const target=document.getElementById(id);if(target)transportObserver.observe(target,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-label']});}
+for(const id of ['city-journey-grid','city-rails','city-boundary','city-holidays']){const target=document.getElementById(id);if(target)transportObserver.observe(target,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-label']});}
 setInterval(refresh,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 document.addEventListener('navi-widgets-change',e=>{if(e.detail?.id==='roadsign'&&e.detail.enabled)refresh();});
