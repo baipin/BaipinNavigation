@@ -42,6 +42,39 @@ const templates={
  stonecutters:{english:['STONECUTTERS','BRIDGE','CLOSED'],chinese:'昂船洲大橋 封閉',artwork,artworkAlt:'警告'},
  racing:{english:['NIGHT HORSERACE','AT HAPPY VALLEY TONIGHT'],chinese:'跑馬地今晚有夜馬賽事',textOnly:true}
 };
+// Read the imposed speed, not the previous speed in “由80降低至50”.
+export function imposedSpeed(text){
+ const matches=[...text.matchAll(/(?:降(?:低)?至|減至|限速|(?:車速|速度)限制(?:為|至)?)[^。；;]{0,12}?(?:每小時)?\s*(30|40|50|60|70|80|90|100|110)\s*(?:公里|KM\/?H)/gi)];
+ return matches.length?Number(matches.at(-1)[1]):null;
+}
+function speedAdvisories(records,now){
+ const state=new Map(),roads=/(青葵公路|青馬大橋|青馬橋|汀九橋|汀九大橋|港珠澳大橋|青嶼幹線|昂船洲大橋)/;
+ for(const row of [...records].sort((a,b)=>a.at-b.at)){
+  if(!Number.isFinite(row.at)||row.at>now+60000||now-row.at>6*3600000)continue;
+  const scoped=row.text.replace(/(青馬(?:大)?橋)(?:及|和|與|、)(汀九(?:大)?橋)([^。；;]*)/g,(_,ma,kau,detail)=>`${ma}${detail}。${kau}${detail}`);
+  const pieces=scoped.split(roads);
+  for(let i=1;i<pieces.length;i+=2){
+   const name=pieces[i],text=pieces[i+1]||'',id=/青葵/.test(name)?'tsingKwai':/青馬/.test(name)?'tsingMa':/汀九/.test(name)?'tingKau':null;
+   if(!id)continue;
+   if(/將於|將會|稍後|明日|明晚|明早/.test(text)&&!/現已|現正|已實施/.test(text))continue;
+   if(row.ended||/恢復正常|回復正常|解除|取消|不再實施|毋須|無需/.test(text)){state.delete(id);continue;}
+   const speed=imposedSpeed(text);
+   if(id==='tsingKwai'){
+    // K/B means Kowloon bound. Do not silently apply the opposite direction.
+    if(/往九龍|九龍方向|九龍行|KOWLOON[ -]?BOUND|K\/B/i.test(text)){
+     if(speed===50)state.set(id,{speed});else if(speed)state.delete(id);
+    }
+   }else if(/強風|大風|HIGH WIND|STRONG WIND/i.test(text)){
+    if(speed)state.set(id,{speed});else state.delete(id);
+   }
+  }
+ }
+ const out=[],art=speed=>`/img/road-sign/speed-${speed}.svg`;
+ if(state.has('tsingKwai'))out.push({id:'tsingKwaiSpeed',english:['TSING KWAI HIGHWAY K/B','SPEED LIMIT 50KM/H'],chinese:'青葵公路限速五十',artwork:art(50),artworkAlt:'限速 50 公里每小時',source:'traffic'});
+ const ma=state.get('tsingMa'),kau=state.get('tingKau');
+ if(ma&&kau)out.push({id:'bridgeWindSpeed',english:['STRONG WIND ON TSING MA BRIDGE','AND TING KAU BRIDGE','DRIVE CAREFULLY'],chinese:'青馬橋及汀九橋強風小心駕駛',artwork:art(ma.speed),artworkAlt:`青馬橋限速 ${ma.speed} 公里每小時`,artworkRight:art(kau.speed),artworkRightAlt:`汀九橋限速 ${kau.speed} 公里每小時`,source:'traffic'});
+ return out;
+}
 export function actualAdvisories(records,{now=Date.now(),nightRace=false}={}){
  const latest=new Map();
  for(const row of [...records].sort((a,b)=>a.at-b.at)){
@@ -75,7 +108,7 @@ export function actualAdvisories(records,{now=Date.now(),nightRace=false}={}){
   }
  }
  if(nightRace&&hkClock(now).hour>=12&&!latest.has('racing'))latest.set('racing',true);
- return [...latest].filter(([,active])=>active).map(([id])=>({id,...templates[id],source:'traffic'}));
+ return [...latest].filter(([,active])=>active).map(([id])=>({id,...templates[id],source:'traffic'})).concat(speedAdvisories(records,now));
 }
 let cache=null;
 async function getText(url){const r=await fetch(url,{headers:{'User-Agent':'Mozilla/5.0'},signal:AbortSignal.timeout(8000),cache:'no-store'});if(!r.ok)throw Error('advisory source');return r.text();}

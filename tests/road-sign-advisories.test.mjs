@@ -35,6 +35,17 @@ assert.deepEqual(ids([row('青嶼幹線上下層開放行車。',2000),row('青�
 assert.deepEqual(ids([row('青嶼幹線上下層開放行車。昂船洲大橋部分行車線封閉。')]),['lantau']);
 const messages=actualAdvisories([row(wind),row('昂船洲大橋封閉。'),row('青嶼幹線上下層行車。')],{now});
 assert.equal(messages.length,3);assert.ok(messages.every(m=>m.artwork==='/img/road-sign/warning-triangle.svg'&&!m.artworkSingle));
+const speedRows=[row('青葵公路往九龍方向限速50公里。'),row('青馬橋：由於強風，車速限制由每小時80公里降低至每小時50公里。汀九橋：由於強風，車速限制降至每小時70公里。')];
+const speedMessages=actualAdvisories(speedRows,{now});
+const kwai=speedMessages.find(m=>m.id==='tsingKwaiSpeed'),bridges=speedMessages.find(m=>m.id==='bridgeWindSpeed');
+assert.equal(kwai.artwork,'/img/road-sign/speed-50.svg');assert.equal(kwai.chinese,'青葵公路限速五十');
+assert.equal(bridges.artwork,'/img/road-sign/speed-50.svg');assert.equal(bridges.artworkRight,'/img/road-sign/speed-70.svg');
+assert.ok(!bridges.artworkSingle);
+for(const text of ['青葵公路往荃灣方向限速50公里。','青葵公路限速50公里。','青葵公路往九龍方向限速70公里。','青葵公路明日往九龍方向限速50公里。','青馬橋強風限速50公里。','青馬橋及汀九橋強風，請小心駕駛。'])assert.deepEqual(ids([row(text)]),[],text);
+assert.deepEqual(ids([row('青馬橋及汀九橋因強風限速50公里。')]),['bridgeWindSpeed']);
+assert.deepEqual(ids([...speedRows,row('青馬橋已解除強風管制。')]),['tsingKwaiSpeed']);
+assert.deepEqual(ids([row('青葵公路往九龍方向限速50公里。',2000),row('青葵公路往九龍方向已恢復正常。')]),[]);
+for(const speed of [30,40,50,60,70,80,90,100,110])assert.match(readFileSync(new URL(`../img/road-sign/speed-${speed}.svg`,import.meta.url),'utf8'),/<svg/);
 const fixture='<td colspan="7">二0二六年十二月</td><td class="calendar"><span class="f_fl f_fs14">16</span><img alt="HV"><img alt="N"></td>';
 assert.equal(happyValleyNight(fixture,now),true);
 for(const bad of [fixture.replace('HV','ST'),fixture.replace('alt="N"','alt="D"'),fixture.replace('>16<','>17<'),fixture.replace('十二月','十一月'),fixture.replace('</td>','取消</td>').replace('alt="N">','alt="N">取消')])assert.equal(happyValleyNight(bad,now),false);

@@ -49,7 +49,7 @@ function render(){
     board.classList.toggle('has-warning',!!current&&!['general','holiday','calendar','custom'].includes(current.source));symbol.replaceChildren();rightSymbol.replaceChildren();message.replaceChildren();
     const english=document.createElement('div'),chinese=document.createElement('div');english.className='road-sign-english';chinese.className='road-sign-chinese';
     if(current){
-        if(current.artwork){const img=document.createElement('img');img.src=current.artwork;img.alt=current.artworkAlt||'80';symbol.append(img);if(!current.artworkSingle)rightSymbol.append(img.cloneNode(true));}
+        if(current.artwork){const img=document.createElement('img');img.src=current.artwork;img.alt=current.artworkAlt||'80';symbol.append(img);if(!current.artworkSingle){const right=img.cloneNode(true);right.src=current.artworkRight||current.artwork;right.alt=current.artworkRightAlt||img.alt;rightSymbol.append(right);}}
         else if(warning?.icon){const img=document.createElement('img');img.src='/img/hko-warnings/'+warning.icon+'.gif';img.alt=warning.name||warning.code;symbol.append(img);}
         else {const icon=document.createElement('span');icon.className='material-icons';icon.textContent=current.symbol||'warning_amber';symbol.append(icon);}
         english.textContent=ledTraditional(current.english.join('\n'));chinese.textContent=ledTraditional(current.chinese);chinese.lang='zh-HK';message.append(english,chinese);
