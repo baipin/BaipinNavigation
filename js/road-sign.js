@@ -1,4 +1,4 @@
-import {activeSignWarnings,generalMessages,warningMessage,rainfallAdvisory,strongWindAdvisory,randomGeneralMessageIndex,generalSignMessage} from './road-sign-model.js?v=10';
+import {activeSignWarnings,generalMessages,warningMessage,rainfallAdvisory,strongWindAdvisory,randomGeneralMessageIndex,generalSignMessage} from './road-sign-model.js?v=11';
 import {transportMessages} from './road-sign-transport.js?v=7';
 import {holidayMessages} from './road-sign-holidays.js?v=1';
 import {mountRoadSign} from './road-sign-template.js?v=2';
@@ -47,7 +47,7 @@ function render(){
     board.classList.toggle('has-warning',!!current&&!['general','holiday','calendar','custom'].includes(current.source));symbol.replaceChildren();rightSymbol.replaceChildren();message.replaceChildren();
     const english=document.createElement('div'),chinese=document.createElement('div');english.className='road-sign-english';chinese.className='road-sign-chinese';
     if(current){
-        if(current.artwork){const img=document.createElement('img');img.src=current.artwork;img.alt='80';symbol.append(img);rightSymbol.append(img.cloneNode(true));}
+        if(current.artwork){const img=document.createElement('img');img.src=current.artwork;img.alt=current.artworkAlt||'80';symbol.append(img);rightSymbol.append(img.cloneNode(true));}
         else if(warning?.icon){const img=document.createElement('img');img.src='/img/hko-warnings/'+warning.icon+'.gif';img.alt=warning.name||warning.code;symbol.append(img);}
         else {const icon=document.createElement('span');icon.className='material-icons';icon.textContent=current.symbol||'warning_amber';symbol.append(icon);}
         english.textContent=current.english.join('\n');chinese.textContent=current.chinese;message.append(english,chinese);

@@ -25,6 +25,7 @@ assert.equal(rainfallAdvisory({rainfall:{data:[{unit:'mm',max:'N/A'}]}}),null);
 assert.equal(rainfallAdvisory(null),null);
 assert.deepEqual(strongWindAdvisory({WMSGNL:{code:'WMSGNL',actionCode:'ISSUE'}},false,now).english,['STRONG WIND','SLOW DOWN']);
 assert.equal(strongWindAdvisory({WMSGNL:{code:'WMSGNL',actionCode:'ISSUE'}},false,now).chinese,'強風，請慢駛');
+assert.equal(strongWindAdvisory({WMSGNL:{code:'WMSGNL',actionCode:'ISSUE'}},false,now).artwork,'/img/road-sign/warning-triangle.svg');
 assert.equal(strongWindAdvisory({WMSGNL:{code:'WMSGNL',actionCode:'CANCEL'}},false,now),null);
 assert.equal(strongWindAdvisory({},false,now),null);
 assert.deepEqual(warningMessage({code:'WRAINR'}).english,['RED RAINSTORM','WARNING','DRIVE CAREFULLY']);
