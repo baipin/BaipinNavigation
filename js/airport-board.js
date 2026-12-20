@@ -6,11 +6,27 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
     const local=(sc,tc)=>cityCurrentLanguage()==='sc'?sc:tc;
     function showFlightDetail(id){
         const row=flightDetails.get(id);if(!row)return;const sc=cityCurrentLanguage()==='sc';
-        flightDialog.querySelector('[data-flight-detail-title]').textContent=local('航班详情','航班詳情');
-        flightDialog.querySelector('[data-flight-detail-close]').setAttribute('aria-label',local('关闭','關閉'));
-        const label=(sc?['方向','航班号','日期','时间','目的地／出发地','最新状态','客运大楼','登机闸口／停机位','航空公司']:['方向','航班號','日期','時間','目的地／出發地','最新狀態','客運大樓','登機閘口／停機位','航空公司']);
-        const values=[row.departure?(sc?'离港':'離港'):(sc?'抵达':'抵達'),row.no,row.date,row.time,row.place,row.status,row.terminal,row.gate||row.stand||row.hall||local('待定','待定'),row.type];
-        const content=flightDialog.querySelector('[data-flight-detail-content]');content.replaceChildren();const hero=document.createElement('div');hero.className='airport-flight-detail-hero';const route=document.createElement('span');route.textContent=(row.departure?(sc?'離港':'離港'):(sc?'抵達':'抵達'))+'  ·  '+(row.no||'--');const time=document.createElement('strong');time.textContent=row.time||'--';hero.append(route,time);content.append(hero,...label.slice(1).map((name,i)=>{const item=document.createElement('div');item.className='airport-flight-detail-item';const key=document.createElement('span');key.textContent=label[i+1];const value=document.createElement('strong');value.textContent=values[i+1]||'--';item.append(key,value);return item;}));flightDialog.open=true;
+        flightDialog.querySelector('[data-flight-detail-title]').textContent=local('航班詳情','航班詳情');
+        flightDialog.querySelector('[data-flight-detail-close]').setAttribute('aria-label',local('關閉','關閉'));
+        const content=flightDialog.querySelector('[data-flight-detail-content]');content.replaceChildren();
+        const airportCodes=String(row.place||'').split(/\s*\/\s*/).filter(Boolean);
+        const airportName=code=>code==='HKG'?local('香港','香港'):cityAirportNames[code]?cityAirportNames[code][sc?0:1]:(code==='YIH'?'宜昌':code||'--');
+        const origin=row.departure?'HKG':airportCodes[0]||'--',destination=row.departure?airportCodes[0]||'--':'HKG';
+        const route=document.createElement('section');route.className='airport-flight-detail-route';
+        const point=(code,label,align)=>{const box=document.createElement('div');box.className='airport-flight-route-point '+align;const airport=document.createElement('strong');airport.textContent=code;const place=document.createElement('span');place.textContent=label;box.append(airport,place);return box;};
+        const from=point(origin,airportName(origin),'is-origin'),to=point(destination,airportName(destination),'is-destination');
+        const path=document.createElement('div');path.className='airport-flight-route-path';const icon=document.createElement('span');icon.className='material-icons';icon.textContent='flight';path.append(icon);
+        const routeMeta=document.createElement('small');routeMeta.textContent=(row.no||'--')+'  ·  '+(row.date||'--');route.append(from,path,to,routeMeta);content.append(route);
+        const status=String(row.status||'').trim(),parsed=status.match(/(\d{2}:\d{2})(?:\s*\((\d{2}\/\d{2}\/\d{4})\))?/),flightStatus=window.naviFlightStatus(status,sc).text;
+        const actual=/\b(?:Arr|At|Dep)\b|已抵達|已到達|已起飛|已登機|抵達|到達|起飛/i.test(status);
+        const timing=document.createElement('section');timing.className='airport-flight-detail-timing';
+        const scheduled=document.createElement('div');scheduled.className='airport-flight-time-card';const scheduledLabel=document.createElement('span');scheduledLabel.textContent=local(row.departure?'預計起飛時間':'預計抵達時間',row.departure?'預計起飛時間':'預計抵達時間');const scheduledValue=document.createElement('strong');scheduledValue.textContent=row.time||'--';scheduled.append(scheduledLabel,scheduledValue);timing.append(scheduled);
+        if(parsed){const secondary=document.createElement('div');secondary.className='airport-flight-time-card '+(actual?'is-actual':'is-estimated');const secondaryLabel=document.createElement('span');secondaryLabel.textContent=actual?local(row.departure?'實際起飛時間':'實際抵達時間',row.departure?'實際起飛時間':'實際抵達時間'):local(row.departure?'預計起飛時間':'預計抵達時間',row.departure?'預計起飛時間':'預計抵達時間');const secondaryValue=document.createElement('strong');secondaryValue.textContent=parsed[1];secondary.append(secondaryLabel,secondaryValue);timing.append(secondary);}
+        content.append(timing);
+        const details=sc?['最新状态','客运大楼','登机闸口／停机位','航空公司']:['最新狀態','客運大樓','登機閘口／停機位','航空公司'];
+        const values=[flightStatus,row.terminal,row.gate||row.stand||row.hall||local('待定','待定'),row.type];
+        content.append(...details.map((name,i)=>{const item=document.createElement('div');item.className='airport-flight-detail-item';const key=document.createElement('span');key.textContent=name;const value=document.createElement('strong');value.textContent=values[i]||'--';item.append(key,value);return item;}));
+        flightDialog.open=true;
     }
     flightDialog.addEventListener('click',event=>{if(event.target.closest('[data-flight-detail-close]'))flightDialog.open=false;});
     document.addEventListener('click',event=>{const row=event.target.closest('[data-flight-detail]');if(row)showFlightDetail(row.dataset.flightDetail);});document.addEventListener('keydown',event=>{const row=event.target.closest('[data-flight-detail]');if(row&&(event.key==='Enter'||event.key===' ')){event.preventDefault();showFlightDetail(row.dataset.flightDetail);}});
