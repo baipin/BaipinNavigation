@@ -176,5 +176,7 @@ export const generalMessages=[
     "NO OVER-HEIGHT CRANE",
     "吊臂不可超高"
   ],
-  ["LITTERING FROM\nVEHICLE MAY BE\nPROSECUTED", "拋垃圾出車外可被檢控"]
+  ["LITTERING FROM\nVEHICLE MAY BE\nPROSECUTED", "拋垃圾出車外可被檢控"],
+  ["PAY ATTENTION TO TRAFFIC\nROAD CONDITION\nDRIVE WITH CARE & PATIENCE", "留意道路情況, 小心忍讓"],
+  ["NO OVER-HEIGHT\nAND OVERLOAD", "切勿超高超載"]
 ];

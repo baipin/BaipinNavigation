@@ -1,5 +1,5 @@
 import {signCategories,signPreferenceKey,loadSignPreferences,normalizeSignPreferences} from './road-sign-preferences.js';
-const labels={weather:['天气警告','天氣警告'],wind:['强风提示','強風提示'],rain:['降雨／湿滑提示','降雨／濕滑提示'],traffic:['行车缓慢／挤塞','行車緩慢／擠塞'],mtr:['港铁服务异常','港鐵服務異常'],boundary:['口岸繁忙／非常繁忙','口岸繁忙／非常繁忙'],holiday:['节日祝福','節日祝福'],general:['随机一般提示','隨機一般提示'],calendar:['今天及明天的日历日程（默认关闭）','今天及明天的日曆日程（預設關閉）'],custom:['自订内容','自訂內容']};
+const labels={weather:['天气警告','天氣警告'],wind:['强风提示','強風提示'],rain:['降雨／湿滑提示','降雨／濕滑提示'],traffic:['交通／道路管制／夜马提示','交通／道路管制／夜馬提示'],mtr:['港铁服务异常','港鐵服務異常'],boundary:['口岸繁忙／非常繁忙','口岸繁忙／非常繁忙'],holiday:['节日祝福','節日祝福'],general:['随机一般提示','隨機一般提示'],calendar:['今天及明天的日历日程（默认关闭）','今天及明天的日曆日程（預設關閉）'],custom:['自订内容','自訂內容']};
 export function installSignSettings(card,onChange){
     const dialog=document.createElement('mdui-dialog');dialog.className='road-sign-settings';dialog.setAttribute('close-on-overlay-click','');document.body.append(dialog);
     const t=(sc,tc)=>document.documentElement.lang==='zh-CN'?sc:tc;

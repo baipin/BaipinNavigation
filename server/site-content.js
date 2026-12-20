@@ -3,6 +3,7 @@ import epg from './epg.js';
 import weatherExtremes from './weather-extremes.js';
 import airportFlights from './airport-flights.js';
 import roadSignData from './road-sign-data.js';
+import roadSignAdvisories from './road-sign-advisories.js';
 import {addGithubPreviews} from './github-preview.js';
 import {identifySite,text} from './public-page.js';
 const cache=new Map();let youtubePool=null;
@@ -25,6 +26,7 @@ export default async function siteContent(req,res){
  const route=new URL(req.url,'https://localhost');if(route.pathname==='/api/music'||route.searchParams.get('content')==='music')return music(req,res);
  if(route.searchParams.get('content')==='weather-extremes')return weatherExtremes(req,res);
  if(route.searchParams.get('content')==='airport-flights')return airportFlights(req,res);
+ if(route.searchParams.get('content')==='road-sign-advisories')return roadSignAdvisories(req,res);
  if(route.searchParams.get('content')==='road-sign-data')return roadSignData(req,res);
  if(route.pathname==='/api/epg'||route.searchParams.get('content')==='epg')return epg(req,res);
  const url=new URL(req.url,'https://localhost'),metadata=url.pathname==='/api/site-metadata'||url.searchParams.get('content')==='metadata';

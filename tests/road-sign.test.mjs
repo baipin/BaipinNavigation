@@ -7,7 +7,7 @@ assert.equal(rows.length,1);assert.equal(rows[0].icon,'cold');
 assert.equal(activeSignWarnings({WRAIN:{code:'WRAINB'}},now)[0].icon,'rainb');
 assert.equal(activeSignWarnings({},now).length,0);
 assert.ok(generalMessages.length>1);
-assert.equal(generalMessages.length,35);
+assert.equal(generalMessages.length,37);
 assert.equal(generalSignMessage(generalMessages[0]).symbol,undefined);
 assert.equal(generalSignMessage(generalMessages[0]).artwork,undefined);
 const maWan=generalSignMessage(generalMessages.find(row=>row[2]==='speed80'));

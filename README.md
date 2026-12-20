@@ -117,3 +117,15 @@ node tests/site-history.test.mjs
 
 - 固定历史存档与数据： [archive/election-taiwan-local-2026](archive/election-taiwan-local-2026/README.md)。
 - 可复用看板代码、来源适配器、样式和基础数据： [features/election](features/election/README.md)。
+
+## 道路訊息牌條件提示
+
+首頁與 `road-sign.html` 共用 `js/road-sign.js`；一般隨機文字集中於 `js/road-sign-model.js`。條件提示由 `server/road-sign-advisories.js` 透過現有 `/api/sync?content=road-sign-advisories` 提供，不新增 Vercel Serverless Function。
+
+- 運輸署特別交通消息：<https://resource.data.one.gov.hk/td/tc/specialtrafficnews.xml>。
+- 香港電台交通消息：<https://programme.rthk.hk/channel/radio/trafficnews/index.php>。
+- 跑馬地夜賽：讀取香港賽馬會指定年月的官方賽期表，核對當日的 `HV`（跑馬地）和 `N`（夜賽）標記，香港時間中午後顯示當晚賽事提示；交通消息有取消或結束通知時排除。
+
+交通提示只匹配六小時內明確的現行狀態；青嶼幹線須明言上下層開放，昂船洲大橋不以部分行車線或單方向封閉當作全橋封閉。更新或解除消息優先於較早消息；無資料不推斷正常或封閉。伺服器快取一分鐘，前端資料九十秒到期，不沿用失效的管制提示。這些項目可在訊息牌設定的「交通／道路管制／夜馬提示」中開關。
+
+驗證：`node tests/road-sign-advisories.test.mjs`。
