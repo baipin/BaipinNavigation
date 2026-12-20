@@ -1,4 +1,3 @@
-import {roadPaths} from './journey-road-paths.js';
 import {journeySimplified} from './journey-translations.js';
 import {journeyLocationInfo} from './journey-location-info.js';
 import {stateLabels} from './journey-data.js';
@@ -18,12 +17,12 @@ const levels=[
 ];
 
 // Only the geometry is static. Never colour a route using an old observation.
-export function roadSegments(feed,now=Date.now()){
+export function roadSegments(feed,roadPaths,now=Date.now()){
  const groups=new Map(levels.map(([level])=>[level,[]]));
  const at=feed?.at;
  if(!Number.isFinite(at)||at>now+60000||now-at>=900000)return {groups,captured:0};
  for(const [id,speed] of Object.entries(feed.speeds||{})){
-  if(!Object.hasOwn(roadPaths,id)||!Number.isFinite(speed)||speed<0)continue;
+  if(!Object.prototype.hasOwnProperty.call(roadPaths,id)||!Number.isFinite(speed)||speed<0)continue;
   groups.get(speed<20?'congested':speed<40?'amber':'good').push(...roadPaths[id]);
  }
  return {groups,captured:at};
@@ -62,22 +61,40 @@ export function installJourneyMap(host){
    if(enabled)layer.addTo(map);else layer.remove();
   }
   key.replaceChildren();
-  if(trafficLayer.getLayers().length){
+  if(pathsFailed){
+   const retry=node('button',t('重新载入路况','重新載入路況'));
+   retry.type='button';retry.onclick=loadPaths;key.append(retry);
+  }else if(trafficLayer.getLayers().length){
    for(const [,color,range] of levels){
     const item=node('span'),line=node('i');line.style.background=color;
     item.append(line,range);key.append(item);
    }
    const time=new Date(captured).toLocaleTimeString('en-GB',{timeZone:'Asia/Hong_Kong',hour:'2-digit',minute:'2-digit'});
    key.append(node('span','km/h · '+time+' HKT'));
-  }else key.append(node('span',roads===null?t('正在载入路况…','正在載入路況…'):t('路况资料暂不可用','路況資料暫不可用')));
+  }else key.append(node('span',roads===null||!paths?t('正在载入路况…','正在載入路況…'):t('路况资料暂不可用','路況資料暫不可用')));
   const source=node('a',t('运输署车速','運輸署車速'));
   source.href='https://data.gov.hk/'+(sc()?'sc':'tc')+'-datasets/dataset/hk-td-sm_4-traffic-data-strategic-major-roads';source.target='_blank';source.rel='noopener noreferrer';key.append(source);
  }
- let expiry;
+ // Road geometry is optional. A slow or failed download must not block Leaflet.
+ let paths=null,pathsFailed=false,attempt=0,expiry,userMoved=false;
+ async function loadPaths(){
+  pathsFailed=false;
+  syncLayers();
+  try{
+   const url='./journey-road-paths.js'+(attempt++?'?retry='+attempt:'');
+   paths=(await import(url)).roadPaths;
+   drawTraffic();
+   if(!userMoved&&traffic.input.checked)fitAll();
+  }catch{
+   pathsFailed=true;
+  }
+  syncLayers();
+ }
  function drawTraffic(){
   clearTimeout(expiry);
   trafficLayer.clearLayers();
-  const result=roadSegments(roads||[]);
+  if(!paths)return;
+  const result=roadSegments(roads,paths);
   captured=result.captured;
   if(captured)expiry=setTimeout(()=>{drawTraffic();syncLayers();},Math.max(1,captured+900000-Date.now()));
   for(const [level,color] of levels){
@@ -87,7 +104,7 @@ export function installJourneyMap(host){
  }
  function fitAll(){
   const bounds=L.latLngBounds([...markers.values()].map(m=>m.getLatLng()));
-  if(traffic.input.checked)bounds.extend(trafficLayer.getBounds());
+  if(traffic.input.checked&&trafficLayer.getLayers().length)bounds.extend(trafficLayer.getBounds());
   if(bounds.isValid())map.fitBounds(bounds,{padding:[22,22],maxZoom:12,animate:false});
  }
  for(const [key,scLabel,tcLabel] of [['all','全部','全部'],['H','香港岛','香港島'],['K','九龙','九龍'],['N','新界','新界'],['SJ','策略干线','策略幹線']]){
@@ -119,15 +136,40 @@ export function installJourneyMap(host){
   if(selected&&markers.get(selected)?.isPopupOpen())markers.get(selected).setPopupContent(popup(selected));
   status.textContent='';
  }
- async function start(){if(map||pending)return;pending=true;status.textContent=t('正在载入地图…','正在載入地圖…');try{L=await loadLeaflet();map=L.map(canvas,{scrollWheelZoom:true,preferCanvas:true,zoomSnap:0.25}).setView([22.36,114.15],11);markerLayer=L.layerGroup();trafficLayer=L.featureGroup();drawTraffic();L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);paint();fitAll();new ResizeObserver(()=>map.invalidateSize()).observe(canvas);}catch{map=null;status.textContent=t('地图暂时无法载入，请点击地图区域重试。','地圖暫時無法載入，請點擊地圖區域重試。');canvas.onclick=()=>{canvas.onclick=null;void start();};}finally{pending=false;}}
- const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();void start();}},{rootMargin:'200px'});observer.observe(host);
+ async function start(){
+  if(map||pending)return;
+  pending=true;
+  status.textContent=t('正在载入地图…','正在載入地圖…');
+  try{
+   L=await loadLeaflet();
+   map=L.map(canvas,{scrollWheelZoom:true,preferCanvas:true,zoomSnap:0.25}).setView([22.36,114.15],11);
+   markerLayer=L.layerGroup();
+   trafficLayer=L.featureGroup();
+   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+   }).addTo(map);
+   paint();
+   fitAll();
+   map.on('dragstart zoomstart',()=>{userMoved=true;});
+   const resize=()=>requestAnimationFrame(()=>map?.invalidateSize({pan:false}));
+   if(window.ResizeObserver)new ResizeObserver(resize).observe(canvas);
+   window.addEventListener('pageshow',resize);
+   window.addEventListener('resize',resize);
+   void loadPaths();
+  }catch{
+   map?.remove();map=null;
+   status.textContent=t('地图暂时无法载入，请点击地图区域重试。','地圖暫時無法載入，請點擊地圖區域重試。');
+   canvas.onclick=()=>{canvas.onclick=null;void start();};
+  }finally{pending=false;}
+ }
+ void start();
  return {update(value,roadStatus){
   rows=value;
   const next=roadStatus??null;
   if(next!==roads){
    const initial=roads===null;
    roads=next;
-   if(map){drawTraffic();if(initial&&traffic.input.checked&&!selected)fitAll();}
+   if(map){drawTraffic();if(initial&&paths&&traffic.input.checked&&!selected&&!userMoved)fitAll();}
   }
   paint();
  },async select(id){await start();selected=id;const marker=markers.get(id);if(marker){if(matchMedia('(max-width:999px)').matches)host.scrollIntoView({behavior:'smooth',block:'start'});map.setView(marker.getLatLng(),14);if(displays.input.checked)marker.openPopup();}}};

@@ -17,11 +17,11 @@ const data={segment_speed_list:{date:'2026-12-21',time:'03:27:00',segments:{segm
 const feed=segmentSpeeds(data,at+180000);
 assert.equal(feed.at,at);
 assert.equal(Object.keys(feed.speeds).length,6);
-const {groups}=roadSegments(feed,at+180000);
+const {groups}=roadSegments(feed,roadPaths,at+180000);
 for(const [index,level] of ['congested','amber','good'].entries()){
  assert.deepEqual(groups.get(level),[...roadPaths[ids[index*2]],...roadPaths[ids[index*2+1]]]);
 }
 assert.equal(segmentSpeeds(data,at+900000).at,null);
 assert.equal(segmentSpeeds(data,at-120000).at,null);
-assert.equal(roadSegments(feed,at+900000).captured,0);
-assert.equal(roadSegments([{road_saturation_level:'TRAFFIC GOOD'}],at).captured,0);
+assert.equal(roadSegments(feed,roadPaths,at+900000).captured,0);
+assert.equal(roadSegments([{road_saturation_level:'TRAFFIC GOOD'}],roadPaths,at).captured,0);
