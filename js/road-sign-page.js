@@ -1,4 +1,4 @@
-import {journeyRows,stateLabels} from './journey-data.js?v=2';
+import {journeyRows,stateLabels} from './journey-data.js?v=3';
 // Supply the existing sign collectors with the same state markup as the home
 // widgets. The LED, message selection, artwork and fullscreen implementation
 // are all owned by road-sign.js, rather than duplicated on this page.

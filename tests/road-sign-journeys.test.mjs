@@ -27,10 +27,10 @@ for(const code of ['CH','EH','WH','ABT','WNCG','PFL','LRT','SMT','TSCA','ATL','T
 
 const {readFile} = await import('node:fs/promises');
 const script=await readFile(new URL('../js/road-sign-transport.js',import.meta.url),'utf8');
-assert.match(script,/journey-data\.js\?v=2/);
+assert.match(script,/journey-data\.js\?v=3/);
 
 for(const file of ['../index.html','../js/road-sign-page.js']){
  const text=await readFile(new URL(file,import.meta.url),'utf8');
 assert.match(text,/road-sign\.js\?v=tunnel-speed-v35/);
 }
-assert.match(await readFile(new URL('../road-sign.html',import.meta.url),'utf8'),/road-sign-page\.js\?v=tunnel-speed-v28/);
+assert.match(await readFile(new URL('../road-sign.html',import.meta.url),'utf8'),/road-sign-page\.js\?v=tunnel-speed-v29/);

@@ -8,7 +8,7 @@ export function journeyRows(data,now=Date.now()){
  return (Array.isArray(raw)?raw:[raw]).flatMap(r=>{
   const at=observationTime(r.CAPTURE_DATE),name=journeyLocations[r.LOCATION_ID],destination=journeyDestination(r.DESTINATION_ID);
   if(!name||!destination)return [];
-  const fresh=Number.isFinite(at)&&at<=now+60000&&now-at<30*60000;
+  const fresh=Number.isFinite(at)&&at<=now+5*60000&&now-at<30*60000;
   const type=Number(r.JOURNEY_TYPE),value=Number(r.JOURNEY_DATA),colour=Number(r.COLOUR_ID);
   const state=!fresh?'unavailable':type===2?(value===1?'congested':value===3?'closed':'unavailable'):type===1&&value>=0?({1:'slow',2:'amber',3:'good'}[colour]||'unavailable'):'unavailable';
   return [{id:r.LOCATION_ID+'-'+r.DESTINATION_ID,location:r.LOCATION_ID,destinationCode:r.DESTINATION_ID,name,destination,state,minutes:fresh&&type===1&&state!=='unavailable'?value:null,at}];

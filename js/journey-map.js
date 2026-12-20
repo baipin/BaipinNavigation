@@ -12,7 +12,7 @@ function loadLeaflet(){
 const node=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e;};
 export function installJourneyMap(host){
  const title=node('h2');const caption=node('p');const canvas=node('div');canvas.className='journey-map-canvas';canvas.setAttribute('aria-label','香港行車時間顯示器地圖');const status=node('p');status.className='journey-map-status';status.setAttribute('role','status');const controls=node('div');controls.className='journey-map-region-controls';host.append(title,caption,controls,canvas,status);
- let map=null,L,rows=[],pending=false,selected=null;const markers=new Map();
+ let map=null,L,rows=[],pending=false,selected=null;const markers=new Map(),trafficLines=new Map();
  const sc=()=>document.documentElement.lang==='zh-CN';const t=(a,b)=>sc()?a:b;
  const names=s=>sc()?(journeySimplified[s]||s):s;
  for(const [key,scLabel,tcLabel] of [['all','全部','全部'],['H','香港岛','香港島'],['K','九龙','九龍'],['N','新界','新界'],['SJ','策略干线','策略幹線']]){
@@ -29,9 +29,12 @@ export function installJourneyMap(host){
   controls.querySelectorAll('button').forEach(button=>button.textContent=t(button.dataset.labelSc,button.dataset.labelTc));
   if(!map)return;
   const active=new Set(rows.map(r=>r.location));
-  for(const [id,marker] of markers)if(!active.has(id)){marker.remove();markers.delete(id);}
+  for(const [id,marker] of markers)if(!active.has(id)){marker.remove();markers.delete(id);trafficLines.get(id)?.remove();trafficLines.delete(id);}
   for(const id of active){const info=journeyLocationInfo[id];if(!info)continue;const group=rows.filter(r=>r.location===id),state=group.some(r=>['slow','congested','closed'].includes(r.state))?'slow':group.some(r=>r.state==='amber')?'amber':group.some(r=>r.state==='good')?'good':'unavailable';
    let marker=markers.get(id);if(!marker){marker=L.marker([info.lat,info.lon],{title:id+' '+group[0].name,keyboard:true});marker.addTo(map);marker.bindPopup(()=>popup(id),{maxWidth:320});marker.on('click',()=>selected=id);markers.set(id,marker);}
+   const lineColor=state==='slow'?'#d52f3f':state==='amber'?'#e3a400':state==='good'?'#16b83a':'#70777b';
+   let line=trafficLines.get(id);if(!line){line=L.polyline([], {weight:6,opacity:.9,lineCap:'round',interactive:false});line.addTo(map);trafficLines.set(id,line);}
+   line.setLatLngs([[info.lat,info.lon-0.008],[info.lat,info.lon+0.008]]).setStyle({color:lineColor});
    marker.setIcon(L.divIcon({className:'journey-map-marker '+state,html:`<span>${id}</span>`,iconSize:[44,28],iconAnchor:[22,14]}));
   }
   if(selected&&markers.get(selected)?.isPopupOpen())markers.get(selected).setPopupContent(popup(selected));

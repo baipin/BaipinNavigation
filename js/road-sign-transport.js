@@ -1,4 +1,4 @@
-import {tunnelMessage,journeySignMessages} from './journey-data.js?v=2';
+import {tunnelMessage,journeySignMessages} from './journey-data.js?v=3';
 // Read actual states rendered by the existing official-data widgets. Do not
 // interpret unavailable data or MTR non-service hours as a service incident.
 import {journeyMessage} from './road-sign-journeys.js?v=8';
