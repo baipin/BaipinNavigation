@@ -431,21 +431,27 @@
         .city-flight-stat { padding:10px; border-radius:10px; background:rgba(128,128,128,.1); }
         .city-flight-stat strong { display:block; font:500 1.45rem 'Roboto Mono',monospace; }
         .city-flight-stat small { color:rgba(255,255,255,.65); }
-        #city-flights { background:rgba(12,25,28,.72); border-color:rgba(101,212,190,.18); color:var(--text-main); }
+        #city-flights { background:rgba(255,255,255,.86); border-color:rgba(40,96,90,.22); color:#173b3a; font-family:'Roboto Mono',Consolas,monospace; }
         #city-flights .city-card-head { border-bottom:1px solid rgba(101,212,190,.18); padding-bottom:10px; }
         #city-flights .city-card-title { color:inherit; letter-spacing:.04em; }
-        #city-flights .city-card-caption,#city-flights .city-flight-note { color:#91a5a0; }
+        #city-flights .city-card-caption,#city-flights .city-flight-note { color:#55706d; }
         #city-flights .city-refresh-btn { color:inherit; background:transparent; }
         .city-flight-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; min-width:0; }
-        .city-flight-column { min-width:0; background:rgba(0,0,0,.18); border:1px solid rgba(101,212,190,.18); }
+        .city-flight-column { min-width:0; background:rgba(235,248,246,.72); border:1px solid rgba(40,96,90,.22); }
         .city-flight-column-title { padding:8px 10px; border-bottom:2px solid rgba(101,212,190,.55); color:inherit; font-size:.7rem; font-weight:800; letter-spacing:.08em; }
-        .city-flight-list { display:grid; gap:0; max-height:380px; overflow:auto; padding:0; scrollbar-width:thin; scrollbar-color:rgba(101,212,190,.55) transparent; }
-        .city-flight-row { display:grid; grid-template-columns:54px minmax(0,1fr) 42px auto; gap:8px; align-items:center; min-height:43px; padding:5px 8px; border-bottom:1px solid rgba(101,212,190,.12); background:rgba(0,0,0,.12); font-size:.68rem; line-height:1.2; }
+        .city-flight-list { display:grid; gap:0; max-height:380px; overflow:auto; padding:0; scrollbar-width:thin; scrollbar-color:rgba(40,96,90,.55) transparent; }
+        .city-flight-row { display:grid; grid-template-columns:58px minmax(90px,1fr) 42px minmax(72px,auto); gap:8px; align-items:center; min-height:43px; padding:5px 8px; border-bottom:1px solid rgba(40,96,90,.14); background:rgba(255,255,255,.35); font-size:.68rem; line-height:1.2; }
         .city-flight-row > strong { color:inherit; font-size:.74rem; font-variant-numeric:tabular-nums; }
         .city-flight-row span:first-child { min-width:0; }
-        .city-flight-row small { display:block; color:#d7e1bf; margin-top:2px; font-size:.61rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .city-flight-row > span:nth-child(2) b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .city-flight-row small { display:block; color:#55706d; margin-top:2px; font-size:.61rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .city-flight-status { color:inherit; opacity:.78; max-width:105px; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:.61rem; }
         .city-flight-gate { color:inherit; font-size:.65rem; text-align:center; }
+        .mdui-theme-dark #city-flights { background:rgba(9,22,24,.9); border-color:rgba(101,212,190,.28); color:#e7f5f0; }
+        .mdui-theme-dark #city-flights .city-card-caption,.mdui-theme-dark #city-flights .city-flight-note { color:#a5bfba; }
+        .mdui-theme-dark .city-flight-column { background:rgba(0,0,0,.24); border-color:rgba(101,212,190,.25); }
+        .mdui-theme-dark .city-flight-row { border-bottom-color:rgba(101,212,190,.16); background:rgba(0,0,0,.18); }
+        .mdui-theme-dark .city-flight-row small { color:#c1d6d0; }
         .city-language-btn { margin-left:8px; color:inherit; vertical-align:middle; }
         .page-flow { margin-top:var(--quick-access-offset,0px); display:flex; flex-direction:column; align-items:stretch; width:100%; min-width:0; overflow:visible; }
         .page-flow > .content-layout,
