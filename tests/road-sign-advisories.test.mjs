@@ -12,6 +12,19 @@ const wind='由於強風，港珠澳大橋香港連接路已實施以下特別�
 assert.deepEqual(ids([row(wind)]),['hklr']);
 assert.deepEqual(ids([row('青嶼幹線上下層開放行車。')]),['lantau']);
 assert.deepEqual(ids([row('昂船洲大橋現已封閉。')]),['stonecutters']);
+for(const text of ['青嶼幹線現已封閉，請改道。','青嶼幹線上下層封閉。']){
+ const closed=actualAdvisories([row(text)],{now});assert.equal(closed[0]?.id,'lantauClosed');
+ assert.deepEqual(closed[0].english,['LANTAU LINK CLOSED','DIVERSION AHEAD']);assert.equal(closed[0].chinese,'青嶼幹線封閉 請改道');
+ assert.equal(closed[0].artwork,'/img/road-sign/warning-triangle.svg');assert.notEqual(closed[0].artworkSingle,true);
+}
+for(const text of ['青嶼幹線上層封閉。','青嶼幹線部分行車線封閉。','青嶼幹線往機場方向封閉。','青嶼幹線將於明日封閉。','青嶼幹線並未封閉。','通往青嶼幹線的支路封閉。'])assert.deepEqual(ids([row(text)]),[],text);
+assert.deepEqual(ids([row('青嶼幹線上下層開放行車。',2000),row('青嶼幹線封閉。')]),['lantauClosed']);
+assert.deepEqual(ids([row('青嶼幹線封閉。',2000),row('青嶼幹線已重新開放。')]),[]);
+assert.deepEqual(ids([row('青嶼幹線封閉。',2000),row('青嶼幹線上下層開放行車。')]),['lantau']);
+assert.deepEqual(ids([row('青嶼幹線封閉。',2000),row('青嶼幹線只開放下層行車。')]),[]);
+assert.deepEqual(ids([row('青嶼幹線封閉。',0,{ended:true})]),[]);
+assert.deepEqual(ids([row('青嶼幹線封閉。',7*3600000)]),[]);
+
 for(const text of ['昂船洲大橋部分行車線封閉。','昂船洲大橋往九龍方向封閉。','通往昂船洲大橋的支路封閉。','昂船洲大橋並未封閉。','昂船洲大橋將於明日封閉。','港珠澳大橋將於明日實施強風管制。','青嶼幹線車速限制降至每小時50公里。','港珠澳大橋毋須實施強風管制。'])assert.deepEqual(ids([row(text)]),[],text);
 assert.deepEqual(ids([row(wind,7*3600000)]),[]);
 assert.deepEqual(ids([row(wind,-120000)]),[]);

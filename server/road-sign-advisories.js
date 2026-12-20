@@ -37,6 +37,7 @@ export function happyValleyNight(html,now=Date.now()){
 const artwork='/img/road-sign/warning-triangle.svg';
 const templates={
  hklr:{english:['HIGH WIND','MANAGEMENT ON','HKZB-HKLR'],chinese:'港珠澳大橋實施強風管制',artwork,artworkAlt:'警告'},
+ lantauClosed:{english:['LANTAU LINK CLOSED','DIVERSION AHEAD'],chinese:'青嶼幹線封閉 請改道',artwork,artworkAlt:'警告'},
  lantau:{english:['LANTAU LINK BOTH UPPER','& LOWER DECK OPEN'],chinese:'青嶼幹線上下層行車',artwork,artworkAlt:'警告'},
  stonecutters:{english:['STONECUTTERS','BRIDGE','CLOSED'],chinese:'昂船洲大橋 封閉',artwork,artworkAlt:'警告'},
  racing:{english:['NIGHT HORSERACE','AT HAPPY VALLEY TONIGHT'],chinese:'跑馬地今晚有夜馬賽事',textOnly:true}
@@ -53,9 +54,18 @@ export function actualAdvisories(records,{now=Date.now(),nightRace=false}={}){
     if(cleared)latest.set('hklr',false);
     else if(!future&&/管制|已實施|現正實施|車速限制.*(?:降|降低)/.test(text))latest.set('hklr',true);
    }
-   if(/青嶼幹線/.test(text)){
-    if(!future&&/(?:上下層|上層及下層|上層和下層).{0,16}(?:行車|開放|通車)/.test(text)&&!/不開放|未開放|暫停|封閉/.test(text)&&!row.ended)latest.set('lantau',true);
-    else if(/上層|下層/.test(text)&&/封閉|改行|只開放|僅開放/.test(text)&&!future)latest.set('lantau',false);
+   if(/青嶼幹線/.test(text)&&!future){
+    const bothDecks=/(?:上下層|上層及下層|上層和下層)/.test(text);
+    const closure=/封閉/.test(text)&&!/並非封閉|並未封閉|不會封閉|不封閉|無須封閉|毋須封閉/.test(text);
+    const partial=/部分|部份|行車線|慢線|快線|支路|入口|出口|通往|附近|往青嶼幹線|方向/.test(text)||(/上層|下層/.test(text)&&!bothDecks);
+    if(cleared){latest.set('lantauClosed',false);}
+    else if(closure&&!partial){latest.set('lantauClosed',true);latest.set('lantau',false);}
+    if(bothDecks&&/(?:行車|開放|通車)/.test(text)&&!/不開放|未開放|暫停|封閉/.test(text)&&!row.ended){latest.set('lantau',true);latest.set('lantauClosed',false);}
+    else if(/上層|下層/.test(text)&&/封閉|改行|只開放|僅開放/.test(text)){
+     latest.set('lantau',false);
+     // A newer explicit partial reopening supersedes an earlier total closure.
+     if(/只開放|僅開放|改行/.test(text))latest.set('lantauClosed',false);
+    }
    }
    if(/昂船洲大橋/.test(text)){
     if(cleared)latest.set('stonecutters',false);
