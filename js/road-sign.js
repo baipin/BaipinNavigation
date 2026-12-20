@@ -1,4 +1,4 @@
-import {activeSignWarnings,generalMessages,warningMessage,rainfallAdvisory} from './road-sign-model.js?v=5';
+import {activeSignWarnings,generalMessages,warningMessage,rainfallAdvisory,strongWindAdvisory} from './road-sign-model.js?v=6';
 import {transportMessages} from './road-sign-transport.js?v=2';
 import {holidayMessages} from './road-sign-holidays.js?v=1';
 import {mountRoadSign} from './road-sign-template.js?v=1';
@@ -17,7 +17,8 @@ function render(){
     const warnings=activeSignWarnings(summary).map(w=>({warning:w,...warningMessage(w,simple()),source:'weather'}));
     const generalRow=generalMessages[general];
     const rain=rainfallAdvisory(rainfall,simple());
-    const queue=[...warnings,...(rain?[rain]:[]),...transportMessages(),...holidayMessages(document,simple()),...(loaded?[{english:[generalRow[0]],chinese:generalRow[simple()?2:1],symbol:generalRow[3],source:'general'}]:[])],current=queue[index%Math.max(1,queue.length)],warning=current?.warning;
+    const wind=strongWindAdvisory(summary,simple());
+    const queue=[...warnings,...(wind?[wind]:[]),...(rain?[rain]:[]),...transportMessages(),...holidayMessages(document,simple()),...(loaded?[{english:[generalRow[0]],chinese:generalRow[simple()?2:1],symbol:generalRow[3],source:'general'}]:[])],current=queue[index%Math.max(1,queue.length)],warning=current?.warning;
     currentWarning=warning||null;
     currentSource=current?.source||null;
     board.classList.toggle('has-warning',!!current&&!['general','holiday'].includes(current.source));symbol.replaceChildren();message.replaceChildren();

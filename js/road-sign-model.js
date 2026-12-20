@@ -15,6 +15,10 @@ export function warningMessage(warning,simple=false){
     const other={WHOT:['VERY HOT WEATHER WARNING','酷熱天氣警告','酷热天气警告'],WMSGNL:['STRONG MONSOON SIGNAL','強烈季候風信號','强烈季候风信号'],WFROST:['FROST WARNING','霜凍警告','霜冻警告'],WFNTSA:['SPECIAL ANNOUNCEMENT ON FLOODING IN THE NORTHERN NEW TERRITORIES','新界北部水浸特別報告','新界北部水浸特别报告'],WL:['LANDSLIP WARNING','山泥傾瀉警告','山泥倾泻警告'],WTMW:['TSUNAMI WARNING','海嘯警告','海啸警告'],WTM:['TSUNAMI WARNING','海嘯警告','海啸警告'],WTS:['THUNDERSTORM WARNING','雷暴警告','雷暴警告']}[code];
     return {english:[other?.[0]||'WEATHER WARNING','IS NOW ISSUED'],chinese:(other?.[simple?2:1]||warning.name||code)+(simple?'经已发出':'經已發出')};
 }
+export function strongWindAdvisory(summary,simple=false,now=Date.now()){
+    if(!activeSignWarnings(summary,now).some(warning=>warning.code==='WMSGNL'||warning.key==='WMSGNL'))return null;
+    return {english:['STRONG WIND','SLOW DOWN'],chinese:simple?'强风，请慢驶':'強風，請慢駛',symbol:'warning_amber',source:'wind'};
+}
 export function rainfallAdvisory(data,simple=false){
     // Explicit local trigger, not an HKO warning threshold: at least 5 mm in
     // the official past-hour district readings. Never infer observed rain
