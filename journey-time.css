@@ -9,3 +9,4 @@
 .journey-open-page,.journey-refresh-button { color:inherit!important; }
 .journey-refresh-button.is-loading::part(icon) { animation:journey-refresh-spin 900ms linear infinite; }
 @keyframes journey-refresh-spin { to { transform:rotate(360deg); } }
+.journey-map-toggle[aria-pressed="true"]{background:rgba(101,212,190,.22);border-color:#65d4be}

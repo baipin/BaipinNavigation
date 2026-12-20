@@ -11,14 +11,15 @@ function loadLeaflet(){
 }
 const node=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e;};
 export function installJourneyMap(host){
- const title=node('h2');const caption=node('p');const canvas=node('div');canvas.className='journey-map-canvas';canvas.setAttribute('aria-label','香港行車時間顯示器地圖');const status=node('p');status.className='journey-map-status';status.setAttribute('role','status');const controls=node('div');controls.className='journey-map-region-controls';host.append(title,caption,controls,canvas,status);
- let map=null,L,rows=[],pending=false,selected=null;const markers=new Map(),trafficLines=new Map();
+ const title=node('h2');const caption=node('p');const canvas=node('div');canvas.className='journey-map-canvas';canvas.setAttribute('aria-label','香港行車時間顯示器地圖');const status=node('p');status.className='journey-map-status';status.setAttribute('role','status');const controls=node('div');controls.className='journey-map-region-controls';const legend=node('div');legend.className='journey-map-traffic-legend';legend.innerHTML='<span><i class="good"></i>暢順</span><span><i class="amber"></i>稍慢</span><span><i class="slow"></i>擠塞／封閉</span>';host.append(title,caption,controls,canvas,legend,status);
+ let map=null,L,rows=[],pending=false,selected=null,showMarkers=true,showTraffic=true;const markers=new Map(),trafficLines=new Map();
  const sc=()=>document.documentElement.lang==='zh-CN';const t=(a,b)=>sc()?a:b;
  const names=s=>sc()?(journeySimplified[s]||s):s;
  for(const [key,scLabel,tcLabel] of [['all','全部','全部'],['H','香港岛','香港島'],['K','九龙','九龍'],['N','新界','新界'],['SJ','策略干线','策略幹線']]){
   const button=node('button');button.type='button';button.dataset.mapRegion=key;button.dataset.labelSc=scLabel;button.dataset.labelTc=tcLabel;
   button.onclick=async()=>{await start();if(!map)return;const visible=[...markers].filter(([id])=>key==='all'||id.startsWith(key)).map(([,marker])=>marker.getLatLng());if(visible.length)map.fitBounds(L.latLngBounds(visible),{padding:[35,35],maxZoom:14});};controls.append(button);
  }
+ for(const [kind,label] of [['markers','時間顯示器標記'],['traffic','路況條']]){const button=node('button',label);button.type='button';button.className='journey-map-toggle is-on';button.dataset.mapToggle=kind;button.setAttribute('aria-pressed','true');button.onclick=()=>{if(kind==='markers')showMarkers=!showMarkers;else showTraffic=!showTraffic;button.classList.toggle('is-on',kind==='markers'?showMarkers:showTraffic);button.setAttribute('aria-pressed',String(kind==='markers'?showMarkers:showTraffic));paint();};controls.prepend(button);}
  function popup(id){
   const group=rows.filter(r=>r.location===id),wrap=node('div');wrap.className='journey-map-popup';wrap.append(node('strong',id+' '+names(group[0]?.name||'')));
   for(const r of group){const line=node('p','往'+names(r.destination)+' · '+names(stateLabels[r.state])+(r.minutes!==null?' · '+r.minutes+' '+t('分钟','分鐘'):''));line.className=r.state;wrap.append(line);}
@@ -33,9 +34,9 @@ export function installJourneyMap(host){
   for(const id of active){const info=journeyLocationInfo[id];if(!info)continue;const group=rows.filter(r=>r.location===id),state=group.some(r=>['slow','congested','closed'].includes(r.state))?'slow':group.some(r=>r.state==='amber')?'amber':group.some(r=>r.state==='good')?'good':'unavailable';
    let marker=markers.get(id);if(!marker){marker=L.marker([info.lat,info.lon],{title:id+' '+group[0].name,keyboard:true});marker.addTo(map);marker.bindPopup(()=>popup(id),{maxWidth:320});marker.on('click',()=>selected=id);markers.set(id,marker);}
    const lineColor=state==='slow'?'#d52f3f':state==='amber'?'#e3a400':state==='good'?'#16b83a':'#70777b';
-   let line=trafficLines.get(id);if(!line){line=L.polyline([], {weight:6,opacity:.9,lineCap:'round',interactive:false});line.addTo(map);trafficLines.set(id,line);}
-   line.setLatLngs([[info.lat,info.lon-0.008],[info.lat,info.lon+0.008]]).setStyle({color:lineColor});
-   marker.setIcon(L.divIcon({className:'journey-map-marker '+state,html:`<span>${id}</span>`,iconSize:[44,28],iconAnchor:[22,14]}));
+   let line=trafficLines.get(id);if(!line){line=L.polyline([], {weight:10,opacity:1,lineCap:'round',interactive:false,pane:'overlayPane'});line.addTo(map);trafficLines.set(id,line);}
+   line.setLatLngs([[info.lat,info.lon-0.015],[info.lat,info.lon+0.015]]).setStyle({color:lineColor});line.bringToFront();
+   marker.setIcon(L.divIcon({className:'journey-map-marker '+state,html:`<span>${id}</span>`,iconSize:[44,28],iconAnchor:[22,14]}));marker.setOpacity(showMarkers?1:0);line.setOpacity(showTraffic?1:0);
   }
   if(selected&&markers.get(selected)?.isPopupOpen())markers.get(selected).setPopupContent(popup(selected));
   status.textContent='';
