@@ -125,3 +125,12 @@
 .mdui-theme-dark .airport-flight-time-card strong { color:#d9eee8; }
 .mdui-theme-dark .airport-flight-time-card.is-estimated strong { color:#ffd080; }
 .mdui-theme-dark .airport-flight-time-card.is-delayed strong { color:#ff8c84!important; }
+.airport-flight-status-item strong { color:inherit; }
+.airport-flight-state-good strong { color:#167447; }
+.airport-flight-state-info strong { color:#1769aa; }
+.airport-flight-state-warn strong { color:#a45b00; }
+.airport-flight-state-danger strong,.airport-flight-state-urgent strong { color:#b52d25; }
+.mdui-theme-dark .airport-flight-state-good strong { color:#83d9a5; }
+.mdui-theme-dark .airport-flight-state-info strong { color:#8fc7ff; }
+.mdui-theme-dark .airport-flight-state-warn strong { color:#ffd080; }
+.mdui-theme-dark .airport-flight-state-danger strong,.mdui-theme-dark .airport-flight-state-urgent strong { color:#ff958e; }
