@@ -431,21 +431,21 @@
         .city-flight-stat { padding:10px; border-radius:10px; background:rgba(128,128,128,.1); }
         .city-flight-stat strong { display:block; font:500 1.45rem 'Roboto Mono',monospace; }
         .city-flight-stat small { color:rgba(255,255,255,.65); }
-        #city-flights { background:#071417; border-color:#30494a; color:#f2e85b; font-family:'Roboto Mono',Consolas,monospace; }
-        #city-flights .city-card-head { border-bottom:1px solid #30494a; padding-bottom:10px; }
-        #city-flights .city-card-title { color:#f2e85b; letter-spacing:.04em; }
+        #city-flights { background:rgba(12,25,28,.72); border-color:rgba(101,212,190,.18); color:var(--text-main); }
+        #city-flights .city-card-head { border-bottom:1px solid rgba(101,212,190,.18); padding-bottom:10px; }
+        #city-flights .city-card-title { color:inherit; letter-spacing:.04em; }
         #city-flights .city-card-caption,#city-flights .city-flight-note { color:#91a5a0; }
-        #city-flights .city-refresh-btn { color:#f2e85b; background:transparent; }
+        #city-flights .city-refresh-btn { color:inherit; background:transparent; }
         .city-flight-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; min-width:0; }
-        .city-flight-column { min-width:0; background:#061012; border:1px solid #2c4445; }
-        .city-flight-column-title { padding:8px 10px; border-bottom:2px solid #d5b800; color:#ffe900; font-size:.7rem; font-weight:800; letter-spacing:.08em; }
-        .city-flight-list { display:grid; gap:0; max-height:380px; overflow:auto; padding:0; scrollbar-width:thin; scrollbar-color:#6c761f transparent; }
-        .city-flight-row { display:grid; grid-template-columns:54px minmax(0,1fr) 42px auto; gap:8px; align-items:center; min-height:43px; padding:5px 8px; border-bottom:1px solid #1e3435; background:#071719; font-size:.68rem; line-height:1.2; }
-        .city-flight-row > strong { color:#ffe900; font-size:.74rem; font-variant-numeric:tabular-nums; }
+        .city-flight-column { min-width:0; background:rgba(0,0,0,.18); border:1px solid rgba(101,212,190,.18); }
+        .city-flight-column-title { padding:8px 10px; border-bottom:2px solid rgba(101,212,190,.55); color:inherit; font-size:.7rem; font-weight:800; letter-spacing:.08em; }
+        .city-flight-list { display:grid; gap:0; max-height:380px; overflow:auto; padding:0; scrollbar-width:thin; scrollbar-color:rgba(101,212,190,.55) transparent; }
+        .city-flight-row { display:grid; grid-template-columns:54px minmax(0,1fr) 42px auto; gap:8px; align-items:center; min-height:43px; padding:5px 8px; border-bottom:1px solid rgba(101,212,190,.12); background:rgba(0,0,0,.12); font-size:.68rem; line-height:1.2; }
+        .city-flight-row > strong { color:inherit; font-size:.74rem; font-variant-numeric:tabular-nums; }
         .city-flight-row span:first-child { min-width:0; }
         .city-flight-row small { display:block; color:#d7e1bf; margin-top:2px; font-size:.61rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-        .city-flight-status { color:#f6e84f; max-width:105px; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:.61rem; }
-        .city-flight-gate { color:#ffe900; font-size:.65rem; text-align:center; }
+        .city-flight-status { color:inherit; opacity:.78; max-width:105px; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:.61rem; }
+        .city-flight-gate { color:inherit; font-size:.65rem; text-align:center; }
         .city-language-btn { margin-left:8px; color:inherit; vertical-align:middle; }
         .page-flow { margin-top:var(--quick-access-offset,0px); display:flex; flex-direction:column; align-items:stretch; width:100%; min-width:0; overflow:visible; }
         .page-flow > .content-layout,
@@ -4355,15 +4355,9 @@ function setBackgroundToCookie(value) {
         };
         const cityOfficialFlightsFetch = async (force = false) => {
             if (!force) { const cached = cityFlightAwareReadCache(); if (cached?.source?.includes('hongkongairport.com')) return cached; }
-            const date = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Hong_Kong',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-            const endpoint = (arrival) => 'https://www.hongkongairport.com/flightinfo-rest/rest/flights/past?date='+date+'&lang=en&cargo=false&arrival='+arrival+'&_='+Date.now();
-            const [a,d] = await Promise.all([fetch(endpoint('true'),{cache:'no-store'}),fetch(endpoint('false'),{cache:'no-store'})]);
-            if(!a.ok||!d.ok) throw Error('Hong Kong Airport flight API unavailable');
-            const normalize = (response,direction) => response.flatMap(day=>day.list||[]).map(row=>({
-                no:(row.flight||[]).map(item=>item.no).join(' / ')||'--', type:(row.flight||[]).map(item=>item.airline).join(' / '),
-                place:(direction==='arrival'?row.origin:row.destination||[]).join(' / ')||'--', time:row.time||'--', status:row.status||'--', gate:row.stand||row.hall||row.terminal||''
-            })).slice(0,18);
-            return cityFlightAwareWriteCache({source:'https://www.hongkongairport.com/flightinfo-rest/',fetchedAt:Date.now(),arrivals:normalize(await a.json(),'arrival'),departures:normalize(await d.json(),'departure')});
+            const response=await fetch('/api/sync?content=airport-flights&_='+Date.now(),{cache:'no-store'});
+            if(!response.ok) throw Error('Hong Kong Airport flight API unavailable');
+            return cityFlightAwareWriteCache(await response.json());
         };
         const cityPrepareFlightColumns = () => {
             const oldList = document.getElementById('city-flight-list');
@@ -4393,7 +4387,7 @@ function setBackgroundToCookie(value) {
                 const renderFlight = (row) => `<div class="city-flight-row"><strong>${cityEsc(row.time || '--')}</strong><span><b>${cityEsc(row.no || '--')}</b><small>${cityEsc(row.type || '--')} · ${cityEsc(row.place || '--')}</small></span><span class="city-flight-gate">${cityEsc(row.gate || '')}</span><span class="city-flight-status">${cityEsc(row.status || '--')}</span></div>`;
                 arrivalsList.innerHTML = arrivals.length ? arrivals.slice(0, 12).map(renderFlight).join('') : '<div class="city-card-caption">暫無抵達航班</div>';
                 departuresList.innerHTML = departures.length ? departures.slice(0, 12).map(renderFlight).join('') : '<div class="city-card-caption">暫無出發航班</div>';
-                document.getElementById('city-flight-note').textContent = `FlightAware · ${new Date(data.fetchedAt).toLocaleTimeString('zh-HK', { hour:'2-digit', minute:'2-digit', hour12:false })} · 30 分鐘快取`;
+                document.getElementById('city-flight-note').textContent = `香港国际机场官方资料 · ${new Date(data.fetchedAt).toLocaleTimeString('zh-HK', { hour:'2-digit', minute:'2-digit', hour12:false })}`;
             } catch (error) {
                 arrivalsList.innerHTML = '<div class="city-card-caption">航班資料暫時不可用</div>';
                 departuresList.innerHTML = '<div class="city-card-caption">航班資料暫時不可用</div>';
