@@ -1,4 +1,4 @@
-import {sanitizePreset} from './preset-schema.js?v=widgets-v11';
+import {sanitizePreset} from './preset-schema.js?v=road-sign-v12';
 
 // Change only the vault in the latest cloud revision, never upload local preferences.
 export async function removeCloudCalendarVault(request) {

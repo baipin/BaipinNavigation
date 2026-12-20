@@ -7,15 +7,15 @@ body[data-road-sign-page] #road-sign-widget { border-radius:18px; background:rgb
 body[data-road-sign-page] main > h1 { margin-top:0; }
 body[data-road-sign-page] #road-sign-widget .road-sign-board { height:clamp(240px,45vh,500px); }
 #road-sign-widget .road-sign-board { height:200px; }
-.road-sign-board [data-sign-message] { min-width:0; max-height:100%; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#c18a36 transparent; }
+.road-sign-board [data-sign-message] { min-width:0; max-height:100%; overflow:hidden; }
 .road-sign-actions { display:flex; flex:none; }
 .road-sign-actions mdui-button-icon { color:inherit; }
 .road-sign-board { position:relative; display:grid; grid-template-columns:64px minmax(0,1fr); align-items:center; gap:12px; width:100%; min-height:160px; box-sizing:border-box; padding:16px 24px; border:5px solid #333d39; border-radius:8px; background:#080c09; color:#ffba40; text-align:center; font-family:Consolas,'Courier New',monospace; box-shadow:inset 0 0 22px #000; }
 .road-sign-board::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.05; background:radial-gradient(transparent 1px,#000 1.5px); background-size:4px 4px; }
 .road-sign-symbol img { width:64px; height:64px; object-fit:contain; }
 .road-sign-symbol .material-icons { font-size:54px; }
-.road-sign-english { font-family:'VCR_OSD_MONO',Consolas,monospace; font-weight:400; font-size:clamp(14px,2vw,22px); letter-spacing:.04em; line-height:1.25; white-space:pre-line; text-transform:uppercase; }
-.road-sign-chinese { font-family:'NotoSerifHK-Regular','PMingLiU',serif; font-size:clamp(20px,2.5vw,28px); font-weight:400; letter-spacing:.1em; line-height:1.45; overflow-wrap:anywhere; }
+.road-sign-english { font-family:'VCR_OSD_MONO',Consolas,monospace; font-weight:400; font-size:calc(clamp(14px,2vw,22px) * var(--sign-fit,1)); letter-spacing:.04em; line-height:1.25; white-space:pre-line; text-transform:uppercase; overflow-wrap:anywhere; }
+.road-sign-chinese { font-family:'NotoSerifHK-Regular','PMingLiU',serif; font-size:calc(clamp(20px,2.5vw,28px) * var(--sign-fit,1)); font-weight:400; letter-spacing:.1em; line-height:1.45; overflow-wrap:anywhere; }
 @supports (background-clip:text) {
     .road-sign-english,.road-sign-chinese { color:transparent; background-image:radial-gradient(circle,#ffda75 0 63%,#d8952d 68%,transparent 74%); background-size:2px 2px; background-clip:text; -webkit-background-clip:text; filter:drop-shadow(0 0 1px #ffb83c66); }
     .road-sign-fullscreen .road-sign-english,.road-sign-fullscreen .road-sign-chinese { background-size:4px 4px; }
@@ -37,9 +37,18 @@ body[data-road-sign-page] #road-sign-widget .road-sign-board { height:clamp(240p
 .road-sign-fullscreen .road-sign-board { flex:1; grid-template-columns:18% minmax(0,1fr); }
 .road-sign-fullscreen .road-sign-symbol img { width:90%; height:auto; max-height:30vh; }
 .road-sign-fullscreen .road-sign-symbol .material-icons { font-size:clamp(60px,12vw,180px); }
-.road-sign-fullscreen .road-sign-english { font-size:clamp(18px,4vw,64px); }
-.road-sign-fullscreen .road-sign-chinese { font-size:clamp(26px,5vw,86px); }
+.road-sign-fullscreen .road-sign-english { font-size:calc(clamp(18px,4vw,64px) * var(--sign-fit,1)); }
+.road-sign-fullscreen .road-sign-chinese { font-size:calc(clamp(26px,5vw,86px) * var(--sign-fit,1)); }
 @media(forced-colors:active) { .road-sign-english,.road-sign-chinese { color:CanvasText; background:none; } }
 .road-sign-fullscreen .road-sign-advisory { font-size:clamp(14px,2vw,30px); }
 @media(max-width:450px) { .road-sign-board { gap:10px; padding:24px 22px; grid-template-columns:44px minmax(0,1fr); }.road-sign-symbol img { width:44px;height:44px; }.road-sign-symbol .material-icons { font-size:40px; } }
 @media(prefers-reduced-motion:reduce) { .has-warning .road-sign-lamp { animation:none; } }
+.road-sign-settings { --z-index:3200; }
+.road-sign-settings::part(panel) { width:min(640px,calc(100vw - 24px)); max-height:calc(100dvh - 32px); background:var(--glass-bg,rgba(255,255,255,.96)); color:var(--text-main,#222); border-radius:28px; }
+.road-sign-settings::part(body) { scrollbar-width:thin; scrollbar-color:#8886 transparent; }
+.road-sign-settings-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
+.road-sign-settings p { font-size:.8rem; line-height:1.6; opacity:.7; }
+.road-sign-custom-list { display:grid; gap:16px; }
+.road-sign-custom-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px; gap:8px; align-items:center; }
+.road-sign-custom-row mdui-text-field { min-width:0; }
+@media(max-width:500px) { .road-sign-settings-options { grid-template-columns:1fr; }.road-sign-custom-row { grid-template-columns:minmax(0,1fr) 40px; }.road-sign-custom-row mdui-text-field { grid-column:1; }.road-sign-custom-row mdui-button-icon { grid-column:2; grid-row:1 / 3; } }

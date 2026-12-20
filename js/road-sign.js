@@ -1,7 +1,10 @@
 import {activeSignWarnings,generalMessages,warningMessage,rainfallAdvisory,strongWindAdvisory,randomGeneralMessageIndex} from './road-sign-model.js?v=8';
-import {transportMessages} from './road-sign-transport.js?v=6';
+import {transportMessages} from './road-sign-transport.js?v=7';
 import {holidayMessages} from './road-sign-holidays.js?v=1';
-import {mountRoadSign} from './road-sign-template.js?v=1';
+import {mountRoadSign} from './road-sign-template.js?v=2';
+import {loadSignPreferences,signPreferenceKey} from './road-sign-preferences.js';
+import {installSignSettings} from './road-sign-settings.js';
+import {clearSignCalendar,refreshSignCalendar,signCalendarMessages} from './road-sign-calendar.js';
 const card=document.getElementById('road-sign-widget');
 mountRoadSign(card);
 const board=card.querySelector('.road-sign-board'),message=board.querySelector('[data-sign-message]'),symbol=board.querySelector('[data-sign-symbol]'),meta=card.querySelector('[data-sign-status]');
@@ -11,6 +14,22 @@ const t=(sc,tc)=>simple()?sc:tc;
 let summary={},loaded=false,failed=false,updated='',index=0,general=randomGeneralMessageIndex(),busy=false,expanded=false;
 let currentWarning=null,currentSource=null;
 let rainfall=null;
+let preferences=loadSignPreferences(),fitFrame=0;
+function fitMessage(){
+    if(fitFrame)return;fitFrame=requestAnimationFrame(()=>{
+        fitFrame=0;message.style.removeProperty('--sign-fit');
+        const available=board.clientHeight-40;
+        let scale=1;
+        for(let pass=0;pass<3&&message.scrollHeight>available;pass++){
+            scale*=Math.min(.95,available/Math.max(message.scrollHeight,1));
+            message.style.setProperty('--sign-fit',String(scale));
+        }
+    });
+}
+new ResizeObserver(fitMessage).observe(board);
+const settings=installSignSettings(card,()=>{preferences=loadSignPreferences();index=0;render();void refreshCalendar();});
+async function refreshCalendar(){if(preferences.enabled.calendar){await refreshSignCalendar();render();}else clearSignCalendar();}
+card.querySelector('[data-sign-settings]').addEventListener('click',async()=>{if(document.fullscreenElement)await document.exitFullscreen();if(dialog.open)dialog.close();});
 function render(){
     card.querySelector('[data-sign-title]').textContent=t('道路信息牌','道路訊息牌');
     const open=card.querySelector('[data-sign-open]');open.hidden=!!document.body.dataset.roadSignPage;open.setAttribute('aria-label',t('在新分页开启','在新分頁開啟'));open.href='/road-sign.html?lang='+(simple()?'sc':'tc');
@@ -18,22 +37,25 @@ function render(){
     const generalRow=generalMessages[general];
     const rain=rainfallAdvisory(rainfall,simple());
     const wind=strongWindAdvisory(summary,simple());
-    const queue=[...warnings,...(wind?[wind]:[]),...(rain?[rain]:[]),...transportMessages(),...holidayMessages(document,simple()),...(loaded?[{english:[generalRow[0]],chinese:generalRow[simple()?2:1],symbol:generalRow[3],source:'general'}]:[])],current=queue[index%Math.max(1,queue.length)],warning=current?.warning;
+    const custom=preferences.custom.map(row=>({english:row.english?[row.english]:[],chinese:row.chinese,symbol:'edit_note',source:'custom'}));
+    const queue=[...warnings,...(wind?[wind]:[]),...(rain?[rain]:[]),...transportMessages(),...holidayMessages(document,simple()),...signCalendarMessages(),...custom,...(loaded?[{english:[generalRow[0]],chinese:generalRow[simple()?2:1],symbol:generalRow[3],source:'general'}]:[])].filter(item=>preferences.enabled[item.source]),current=queue[index%Math.max(1,queue.length)],warning=current?.warning;
     currentWarning=warning||null;
     currentSource=current?.source||null;
-    board.classList.toggle('has-warning',!!current&&!['general','holiday'].includes(current.source));symbol.replaceChildren();message.replaceChildren();
+    board.classList.toggle('has-warning',!!current&&!['general','holiday','calendar','custom'].includes(current.source));symbol.replaceChildren();message.replaceChildren();
     const english=document.createElement('div'),chinese=document.createElement('div');english.className='road-sign-english';chinese.className='road-sign-chinese';
     if(current){
         if(warning?.icon){const img=document.createElement('img');img.src='/img/hko-warnings/'+warning.icon+'.gif';img.alt=warning.name||warning.code;symbol.append(img);}
         else {const icon=document.createElement('span');icon.className='material-icons';icon.textContent=current.symbol||'warning_amber';symbol.append(icon);}
         english.textContent=current.english.join('\n');chinese.textContent=current.chinese;message.append(english,chinese);
     }else if(loaded){
-        const row=generalMessages[general],icon=document.createElement('span');icon.className='material-icons';icon.textContent=row[3];symbol.append(icon);english.textContent=row[0];chinese.textContent=row[simple()?2:1];message.append(english,chinese);
+        chinese.textContent=t('暂无已选择的轮播内容','暫無已選擇的輪播內容');message.append(chinese);
     }else {const progress=document.createElement('mdui-circular-progress');message.append(progress,document.createTextNode(failed?t('天气警告暂时无法读取','天氣警告暫時無法讀取'):t('正在读取天气警告…','正在讀取天氣警告…')));}
     meta.textContent=failed?t('天气警告更新失败，请稍后重试','天氣警告更新失敗，請稍後重試'):'';
     meta.hidden=!failed;
     fullscreen.icon=expanded?'fullscreen_exit':'fullscreen';fullscreen.title=t(expanded?'退出全屏':'全屏显示',expanded?'退出全屏':'全螢幕顯示');fullscreen.setAttribute('aria-label',fullscreen.title);
     card.querySelector('[data-sign-refresh]').setAttribute('aria-label',t('刷新信息牌','重新整理訊息牌'));
+    card.querySelector('[data-sign-settings]').setAttribute('aria-label',t('轮播设置','輪播設定'));
+    fitMessage();
 }
 async function refresh(){
     if(busy||document.hidden||!window.naviWidgets?.enabled('roadsign'))return;
@@ -67,7 +89,10 @@ let transportFrame=0;
 const transportObserver=new MutationObserver(()=>{if(!transportFrame)transportFrame=requestAnimationFrame(()=>{transportFrame=0;render();});});
 for(const id of ['city-journey-grid','city-rails','city-boundary','city-holidays']){const target=document.getElementById(id);if(target)transportObserver.observe(target,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-label']});}
 setInterval(refresh,60000);
+setInterval(()=>{if(!document.hidden&&window.naviWidgets?.enabled('roadsign'))void refreshCalendar();},300000);
+window.addEventListener('storage',event=>{if(event.key===signPreferenceKey||event.key===null){preferences=loadSignPreferences();render();void refreshCalendar();}});
+document.addEventListener('navi-calendar-updated',()=>{clearSignCalendar();void refreshCalendar();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 document.addEventListener('navi-widgets-change',e=>{if(e.detail?.id==='roadsign'&&e.detail.enabled)refresh();});
 new MutationObserver(()=>{render();refresh();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-render();void refresh();
+render();void refresh();void refreshCalendar();
