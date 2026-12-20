@@ -2,8 +2,8 @@
     const section=document.getElementById('epg-section');
     if(!section)return;
     const strings={
-        sc:{title:'节目表',caption:'香港频道 · 香港时间',today:'今天',tv:'香港电视节目',radio:'香港电台节目',nowFree:'now免费频道',myTvFree:'MyTV SUPER 免费频道',all:'全部',source:'电视节目取自公开节目表；港台及新城节目取自官方时刻表。广播频道名称链接至百品电台。',unavailable:'暂未接入可读取的节目表',empty:'这段时间没有节目资料',loading:'正在载入节目表…',failed:'暂时无法读取节目表',retry:'重试',updated:'更新',rthkTv:'港台电视',rthkRadio:'香港电台',cr:'商业电台',watch:'观看直播',addCalendar:'加入日历',currentProgram:'正在播放',scheduledProgram:'节目时段'},
-        tc:{title:'節目表',caption:'香港頻道 · 香港時間',today:'今天',tv:'香港電視節目',radio:'香港電台節目',nowFree:'now免費頻道',myTvFree:'MyTV SUPER 免費頻道',all:'全部',source:'電視節目取自公開節目表；港台及新城節目取自官方時刻表。廣播頻道名稱連結至百品電台。',unavailable:'暫未接入可讀取的節目表',empty:'這段時間沒有節目資料',loading:'正在載入節目表…',failed:'暫時無法讀取節目表',retry:'重試',updated:'更新',rthkTv:'港台電視',rthkRadio:'香港電台',cr:'商業電台',watch:'觀看直播',addCalendar:'加入日曆',currentProgram:'正在播放',scheduledProgram:'節目時段'}
+        sc:{title:'节目表',caption:'香港频道 · 香港时间',today:'今天',tv:'香港电视节目',radio:'香港电台节目',nowFree:'now免费频道',myTvFree:'MyTV SUPER 免费频道',source:'电视节目取自公开节目表；港台及新城节目取自官方时刻表。广播频道名称链接至百品电台。',unavailable:'暂未接入可读取的节目表',empty:'这段时间没有节目资料',loading:'正在载入节目表…',failed:'暂时无法读取节目表',retry:'重试',updated:'更新',rthkTv:'港台电视',rthkRadio:'香港电台',cr:'商业电台',watch:'观看直播',addCalendar:'加入日历',currentProgram:'正在播放',scheduledProgram:'节目时段'},
+        tc:{title:'節目表',caption:'香港頻道 · 香港時間',today:'今天',tv:'香港電視節目',radio:'香港電台節目',nowFree:'now免費頻道',myTvFree:'MyTV SUPER 免費頻道',source:'電視節目取自公開節目表；港台及新城節目取自官方時刻表。廣播頻道名稱連結至百品電台。',unavailable:'暫未接入可讀取的節目表',empty:'這段時間沒有節目資料',loading:'正在載入節目表…',failed:'暫時無法讀取節目表',retry:'重試',updated:'更新',rthkTv:'港台電視',rthkRadio:'香港電台',cr:'商業電台',watch:'觀看直播',addCalendar:'加入日曆',currentProgram:'正在播放',scheduledProgram:'節目時段'}
     };
     const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
     const language=()=>document.documentElement.lang==='zh-CN'?'sc':'tc';
@@ -13,18 +13,6 @@
     const fmtProgramTime=value=>{const match=String(value||'').match(/^(\d{2}):(\d{2})$/);if(!match)return value||'';const hour=Number(match[1]),minute=Number(match[2]);return `${String(hour%12||12).padStart(2,'0')}:${String(minute).padStart(2,'0')}${hour<12?'AM':'PM'}`;};
     const nowStart=()=>Math.floor(hkMinute()/30)*30;
     let payload=null,loading=false,lastError=false,sectionVisible=false;
-    const groups={
-        '香港電台':['香港電台','香港电台'],
-        '新城':['新城'],
-        '商業電台':['商業電台','商业电台']
-    };
-    function matchesFilter(row,value){
-        if(value==='all')return true;
-        if(row.group==='now免費'||row.group==='now免费')return value==='Now';
-        if(row.group==='MyTV SUPER')return value==='TVB';
-        if(groups[value])return groups[value].includes(row.group)||groups[value].includes(row.groupSc);
-        return row.group===value;
-    }
     function timeRange(label){
         const match=String(label||'').match(/^(\d{2}):(\d{2})$/);
         return match?Number(match[1])*60+Number(match[2]):NaN;
@@ -56,15 +44,9 @@
             const logo=row.logo?`<img class="epg-channel-logo" src="${esc(row.logo)}" alt="" loading="lazy">`:'';
             const channelHref=kind==='radio'?'https://radio.baipon.com/':(row.liveUrl||row.href||'#');
             const category=kind==='nowfree'?text.nowFree:kind==='mytvfree'?'免費':kind==='tv'?'免費':(row.group==='新城'?'新城':row.group==='商業電台'?text.cr:text.rthkRadio);
-            return `<div class="epg-channel-row" data-epg-group="${esc(row.group||'')}" data-epg-group-sc="${esc(row.groupSc||'')}"><div class="epg-channel-cell"><span class="epg-channel-number">${esc(number||'')}</span><a class="epg-channel-link" href="${esc(channelHref)}" target="_blank" rel="noopener noreferrer">${logo}<span class="epg-channel-name">${esc(name)}</span><span aria-hidden="true">›</span></a><span class="epg-free-tag">${esc(category)}</span></div><div class="epg-track">${programList||fallback}</div></div>`;
+            return `<div class="epg-channel-row"><div class="epg-channel-cell"><span class="epg-channel-number">${esc(number||'')}</span><a class="epg-channel-link" href="${esc(channelHref)}" target="_blank" rel="noopener noreferrer">${logo}<span class="epg-channel-name">${esc(name)}</span><span aria-hidden="true">›</span></a><span class="epg-free-tag">${esc(category)}</span></div><div class="epg-track">${programList||fallback}</div></div>`;
         }).join('');
         return `<div class="epg-timeline-inner">${axis}<div class="epg-time-body">${rowMarkup||`<div class="epg-status">${esc(text.empty)}</div>`}</div></div>`;
-    }
-    function applyFilter(){
-        const filter=section.querySelector('[data-epg-filter]')?.value||'all';
-        section.querySelectorAll('.epg-channel-row').forEach(row=>{const match=matchesFilter({group:row.dataset.epgGroup,groupSc:row.dataset.epgGroupSc},filter);row.hidden=!match;});
-        section.querySelectorAll('[data-epg-panel]').forEach(panel=>panel.hidden=!panel.querySelector('.epg-channel-row:not([hidden])'));
-        for(const [kind,group] of [['nowfree','Now'],['mytvfree','TVB']]){const details=section.querySelector(`[data-epg-timeline="${kind}"]`).closest('details');details.hidden=filter!=='all'&&filter!==group;if(!details.hidden&&filter!=='all')details.open=true;}
     }
     function updateCurrentLines(){
         const start=nowStart(),now=hkMinute(),offset=(now-start)/360*100;
@@ -74,13 +56,10 @@
         const text=strings[language()];
         section.querySelector('[data-epg-main-title]').textContent=text.title;
         section.querySelector('[data-epg-main-caption]').textContent=text.caption;
-        section.querySelector('[data-epg-today]').textContent=text.today;
         section.querySelector('[data-epg-title="tv"]').textContent=text.tv;
         section.querySelector('[data-epg-title="radio"]').textContent=text.radio;
         section.querySelector('[data-epg-now-free-title]').textContent=text.nowFree;
         section.querySelector('[data-epg-mytv-free-title]').textContent=text.myTvFree;
-        const filter=section.querySelector('[data-epg-filter]');
-        if(filter)for(const option of filter.options){const labels={all:text.all,RTHK:text.rthkTv,'香港電台':text.rthkRadio,'新城':'新城','商業電台':text.cr};if(labels[option.value])option.textContent=labels[option.value];}
         section.querySelector('[data-epg-source]').innerHTML=`${esc(text.source)} · <a href="https://epg.wwwsta.com/category/hongkong/" target="_blank" rel="noopener noreferrer">EPG</a> · <a href="https://www.mytvsuper.com/tc/epg/" target="_blank" rel="noopener noreferrer">MyTV SUPER</a> · <a href="https://radio.baipon.com/" target="_blank" rel="noopener noreferrer">radio.baipon.com</a>`;
         if(!payload){
             const status=lastError
@@ -101,7 +80,7 @@
             scrollArea.scrollLeft=scrollLeft;
         }
         section.setAttribute('aria-busy','false');
-        applyFilter();updateCurrentLines();
+        updateCurrentLines();
     }
     async function refresh(){
         if(loading||document.hidden||!sectionVisible||!window.naviWidgets?.enabled('epg'))return;
@@ -112,7 +91,6 @@
         finally{loading=false;render();}
     }
     render();
-    section.querySelector('[data-epg-filter]').addEventListener('change',applyFilter);
         const programDialog=document.getElementById('epg-program-dialog');let activeProgram=null;
         programDialog.querySelector('[data-epg-dialog-close]').addEventListener('click',()=>{programDialog.open=false;});
         const programDialogLabels=()=>{programDialog.querySelector('[data-epg-dialog-watch]').textContent=strings[language()].watch;programDialog.querySelector('[data-epg-dialog-calendar]').textContent=strings[language()].addCalendar;};
