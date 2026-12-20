@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+import {journeyRows,tunnelRows,tunnelMessage} from '../js/journey-data.js';import {journeyLocations} from '../js/journey-locations.js';
+import {journeyDestination,journeyMessage} from '../js/road-sign-journeys.js';
+const now=Date.parse('2026-12-16T18:00:00+08:00');
+const raw=(destination,type=1,value=12,colour=1)=>({LOCATION_ID:'SJ1',DESTINATION_ID:destination,CAPTURE_DATE:'2026-12-16T17:59:00',JOURNEY_TYPE:type,JOURNEY_DATA:value,COLOUR_ID:colour});
+const rows=journeyRows({jtis_journey_list:{jtis_journey_time:[raw('LRT'),raw('SMT'),raw('TSCA'),raw('UNKNOWN'),raw('CH',2,3),raw('EH',2,1),raw('WH',2,4)]}},now);
+assert.equal(rows.length,6);assert.equal(rows[2].destination,'九龍西（經八號幹線）');assert.equal(rows[3].state,'closed');assert.equal(rows[3].minutes,null);assert.equal(rows[4].state,'congested');assert.equal(rows[5].state,'unavailable');
+assert.equal(journeyRows({jtis_journey_list:{jtis_journey_time:[raw('LRT')]}},now+3600000)[0].state,'unavailable');
+assert.equal(Object.keys(journeyLocations).length,35);
+for(const code of ['ATSCA','TSCA','SMT','TMCLK','TKTM','TKTL','TKOT','TKOLTT'])assert.ok(journeyDestination(code));
+const source={segment_speed_list:{date:'2026-12-16',time:'17:59:00',segments:{segment:[{segment_id:'105057',speed:55,valid:'Y'},{segment_id:'2905',speed:12,valid:'Y'},{segment_id:'106785',speed:30,valid:'Y'},{segment_id:'106784',speed:90,valid:'N'},{segment_id:'101734',speed:40,valid:'Y'},{segment_id:'101735',speed:20,valid:'Y'}]}}};
+const tunnels=tunnelRows(source,now);assert.equal(tunnels.length,6);assert.equal(tunnels.find(r=>r.id==='CH-hongkong').state,'congested');assert.equal(tunnels.find(r=>r.id==='CH-kowloon').state,'good');assert.equal(tunnels.find(r=>r.id==='WH-hongkong').state,'unavailable');assert.equal(tunnels.find(r=>r.id==='EH-hongkong').state,'amber');
+const invalid=structuredClone(source);invalid.segment_speed_list.segments.segment[0].speed='';assert.equal(tunnelRows(invalid,now).find(r=>r.id==='CH-kowloon').state,'unavailable');
+assert.ok(tunnelRows(source,now+3600000).every(r=>r.state==='unavailable'));
+const led=tunnelMessage(tunnels.find(r=>r.id==='CH-hongkong'));assert.ok(led.english.includes('TO HONG KONG ISLAND'));assert.ok(led.chinese.includes('擠塞'));assert.match(led.artwork,/traffic-queue/);
+assert.ok(journeyMessage({name:'大埔公路',direction:'往城門隧道',status:'封閉'}).english.includes('CLOSED'));
+for(const path of ['index.html','journey-time.html'])assert.match(readFileSync(new URL('../'+path,import.meta.url),'utf8'),/journey-monitor.js/);
+console.log('PASS: all 35 displays, multiple destinations, source bitmap states, six verified tunnel directions, speed validity/freshness, congestion sign and shared page.');

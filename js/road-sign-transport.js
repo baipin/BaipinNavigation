@@ -1,12 +1,14 @@
+import {tunnelMessage} from './journey-data.js';
 // Read actual states rendered by the existing official-data widgets. Do not
 // interpret unavailable data or MTR non-service hours as a service incident.
-import {journeyMessage} from './road-sign-journeys.js?v=6';
+import {journeyMessage} from './road-sign-journeys.js?v=7';
 export function transportMessages(root=document){
     const text=node=>(node?.dataset?.signText||node?.textContent)?.replace(/\s+/g,' ').trim()||'';
     const messages=[];
-    for(const row of root.querySelectorAll('#city-journey-grid .city-journey-card.slow,#city-journey-grid .city-journey-card.amber')){
+    for(const row of root.querySelectorAll('#city-journey-grid .city-journey-card.slow,#city-journey-grid .city-journey-card.amber,#city-journey-grid .city-journey-card.congested,#city-journey-grid .city-journey-card.closed')){
         messages.push(journeyMessage({name:text(row.querySelector('.city-journey-name')),direction:text(row.querySelector('.city-journey-direction')),status:text(row.querySelector('.city-journey-status')),time:text(row.querySelector('.city-journey-value'))}));
     }
+    for(const node of root.querySelectorAll('[data-tunnel-message]')){try{const row=JSON.parse(node.dataset.tunnelMessage);if(['amber','congested'].includes(row.state)&&Date.now()-row.at<15*60000)messages.push(tunnelMessage(row));}catch{}}
     for(const row of root.querySelectorAll('#city-rails .city-rail')){
         const status=row.querySelector('.city-rail-status');
         if(!status?.matches('.warn,.danger'))continue;

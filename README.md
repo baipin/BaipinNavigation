@@ -139,3 +139,16 @@ node tests/site-history.test.mjs
 自訂訊息可在每則內容下方選擇本地圖示及閃燈。未選圖示時文字居中，選取後左右各顯示一個；閃燈開關獨立控制四角燈，仍尊重減少動態效果偏好。舊預設自動補為 `icon: none`、`flash: false`，不改變原有外觀，兩項設定隨預設同步及匯入匯出。風速欄位以 value 屬性及元件值預填 41（或已保存的門檻）。
 
 香港機場航班獨立頁：`/airport-flights.html`。首頁、放大對話框及內頁共用 `js/airport-board.js` 與 `airport-flights.css`，每 30 秒於可見時更新。香港時間 20:00 起另請求翌日抵達與離港資料，跨日列顯示日期；翌日來源失敗仍保留當日航班。資料路由沿用 `/api/sync?content=airport-flights`，不增加 Serverless Function。
+
+
+## 香港行車時間監測
+
+完整內頁：`/journey-time.html`，首頁小工具提供開啟入口；共用 `js/journey-monitor.js`、`js/journey-data.js` 及 `journey-time.css`。內頁按地區展示全部官方顯示器及其目的地方向（目前 35 個顯示器、83 組方向），首頁保留常用方向，其餘預設收起。道路名稱來自運輸署第二代行車時間資料規格：<https://static.data.gov.hk/td/journey-time-indicators-v2/dataspec/dataspec_jtis_tc.pdf>。
+
+路線顏色沿用行車時間來源的 COLOUR_ID；圖像資料的「交通擠塞」「隧道封閉」按 JOURNEY_TYPE/JOURNEY_DATA 獨立處理，不能當作分鐘數。未知代碼不直接顯示。路線資料超過 30 分鐘視為不可用。
+
+過海隧道六個方向使用運輸署即時平均車速 XML：<https://resource.data.one.gov.hk/td/traffic-detectors/irnAvgSpeed-all.xml>。依官方道路中心線幾何及 ROUTE_ID 對照：紅隧往九龍 105057、往香港 2905；西隧往九龍 106785、往香港 106784；東隧往九龍 101734、往香港 101735。這些是各隧道主體的道路段，不代表整條前往隧道的道路或入口車龍。讀數必須 valid=Y、非負及在 15 分鐘內。
+
+城市儀表板舊 traffic-speed API 的擁塞顏色資料已發現過期，因此不以該資料當即時狀態。本站隧道分級是自訂顯示規則：低於 20 km/h 為擠塞，20 至不足 40 km/h 為稍慢，40 km/h 或以上為暢順；介面清楚標明此差異，不聲稱是官方原有分級。無效／過期資料不顯示正常，也不觸發訊息牌。首頁及獨立道路訊息牌共用同一批有效資料，僅將異常方向加入輪播。
+
+資料沿用 `/api/sync?content=road-sign-data`，不增加 Serverless Function。每分鐘更新，可手動重新整理。測試：`node tests/journey-monitor.test.mjs`。

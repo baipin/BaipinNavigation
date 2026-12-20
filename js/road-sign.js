@@ -1,6 +1,6 @@
 import {customSignMessage} from './road-sign-custom.js';
 import {activeSignWarnings,generalMessages,warningMessage,rainfallAdvisory,strongWindAdvisory,randomGeneralMessageIndex,generalSignMessage} from './road-sign-model.js?v=16';
-import {transportMessages} from './road-sign-transport.js?v=10';
+import {transportMessages} from './road-sign-transport.js?v=11';
 import {holidayMessages} from './road-sign-holidays.js?v=2';
 import {ledTraditional} from './road-sign-text.js';
 import {mountRoadSign} from './road-sign-template.js?v=3';
@@ -100,7 +100,7 @@ board.addEventListener('click',()=>{if(currentWarning)window.naviOpenWeatherWarn
 setInterval(()=>{if(document.hidden||!window.naviWidgets?.enabled('roadsign'))return;index++;if(currentSource==='general')general=randomGeneralMessageIndex(general);render();},7000);
 let transportFrame=0;
 const transportObserver=new MutationObserver(()=>{if(!transportFrame)transportFrame=requestAnimationFrame(()=>{transportFrame=0;render();});});
-for(const id of ['city-journey-grid','city-rails','city-boundary','city-holidays']){const target=document.getElementById(id);if(target)transportObserver.observe(target,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-label']});}
+for(const id of ['city-journey-grid','city-tunnel-grid','city-rails','city-boundary','city-holidays']){const target=document.getElementById(id);if(target)transportObserver.observe(target,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-label','data-tunnel-message']});}
 setInterval(refresh,60000);
 setInterval(()=>{if(!document.hidden&&window.naviWidgets?.enabled('roadsign'))void refreshCalendar();},300000);
 window.addEventListener('storage',event=>{if(event.key===signPreferenceKey||event.key===null){preferences=loadSignPreferences();render();void refreshCalendar();}});
