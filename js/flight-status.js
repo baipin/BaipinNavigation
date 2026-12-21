@@ -30,4 +30,24 @@
         for(const [pattern,tc,sc,state] of rules)if(pattern.test(raw))return {text:raw.replace(pattern,simple?sc:tc),state};
         return {text:raw||(simple?'按计划':'按計劃'),state:'normal'};
     };
+
+    window.naviFlightReport=(row,simple=false)=>{
+        const raw=clean(row.status);
+        const timing=window.naviFlightTiming(raw,row.departure);
+        const {time,date}=timing;
+        const scheduled=row.scheduledAt??Date.parse(row.date+'T'+row.time+':00+08:00');
+        const delayed=!!time&&Date.parse((date||row.date)+'T'+time+':00+08:00')>scheduled;
+        const atGate=!row.departure&&/^At gate\b/i.test(raw);
+        let {text,state}=window.naviFlightStatus(raw,simple);
+        if(atGate){
+            const stand=String(row.gate||row.stand||'').trim();
+            text=time+(simple?'已抵达停机位':'已抵達停機位')+stand;
+            if(date&&date!==row.date)text+=' ('+date+')';
+        }else if(!row.departure&&!timing.cancelled&&(delayed||/^Delayed\b/i.test(raw))){
+            // Touchdown alone does not mean the aircraft has reached its stand.
+            if(!/^Delayed\b/i.test(raw))text=(simple?'延误':'延誤')+' · '+text;
+            state='danger';
+        }
+        return {text,state,atGate,delayed,timing};
+    };
 })();

@@ -17,10 +17,8 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
         const from=point(origin,airportName(origin),'is-origin'),to=point(destination,airportName(destination),'is-destination');
         const path=document.createElement('div');path.className='airport-flight-route-path';const icon=document.createElement('span');icon.className='material-icons';icon.textContent='flight';path.append(icon);
         const routeMeta=document.createElement('small');routeMeta.textContent=(row.no||'--')+'  ·  '+(row.date||'--');route.append(from,path,to,routeMeta);content.append(route);
-        const statusInfo=window.naviFlightStatus(row.status,sc);
-        const {actual,cancelled,time,date}=window.naviFlightTiming(row.status,row.departure);
-        const reportedDate=date||row.date;
-        const delayed=!!time&&Date.parse(reportedDate+'T'+time+':00+08:00')>row.scheduledAt;
+        const statusInfo=window.naviFlightReport(row,sc);
+        const {delayed,timing:{actual,cancelled,time,date}}=statusInfo;
         route.classList.toggle('is-delayed',delayed);path.classList.toggle('is-delayed',delayed);routeMeta.classList.toggle('is-delayed',delayed);route.classList.add('airport-flight-state-'+statusInfo.state);
         const timing=document.createElement('section');timing.className='airport-flight-detail-timing';
         const addTime=(label,value,kind,day)=>{
@@ -363,10 +361,10 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
                     const shared=codes.slice(1);
                     const codeGroup=shared.map(code=>`<b>${cityEsc(code)}</b>`).join('');
                     const location=String(row.place||'--').split(/\s*\/\s*/).map(code=>cityAirportPlace(code,sc)).join(' / ');
-                    const {text:status,state}=window.naviFlightStatus(row.status,sc);
+                    const {text:status,state,atGate}=window.naviFlightReport(row,sc);
                     const gate=departure
                         ?(row.gate?(sc?'登机闸口 ':'登機閘口 ')+row.gate:(sc?'登机闸口待定':'登機閘口待定'))
-                        :(row.gate?(sc?'停机位 ':'停機位 ')+row.gate:'');
+                        :(!atGate&&row.gate?(sc?'停机位 ':'停機位 ')+row.gate:'');
                     const hall=!departure&&row.hall?(sc?'接机大堂 ':'接機大堂 ')+row.hall:'';
                     const belt=!departure&&row.baggage?(sc?'行李转盘 ':'行李轉盤 ')+row.baggage:'';
                     const latest=[status,row.terminal,gate,hall,belt].filter(Boolean).join('  ');

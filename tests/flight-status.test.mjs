@@ -29,3 +29,21 @@ for(const [status,departure,actual,time,date=''] of [
     assert.deepEqual([result.actual,result.time,result.date],[actual,time,date],status);
 }
 assert.equal(window.naviFlightTiming('Cancelled',false).cancelled,true);
+
+const arrival={date:'2026-12-21',time:'10:00',gate:'N30'};
+for(const [status,text,state] of [
+    ['Est at 10:01','延誤 · 預計 10:01','danger'],
+    ['Est at 10:00','預計 10:00','info'],
+    ['Est at 09:59','預計 09:59','info'],
+    ['Landed 10:02','延誤 · 已著陸 10:02','danger'],
+    ['At gate 10:08','10:08已抵達停機位N30','good'],
+    ['Delayed','延誤','danger'],
+    ['Cancelled','已取消','danger']
+]){
+    const report=window.naviFlightReport({...arrival,status});
+    assert.equal(report.text,text);
+    assert.equal(report.state,state);
+}
+assert.equal(window.naviFlightReport({...arrival,status:'At gate 10:08'},true).text,'10:08已抵达停机位N30');
+assert.equal(window.naviFlightReport({...arrival,status:'Est at 00:01 (22/12/2026)'}).state,'danger');
+assert.equal(window.naviFlightReport({...arrival,departure:true,status:'Est at 10:01'}).state,'info');
