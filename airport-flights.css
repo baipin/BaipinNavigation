@@ -154,3 +154,7 @@
 @keyframes flight-row-surface {
     50%,100% { background-color:transparent; border-bottom-color:transparent; }
 }
+
+#city-flights .city-flight-row[data-flight-state="stale"] .city-flight-latest { color:#b7b7b7; }
+.airport-flight-status-item.airport-flight-state-stale strong { color:#666; }
+.mdui-theme-dark .airport-flight-status-item.airport-flight-state-stale strong { color:#b7b7b7; }

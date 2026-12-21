@@ -58,10 +58,11 @@
         if(row.departure&&(!raw||/^(?:--|Scheduled|On time)$/i.test(raw)))text='';
         if(row.departure&&(!raw||raw==='--')&&scheduled<now){
             text=simple?'状态未更新':'狀態未更新';
-            state='warn';
+            state='stale';
         }
+        const awaitingDeparture=!!row.departure&&/^Gate Closed$/i.test(raw)&&scheduled<now;
         const diverted=diversion.test(raw);
         const pendingDelay=/^Delayed\b/i.test(raw);
-        return {text,state,delayed,timing,useSchedule,pendingDelay,diverted};
+        return {text,state,delayed,timing,useSchedule,pendingDelay,diverted,awaitingDeparture};
     };
 })();

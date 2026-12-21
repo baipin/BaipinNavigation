@@ -33,3 +33,12 @@ const changed=normalize([{date:'2026-12-20',list:[
     {time:'09:20',status:'Dep 09:35',statusCode:'Redirected'}
 ]}],'departure',now);
 assert.deepEqual(changed.map(r=>r.status),['--','Redirected','Diverted to PEN','Redirected Dep 09:35']);
+
+const recent={};
+const active=normalize([{date:'2026-12-20',list:[
+    {time:'16:55',flight:[{no:'SQ 899'},{no:'SHARED'}],status:'Dep 16:55'},
+    {time:'12:00',flight:[{no:'OLD'}],status:'Dep 12:01'},
+    {time:'16:50',flight:[{no:'NEXT'}],status:'Gate Closed'}
+]}],'departure',now,recent);
+assert.deepEqual(active.map(row=>row.no),['NEXT']);
+assert.deepEqual(recent,{[Date.parse('2026-12-20T16:55:00+08:00')+'|SQ 899']:'Dep 16:55'});
