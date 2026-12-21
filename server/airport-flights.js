@@ -5,7 +5,7 @@ export function flightDates(now=Date.now()){
     const today=`${parts.year}-${parts.month}-${parts.day}`;
     return Number(parts.hour)>=20?[today,new Date(Date.parse(today+'T12:00:00+08:00')+86400000).toISOString().slice(0,10)]:[today];
 }
-export const normalize=(days,direction,now=Date.now(),recentDepartures)=>days.flatMap(day=>(day.list||[]).map(row=>({...row,date:day.date}))).map(row=>{
+export const normalize=(days,direction,now=Date.now())=>days.flatMap(day=>(day.list||[]).map(row=>({...row,date:day.date}))).map(row=>{
     const raw=String(row.status||'').trim();
     const diversion=/^(?:Redirected|Diverted)\b/i;
     const code=String(row.statusCode||'').trim();
@@ -30,13 +30,7 @@ export const normalize=(days,direction,now=Date.now(),recentDepartures)=>days.fl
     const inDay=dates.includes(row.date)||(row.effectiveAt>=start&&row.effectiveAt<start+dates.length*86400000);
     if(!Number.isFinite(row.effectiveAt)||!inDay)return false;
     if(direction==='arrival')return row.effectiveAt>=now-2*60*60000;
-    if(/^Dep(?:arted)?\b/i.test(row.status)){
-        // An open dialog can outlive its list row. Share only the final status.
-        if(recentDepartures&&row.effectiveAt>=now-2*60*60000){
-            recentDepartures[row.scheduledAt+'|'+row.no.split(' / ')[0]]=row.status;
-        }
-        return false;
-    }
+    if(/^Dep(?:arted)?\b/i.test(row.status))return false;
     // Pending or delayed departures remain useful even after their scheduled
     // time; only completed departures are discarded based on actual status.
     return true;
@@ -58,8 +52,7 @@ export default async function airportFlights(req,res){
         results.forEach((result,i)=>{if(result.status==='fulfilled')(i%2?departures:arrivals).push(...result.value);});
         const updates=[...arrivals,...departures].map(day=>day.lastUpdatedTime).filter(Boolean).sort();
         const unique=rows=>[...new Map(rows.map(row=>[[row.date,row.time,row.no,row.place].join('|'),row])).values()];
-        const recentDepartures={};
-        cache={schema:7,date,dates,includesTomorrow:dates.length>1,tomorrowAvailable:dates.length>1&&results.slice(2).every(r=>r.status==='fulfilled'),updatedAt:updates[0]||null,source:base,fetchedAt:now,arrivals:unique(normalize(arrivals,'arrival',now)),departures:unique(normalize(departures,'departure',now,recentDepartures)),recentDepartures};
+        cache={schema:7,date,dates,includesTomorrow:dates.length>1,tomorrowAvailable:dates.length>1&&results.slice(2).every(r=>r.status==='fulfilled'),updatedAt:updates[0]||null,source:base,fetchedAt:now,arrivals:unique(normalize(arrivals,'arrival',now)),departures:unique(normalize(departures,'departure',now))};
         return res.status(200).json(cache);
     }catch{return res.status(502).json({error:'香港国际机场航班资料暂时不可用'});}
 }

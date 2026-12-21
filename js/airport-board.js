@@ -4,11 +4,8 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
     let updateCityFlights,busy=false,cached=null,flightDetails=new Map(),flightDetailSequence=0,autoScrollReady=false;
     const flightDialog=document.createElement('mdui-dialog');flightDialog.id='airport-flight-detail-dialog';flightDialog.setAttribute('close-on-overlay-click','');flightDialog.setAttribute('close-on-esc','');flightDialog.innerHTML='<div class="airport-flight-detail-head" slot="headline"><span data-flight-detail-title>航班详情</span><mdui-button-icon icon="close" data-flight-detail-close aria-label="关闭"></mdui-button-icon></div><div class="airport-flight-detail-content" data-flight-detail-content></div>';document.body.append(flightDialog);
     const local=(sc,tc)=>cityCurrentLanguage()==='sc'?sc:tc;
-    let activeDetail=null;
-    function showFlightDetail(id,row=flightDetails.get(id)){
-        if(!row)return;
-        activeDetail={id,row};
-        const sc=cityCurrentLanguage()==='sc';
+    function showFlightDetail(id){
+        const row=flightDetails.get(id);if(!row)return;const sc=cityCurrentLanguage()==='sc';
         flightDialog.querySelector('[data-flight-detail-title]').textContent=local('航班詳情','航班詳情');
         flightDialog.querySelector('[data-flight-detail-close]').setAttribute('aria-label',local('關閉','關閉'));
         const content=flightDialog.querySelector('[data-flight-detail-content]');content.replaceChildren();
@@ -46,8 +43,6 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
                 :(row.departure?local('预计起飞时间','預計起飛時間'):local('预计抵达时间','預計抵達時間'));
             if(useSchedule){
                 addTime(label,row.time,'is-scheduled',null,local('按计划','按計劃'));
-            }else if(statusInfo.awaitingDeparture){
-                addTime(label,local('待确认','待確認'),'is-pending',null,local('已关闸，等待离港记录','已關閘，等待離港紀錄'));
             }else{
                 const missing=actual?'--':row.departure&&!pendingDelay?'未公布':'待定';
                 addTime(label,time||missing,(actual?'is-actual':'is-estimated')+(delayed?' is-delayed':''),date);
@@ -197,10 +192,36 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
                 if(toggle.checked)lists.forEach(list=>list.scrollTop=0);
             });
             window.addEventListener('resize',cancelFlightPaging);
-            document.addEventListener('visibilitychange',cancelFlightPaging);
-            setInterval(()=>{
-                if(toggle.checked&&!document.hidden)lists.forEach(turnFlightPage);
-            },7000);
+            const board=document.getElementById('city-flights');
+            let timer=null,resumeFrame=0;
+            const suspend=()=>{
+                clearInterval(timer);
+                timer=null;
+                cancelAnimationFrame(resumeFrame);
+                resumeFrame=0;
+                cancelFlightPaging();
+                board.classList.add('flight-board-paused');
+                // Commit the paused CSS state before the browser freezes the tab.
+                void board.offsetWidth;
+            };
+            const resume=()=>{
+                if(document.hidden||timer!==null||resumeFrame)return;
+                resumeFrame=requestAnimationFrame(()=>{
+                    resumeFrame=0;
+                    if(document.hidden)return;
+                    measureFlightRows(cityFlightVisibleRows);
+                    board.classList.remove('flight-board-paused');
+                    timer=setInterval(()=>{
+                        if(toggle.checked&&!document.hidden)lists.forEach(turnFlightPage);
+                    },7000);
+                });
+            };
+            window.addEventListener('blur',suspend);
+            window.addEventListener('focus',resume);
+            window.addEventListener('pagehide',suspend);
+            window.addEventListener('pageshow',resume);
+            document.addEventListener('visibilitychange',()=>document.hidden?suspend():resume());
+            if(document.hidden)suspend();else resume();
         };
         let cityFlightMeasureFrame=0;
         const cityFlightVisibleRows=new Set();
@@ -211,7 +232,7 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
         const measureFlightRows=rows=>{
             const reads=[];
             for(const row of rows){
-                if(!row.isConnected)continue;
+                if(!row.isConnected||!row.offsetWidth)continue;
                 for(const cell of row.querySelectorAll('.city-flight-codes.is-marquee,.city-flight-scroll')){
                     const group=cell.querySelector('.city-flight-code-group');if(!group)continue;
                     reads.push({cell,width:group.offsetWidth,available:cell.clientWidth});
@@ -396,13 +417,6 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
                 patchFlights(arrivalsList,arrivals,heading(false),'<div class="city-card-caption">暫無抵達航班</div>',renderFlight,languageKey,details);
                 patchFlights(departuresList,departures.map(row=>({...row,departure:true})),heading(true),'<div class="city-card-caption">暫無出發航班</div>',renderFlight,languageKey,details);
                 flightDetails=details;
-                if(flightDialog.open&&activeDetail){
-                    const {id,row}=activeDetail;
-                    const current=details.get(id);
-                    const finalStatus=row.departure&&data.recentDepartures?.[row.scheduledAt+'|'+row.no.split(' / ')[0]];
-                    if(current)showFlightDetail(id,current);
-                    else if(finalStatus&&row.status!==finalStatus)showFlightDetail(id,{...row,status:finalStatus});
-                }
                 requestAnimationFrame(cityMeasureFlightMarquees);
                 const stamp=new Date(data.updatedAt||data.fetchedAt).toLocaleString(sc?'zh-CN':'zh-HK',{timeZone:'Asia/Hong_Kong',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
                 document.getElementById('city-flight-note').textContent = (sc?'香港国际机场 · 来源更新 ':'香港國際機場 · 來源更新 ')+stamp+(data.includesTomorrow?(data.tomorrowAvailable?(sc?' · 含翌日航班':' · 含翌日航班'):(sc?' · 翌日资料暂不可用':' · 翌日資料暫不可用')):'');

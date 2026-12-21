@@ -82,9 +82,4 @@ for(const [status,tc,sc] of [
     }
 }
 assert.equal(window.naviFlightReport({...departure,status:'--'},false,now+30*60000).text,'狀態未更新');
-
-const afterSchedule=now+30*60000;
-assert.equal(window.naviFlightReport({...departure,status:'--'},false,afterSchedule).state,'stale');
-assert.equal(window.naviFlightReport({...departure,status:'Gate Closed'},false,afterSchedule).awaitingDeparture,true);
-assert.equal(window.naviFlightReport({...departure,status:'Gate Closed'},false,now).awaitingDeparture,false);
-assert.equal(window.naviFlightReport({...departure,status:'Dep 10:20'},false,afterSchedule).timing.actual,true);
+assert.equal(window.naviFlightReport({...departure,status:'--'},false,now+30*60000).state,'stale');
