@@ -39,11 +39,7 @@
         const delayed=!!time&&Date.parse((date||row.date)+'T'+time+':00+08:00')>scheduled;
         const atGate=!row.departure&&/^At gate\b/i.test(raw);
         let {text,state}=window.naviFlightStatus(raw,simple);
-        if(atGate){
-            const stand=String(row.gate||row.stand||'').trim();
-            text=time+(simple?'已抵达停机位':'已抵達停機位')+stand;
-            if(date&&date!==row.date)text+=' ('+date+')';
-        }else if(!row.departure&&!timing.cancelled&&(delayed||/^Delayed\b/i.test(raw))){
+        if(!atGate&&!row.departure&&!timing.cancelled&&(delayed||/^Delayed\b/i.test(raw))){
             // Touchdown alone does not mean the aircraft has reached its stand.
             if(!/^Delayed\b/i.test(raw))text=(simple?'延误':'延誤')+' · '+text;
             state='danger';
@@ -53,6 +49,6 @@
         const useSchedule=!!row.departure&&routine&&!!row.time&&scheduled>=now;
         if(row.departure&&(!raw||/^(?:--|Scheduled|On time)$/i.test(raw)))text='';
         const pendingDelay=/^Delayed\b/i.test(raw);
-        return {text,state,atGate,delayed,timing,useSchedule,pendingDelay};
+        return {text,state,delayed,timing,useSchedule,pendingDelay};
     };
 })();

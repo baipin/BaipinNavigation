@@ -370,10 +370,10 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
                     const shared=codes.slice(1);
                     const codeGroup=shared.map(code=>`<b>${cityEsc(code)}</b>`).join('');
                     const location=String(row.place||'--').split(/\s*\/\s*/).map(code=>cityAirportPlace(code,sc)).join(' / ');
-                    const {text:status,state,atGate}=window.naviFlightReport(row,sc);
+                    const {text:status,state}=window.naviFlightReport(row,sc);
                     const gate=departure
                         ?(row.gate?(sc?'登机闸口 ':'登機閘口 ')+row.gate:(sc?'登机闸口待定':'登機閘口待定'))
-                        :(!atGate&&row.gate?(sc?'停机位 ':'停機位 ')+row.gate:'');
+                        :(row.gate?(sc?'停机位 ':'停機位 ')+row.gate:'');
                     const hall=!departure&&row.hall?(sc?'接机大堂 ':'接機大堂 ')+row.hall:'';
                     const belt=!departure&&row.baggage?(sc?'行李转盘 ':'行李轉盤 ')+row.baggage:'';
                     const latest=[status,row.terminal,gate,hall,belt].filter(Boolean).join('  ');

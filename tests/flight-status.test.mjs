@@ -36,7 +36,7 @@ for(const [status,text,state] of [
     ['Est at 10:00','預計 10:00','info'],
     ['Est at 09:59','預計 09:59','info'],
     ['Landed 10:02','延誤 · 已著陸 10:02','danger'],
-    ['At gate 10:08','10:08已抵達停機位N30','good'],
+    ['At gate 10:08','已抵達停機位 10:08','good'],
     ['Delayed','延誤','danger'],
     ['Cancelled','已取消','danger']
 ]){
@@ -44,7 +44,7 @@ for(const [status,text,state] of [
     assert.equal(report.text,text);
     assert.equal(report.state,state);
 }
-assert.equal(window.naviFlightReport({...arrival,status:'At gate 10:08'},true).text,'10:08已抵达停机位N30');
+assert.equal(window.naviFlightReport({...arrival,status:'At gate 10:08'},true).text,'已抵达停机位 10:08');
 assert.equal(window.naviFlightReport({...arrival,status:'Est at 00:01 (22/12/2026)'}).state,'danger');
 assert.equal(window.naviFlightReport({...arrival,departure:true,status:'Est at 10:01'}).state,'info');
 
