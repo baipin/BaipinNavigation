@@ -6,6 +6,11 @@ export function flightDates(now=Date.now()){
     return Number(parts.hour)>=20?[today,new Date(Date.parse(today+'T12:00:00+08:00')+86400000).toISOString().slice(0,10)]:[today];
 }
 export const normalize=(days,direction,now=Date.now())=>days.flatMap(day=>(day.list||[]).map(row=>({...row,date:day.date}))).map(row=>{
+    const raw=String(row.status||'').trim();
+    const diversion=/^(?:Redirected|Diverted)\b/i;
+    const code=String(row.statusCode||'').trim();
+    const status=diversion.test(code)&&!diversion.test(raw)
+        ?[code,raw==='--'?'':raw].filter(Boolean).join(' '):raw||'--';
     const scheduled=Date.parse(`${row.date}T${row.time}:00+08:00`);
     const statusTime=String(row.status||'').match(/(\d{2}):(\d{2})(?:\s*\((\d{2})\/(\d{2})\/(\d{4})\))?/);
     const statusDate=statusTime?.[5]?`${statusTime[5]}-${statusTime[4]}-${statusTime[3]}`:row.date;
@@ -15,7 +20,7 @@ export const normalize=(days,direction,now=Date.now())=>days.flatMap(day=>(day.l
     no:(row.flight||[]).map(item=>item.no).join(' / ')||'--',
     type:(row.flight||[]).map(item=>item.airline).join(' / '),
     place:((direction==='arrival'?row.origin:row.destination)||[]).join(' / ')||'--',
-    time:row.time||'--',status:row.status||'--',
+    time:row.time||'--',status,
     baggage:direction==='arrival'?String(row.baggage??'').trim():'',
     gate:direction==='departure'?(row.gate||''):(row.stand||''),terminal:row.terminal||'',hall:row.hall||'',date:row.date,scheduledAt:scheduled,effectiveAt:effective
 };}).filter(row=>{

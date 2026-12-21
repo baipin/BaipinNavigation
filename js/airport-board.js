@@ -37,7 +37,7 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
             timing.append(card);
         };
         addTime(row.departure?local('计划起飞时间','計劃起飛時間'):local('计划到达时间','計劃到達時間'),row.time||'--','is-scheduled');
-        if(!cancelled){
+        if(!cancelled&&!statusInfo.diverted){
             const label=actual
                 ?(row.departure?local('实际起飞时间','實際起飛時間'):local('实际抵达时间','實際抵達時間'))
                 :(row.departure?local('预计起飞时间','預計起飛時間'):local('预计抵达时间','預計抵達時間'));
@@ -265,7 +265,9 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
                 const previous=records.get(id);
                 const detailId=previous?.detailId||String(++flightDetailSequence);
                 details.set(detailId,item);
-                const signature=languageKey+JSON.stringify(item);
+                // An empty departure status changes meaning once the scheduled time passes.
+                const overdue=item.departure&&item.status==='--'&&item.scheduledAt<Date.now();
+                const signature=languageKey+JSON.stringify(item)+(overdue?'overdue':'');
                 if(previous?.signature===signature){next.set(id,previous);continue;}
                 template.innerHTML=render(item,detailId);
                 const fresh=template.content.firstElementChild;

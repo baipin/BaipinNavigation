@@ -25,3 +25,11 @@ const belts=normalize([{date:'2026-12-20',list:[
 assert.deepEqual(belts.map(row=>row.baggage),['14','']);
 assert.equal(belts[0].gate,'N30');
 assert.equal(belts[0].hall,'B');
+
+const changed=normalize([{date:'2026-12-20',list:[
+    {time:'08:45',status:'',statusCode:null},
+    {time:'09:00',status:'',statusCode:'Redirected'},
+    {time:'09:10',status:'Diverted to PEN',statusCode:'DIVERTED'},
+    {time:'09:20',status:'Dep 09:35',statusCode:'Redirected'}
+]}],'departure',now);
+assert.deepEqual(changed.map(r=>r.status),['--','Redirected','Diverted to PEN','Redirected Dep 09:35']);

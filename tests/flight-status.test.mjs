@@ -67,3 +67,18 @@ for(const status of ['','--','Scheduled','On time']){
 }
 assert.equal(window.naviFlightReport({...departure,status:'Boarding'},false,now).text,'正在登機');
 assert.equal(window.naviFlightReport({...departure,departure:false,status:'--'},false,now).useSchedule,false);
+
+for(const [status,tc,sc] of [
+    ['Redirected','已改航','已改航'],
+    ['Diverted to PEN','已轉降 PEN','已转降 PEN'],
+    ['REDIRECTED TO SIN','已改航 SIN','已改航 SIN']
+]){
+    for(const simple of [true,false]){
+        const report=window.naviFlightReport({...departure,status},simple,now);
+        assert.equal(report.text,simple?sc:tc);
+        assert.equal(report.diverted,true);
+        assert.equal(report.state,'danger');
+        assert.equal(report.useSchedule,false);
+    }
+}
+assert.equal(window.naviFlightReport({...departure,status:'--'},false,now+30*60000).text,'狀態未更新');

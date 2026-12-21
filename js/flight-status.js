@@ -2,6 +2,7 @@
     const clean=value=>String(value||'').replace(/&(?:nbsp|#160|#x0*a0);?/gi,' ').replace(/\s+/g,' ').trim();
     // HKIA uses "Est at" for both directions. Only completed events
     // provide actual times, even when the schedule has already passed.
+    const diversion=/^(Redirected|Diverted)\b(?:\s+to\b)?/i;
     window.naviFlightTiming=(value,departure)=>{
         const raw=clean(value);
         const completed=departure?/^Dep(?:arted)?\b/i:/^(?:At gate|Landed|Arr(?:ived)?)\b/i;
@@ -13,6 +14,13 @@
     };
     window.naviFlightStatus=(value,simple=false)=>{
         const raw=clean(value);
+        const change=raw.match(diversion);
+        if(change){
+            const redirected=change[1].toLowerCase()==='redirected';
+            const label=redirected?'已改航':(simple?'已转降':'已轉降');
+            const detail=raw.slice(change[0].length).trim();
+            return {text:detail?label+' '+detail:label,state:'danger'};
+        }
         const rules=[
             [/^Final Call\b/i,'最後召集','最后召集','urgent'],
             [/^Boarding Soon\b/i,'即將登機','即将登机','info'],
@@ -48,7 +56,12 @@
         const routine=/^(?:--|Scheduled|On time|Boarding(?: Soon)?|Final Call|Gate (?:Closed|Changed?))?$/i.test(raw);
         const useSchedule=!!row.departure&&routine&&!!row.time&&scheduled>=now;
         if(row.departure&&(!raw||/^(?:--|Scheduled|On time)$/i.test(raw)))text='';
+        if(row.departure&&(!raw||raw==='--')&&scheduled<now){
+            text=simple?'状态未更新':'狀態未更新';
+            state='warn';
+        }
+        const diverted=diversion.test(raw);
         const pendingDelay=/^Delayed\b/i.test(raw);
-        return {text,state,delayed,timing,useSchedule,pendingDelay};
+        return {text,state,delayed,timing,useSchedule,pendingDelay,diverted};
     };
 })();
