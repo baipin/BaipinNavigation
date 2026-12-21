@@ -428,13 +428,17 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
                 const sc=cityCurrentLanguage()==='sc';
                 const heading=departure=>`<div class="city-flight-row city-flight-table-head"><span>${sc?'计划':'計劃'}</span><span>航班</span><span>${departure?'目的地':sc?'出发地':'出發地'}</span><span>${sc?'最新状态':'最新狀態'}</span></div>`;
                 const scrollText=(text,cls='')=>`<span class="city-flight-scroll ${cls}" title="${cityEsc(text)}"><span class="city-flight-code-track"><span class="city-flight-code-group">${cityEsc(text)}</span><span class="city-flight-code-group" aria-hidden="true">${cityEsc(text)}</span></span></span>`;
+                const tomorrow=new Date(Date.parse(data.date+'T00:00:00Z')+86400000).toISOString().slice(0,10);
                 const renderFlight = (row,detailId) => {
                     const departure=row.departure;
                     const codes=String(row.no||'--').split(/\s*\/\s*/);
                     const shared=codes.slice(1);
                     const codeGroup=shared.map(code=>`<b>${cityEsc(code)}</b>`).join('');
                     const location=String(row.place||'--').split(/\s*\/\s*/).map(code=>cityAirportPlace(code,sc)).join(' / ');
-                    const {text:status,state}=window.naviFlightReport(row,sc);
+                    const {text,state,timing}=window.naviFlightReport(row,sc);
+                    const status=timing.date===tomorrow&&row.date===data.date
+                        ?text.replace(/\s*\(\d{2}\/\d{2}\/\d{4}\)/,'').replace(timing.time,timing.time+'（翌日）')
+                        :text;
                     const gate=departure
                         ?(row.gate?(sc?'登机闸口 ':'登機閘口 ')+row.gate:(sc?'登机闸口待定':'登機閘口待定'))
                         :(row.gate?(sc?'停机位 ':'停機位 ')+row.gate:'');
@@ -443,7 +447,7 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
                     const latest=[status,row.terminal,gate,hall,belt].filter(Boolean).join('  ');
                     const primary=`<span class="city-flight-codes" title="${cityEsc(codes[0])}"><b>${cityEsc(codes[0])}</b></span>`;
                     const codeshare=shared.length?`<span class="city-flight-codes city-flight-codeshare ${shared.length>1?'is-marquee':''}" aria-label="${cityEsc(shared.join(' / '))}" title="${cityEsc(shared.join(' / '))}"><span class="city-flight-code-track"><span class="city-flight-code-group">${codeGroup}</span>${shared.length>1?`<span class="city-flight-code-group" aria-hidden="true">${codeGroup}</span>`:''}</span></span>`:'';
-                    return `<div tabindex="0" role="button" data-flight-detail="${detailId}" data-flight-time="${Number(row.effectiveAt)||0}" class="city-flight-row ${shared.length?'has-codeshare':''}" data-flight-state="${state}"><strong title="${sc?'计划时间':'計劃時間'}">${Number(row.effectiveAt)>=Date.parse(data.date+'T00:00:00+08:00')+86400000?`<small class="city-flight-day">翌日</small>`:''}${cityEsc(row.time||'--')}</strong>${primary}${scrollText(location,'city-flight-place')}<span class="city-flight-latest">${scrollText(latest)}</span>${codeshare}</div>`;
+                    return `<div tabindex="0" role="button" data-flight-detail="${detailId}" data-flight-time="${Number(row.effectiveAt)||0}" class="city-flight-row ${shared.length?'has-codeshare':''}" data-flight-state="${state}"><strong title="${sc?'计划时间':'計劃時間'}">${row.date===tomorrow?`<small class="city-flight-day">翌日</small>`:''}${cityEsc(row.time||'--')}</strong>${primary}${scrollText(location,'city-flight-place')}<span class="city-flight-latest">${scrollText(latest)}</span>${codeshare}</div>`;
                 };
                 // A data response may arrive mid-turn. Finish that turn before
                 // touching either list so the preview always lands on its target.
