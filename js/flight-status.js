@@ -31,7 +31,7 @@
         return {text:raw||(simple?'按计划':'按計劃'),state:'normal'};
     };
 
-    window.naviFlightReport=(row,simple=false)=>{
+    window.naviFlightReport=(row,simple=false,now=Date.now())=>{
         const raw=clean(row.status);
         const timing=window.naviFlightTiming(raw,row.departure);
         const {time,date}=timing;
@@ -48,6 +48,11 @@
             if(!/^Delayed\b/i.test(raw))text=(simple?'延误':'延誤')+' · '+text;
             state='danger';
         }
-        return {text,state,atGate,delayed,timing};
+        // Keep the airport's estimate separate from a schedule-based fallback.
+        const routine=/^(?:--|Scheduled|On time|Boarding(?: Soon)?|Final Call|Gate (?:Closed|Changed?))?$/i.test(raw);
+        const useSchedule=!!row.departure&&routine&&!!row.time&&scheduled>=now;
+        if(useSchedule&&(!raw||/^(?:--|Scheduled|On time)$/i.test(raw)))text=simple?'按计划':'按計劃';
+        const pendingDelay=/^Delayed\b/i.test(raw);
+        return {text,state,atGate,delayed,timing,useSchedule,pendingDelay};
     };
 })();

@@ -18,15 +18,19 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
         const path=document.createElement('div');path.className='airport-flight-route-path';const icon=document.createElement('span');icon.className='material-icons';icon.textContent='flight';path.append(icon);
         const routeMeta=document.createElement('small');routeMeta.textContent=(row.no||'--')+'  ·  '+(row.date||'--');route.append(from,path,to,routeMeta);content.append(route);
         const statusInfo=window.naviFlightReport(row,sc);
-        const {delayed,timing:{actual,cancelled,time,date}}=statusInfo;
+        const {timing:{actual,cancelled,time,date},useSchedule,pendingDelay}=statusInfo;
+        const delayed=!row.departure&&statusInfo.delayed;
         route.classList.toggle('is-delayed',delayed);path.classList.toggle('is-delayed',delayed);routeMeta.classList.toggle('is-delayed',delayed);route.classList.add('airport-flight-state-'+statusInfo.state);
         const timing=document.createElement('section');timing.className='airport-flight-detail-timing';
-        const addTime=(label,value,kind,day)=>{
+        const addTime=(label,value,kind,day,note)=>{
             const card=document.createElement('div');
             card.className='airport-flight-time-card '+kind;
             const name=document.createElement('span');name.textContent=label;
             const clock=document.createElement('strong');clock.textContent=value;
             card.append(name,clock);
+            if(note){
+                const hint=document.createElement('span');hint.textContent=note;card.append(hint);
+            }
             if(day&&day!==row.date){
                 const stamp=document.createElement('span');stamp.textContent=day;card.append(stamp);
             }
@@ -37,7 +41,12 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
             const label=actual
                 ?(row.departure?local('实际起飞时间','實際起飛時間'):local('实际抵达时间','實際抵達時間'))
                 :(row.departure?local('预计起飞时间','預計起飛時間'):local('预计抵达时间','預計抵達時間'));
-            addTime(label,time||(actual?'--':'待定'),(actual?'is-actual':'is-estimated')+(delayed?' is-delayed':''),date);
+            if(useSchedule){
+                addTime(label,row.time,'is-scheduled',null,local('按计划','按計劃'));
+            }else{
+                const missing=actual?'--':row.departure&&!pendingDelay?'未公布':'待定';
+                addTime(label,time||missing,(actual?'is-actual':'is-estimated')+(delayed?' is-delayed':''),date);
+            }
         }
         content.append(timing);
         const details=[local('最新状态','最新狀態'),local('客运大楼','客運大樓'),row.departure?local('登机闸口','登機閘口'):local('停机位','停機位'),local('航空公司','航空公司')];
