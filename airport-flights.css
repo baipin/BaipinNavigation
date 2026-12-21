@@ -172,3 +172,24 @@
 #city-flights .city-flight-row[data-flight-state="stale"] .city-flight-latest { color:#b7b7b7; }
 .airport-flight-status-item.airport-flight-state-stale strong { color:#666; }
 .mdui-theme-dark .airport-flight-status-item.airport-flight-state-stale strong { color:#b7b7b7; }
+
+.airport-flight-links {
+    grid-column:1/-1;
+    display:flex;
+    justify-content:center;
+    gap:16px;
+    padding:12px 0 2px;
+    border-top:1px solid rgba(128,128,128,.24);
+}
+.airport-flight-links a {
+    display:grid;
+    place-items:center;
+    width:44px;
+    height:44px;
+    border-radius:50%;
+    background:#fff;
+    box-shadow:0 1px 4px #0002,inset 0 0 0 1px #0001;
+}
+.airport-flight-links a:first-child { background:#103d72; }
+.airport-flight-links a:hover,.airport-flight-links a:focus-visible { outline:2px solid #3caa99; outline-offset:2px; }
+.airport-flight-links a:active { transform:scale(.96); }

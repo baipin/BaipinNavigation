@@ -67,6 +67,29 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
             values.push(row.baggage||'待定',row.hall||'待定');
         }
         content.append(...details.map((name,i)=>{const item=document.createElement('div');item.className='airport-flight-detail-item'+(i===0?' airport-flight-status-item airport-flight-state-'+statusInfo.state:'');const key=document.createElement('span');key.textContent=name;const value=document.createElement('strong');value.textContent=values[i]||'--';item.append(key,value);return item;}));
+        // HKIA lists the operating flight before its codeshares. FlightAware
+        // uses the ICAO airline code and omits leading zeroes from the number.
+        const primary=codes[0].replace(/\s+/g,'').toUpperCase();
+        const number=primary.match(/^[A-Z0-9]{2}(\d{1,4}[A-Z]?)$/);
+        if(number){
+            const airline=String(row.type||'').split('/')[0].trim().toUpperCase();
+            const ident=/^[A-Z]{3}$/.test(airline)?airline+number[1].replace(/^0+(?=\d)/,''):primary;
+            const links=document.createElement('div');
+            links.className='airport-flight-links';
+            const addLink=(url,label,src)=>{
+                const link=document.createElement('a');
+                link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+                link.title=label;link.setAttribute('aria-label',label);
+                const image=document.createElement('img');
+                image.src=src;image.alt='';image.width=24;image.height=24;
+                link.append(image);links.append(link);
+            };
+            addLink('https://www.flightaware.com/live/flight/'+ident,
+                local('在 FlightAware 追踪 ','在 FlightAware 追蹤 ')+primary,'/img/flight-tracker.svg');
+            addLink('https://www.google.com/search?q='+encodeURIComponent(primary),
+                local('在 Google 搜索 ','在 Google 搜尋 ')+primary,'/img/login-google.svg');
+            content.append(links);
+        }
         flightDialog.open=true;
     }
     flightDialog.addEventListener('click',event=>{if(event.target.closest('[data-flight-detail-close]'))flightDialog.open=false;});
