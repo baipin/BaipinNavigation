@@ -51,7 +51,7 @@
         // Keep the airport's estimate separate from a schedule-based fallback.
         const routine=/^(?:--|Scheduled|On time|Boarding(?: Soon)?|Final Call|Gate (?:Closed|Changed?))?$/i.test(raw);
         const useSchedule=!!row.departure&&routine&&!!row.time&&scheduled>=now;
-        if(useSchedule&&(!raw||/^(?:--|Scheduled|On time)$/i.test(raw)))text=simple?'按计划':'按計劃';
+        if(row.departure&&(!raw||/^(?:--|Scheduled|On time)$/i.test(raw)))text='';
         const pendingDelay=/^Delayed\b/i.test(raw);
         return {text,state,atGate,delayed,timing,useSchedule,pendingDelay};
     };

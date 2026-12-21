@@ -61,5 +61,9 @@ for(const status of ['Est at 10:45','Delayed','Cancelled','Dep 10:25','Unknown']
 assert.equal(window.naviFlightReport({...departure,status:'--'},false,now+30*60000).useSchedule,false);
 assert.equal(window.naviFlightReport({...departure,status:'Delayed'},false,now).pendingDelay,true);
 assert.equal(window.naviFlightReport({...departure,status:'Est at 10:45'},false,now).timing.time,'10:45');
-assert.equal(window.naviFlightReport({...departure,status:'--'},true,now).text,'按计划');
+for(const status of ['','--','Scheduled','On time']){
+    assert.equal(window.naviFlightReport({...departure,status},true,now).text,'');
+    assert.equal(window.naviFlightReport({...departure,status},false,now).text,'');
+}
+assert.equal(window.naviFlightReport({...departure,status:'Boarding'},false,now).text,'正在登機');
 assert.equal(window.naviFlightReport({...departure,departure:false,status:'--'},false,now).useSchedule,false);
