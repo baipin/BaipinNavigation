@@ -12,3 +12,20 @@ for(const [raw,tc,sc,state] of [
     ['Gate Closed','閘口已關閉','闸口已关闭','warn']
 ]){assert.equal(window.naviFlightStatus(raw).text,tc);assert.equal(window.naviFlightStatus(raw,true).text,sc);assert.equal(window.naviFlightStatus(raw).state,state);}
 console.log('PASS: flight status translations, NBSP handling and final call emphasis.');
+
+for(const [status,departure,actual,time,date=''] of [
+    ['Est at 11:09',false,false,'11:09'],
+    ['Est at 13:00',true,false,'13:00'],
+    ['Est&nbsp;at 00:05 (01/01/2027)',true,false,'00:05','2027-01-01'],
+    ['Landed 09:41',false,true,'09:41'],
+    ['At gate 04:09 (21/12/2026)',false,true,'04:09','2026-12-21'],
+    ['Arrived 11:45',false,true,'11:45'],
+    ['Dep 00:25',true,true,'00:25'],
+    ['Boarding 10:00',true,false,''],
+    ['Delayed',true,false,''],
+    ['',true,false,'']
+]){
+    const result=window.naviFlightTiming(status,departure);
+    assert.deepEqual([result.actual,result.time,result.date],[actual,time,date],status);
+}
+assert.equal(window.naviFlightTiming('Cancelled',false).cancelled,true);

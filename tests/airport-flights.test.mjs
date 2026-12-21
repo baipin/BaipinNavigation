@@ -17,3 +17,11 @@ assert.deepEqual(normalize(days,'arrival',now).map(row=>row.no),['NEAR','DELAYED
 assert.equal(normalize([{date:'2026-12-20',list:[{time:'16:00',status:'At gate 16:05',flight:[{no:'RECENT'}]}]}],'arrival',now)[0].no,'RECENT');
 assert.equal(normalize([{date:'2026-12-20',list:[{time:'15:00',status:'Boarding',flight:[{no:'BOARDING'}]}]}],'departure',now)[0].no,'BOARDING');
 console.log('PASS: arrivals retain two-hour history, departures exclude completed flights and retain pending flights without count limits.');
+
+const belts=normalize([{date:'2026-12-20',list:[
+    {time:'16:00',status:'Est at 16:30',baggage:' 14 ',stand:'N30',hall:'B'},
+    {time:'17:00',status:'',baggage:null}
+]}],'arrival',now);
+assert.deepEqual(belts.map(row=>row.baggage),['14','']);
+assert.equal(belts[0].gate,'N30');
+assert.equal(belts[0].hall,'B');

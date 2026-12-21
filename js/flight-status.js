@@ -1,5 +1,16 @@
 (() => {
     const clean=value=>String(value||'').replace(/&(?:nbsp|#160|#x0*a0);?/gi,' ').replace(/\s+/g,' ').trim();
+    // HKIA uses "Est at" for both directions. Only completed events
+    // provide actual times, even when the schedule has already passed.
+    window.naviFlightTiming=(value,departure)=>{
+        const raw=clean(value);
+        const completed=departure?/^Dep(?:arted)?\b/i:/^(?:At gate|Landed|Arr(?:ived)?)\b/i;
+        const actual=completed.test(raw);
+        const cancelled=/^Cancell?ed\b/i.test(raw);
+        const prefix=actual?completed:/^(?:Est(?:imated)?(?: at)?|Delayed(?: until)?)\b/i;
+        const match=prefix.test(raw)&&raw.replace(prefix,'').match(/^\s*([01]\d:[0-5]\d|2[0-3]:[0-5]\d)(?:\s*\((\d{2})\/(\d{2})\/(\d{4})\))?/);
+        return {actual,cancelled,time:match?.[1]||'',date:match?.[4]?`${match[4]}-${match[3]}-${match[2]}`:''};
+    };
     window.naviFlightStatus=(value,simple=false)=>{
         const raw=clean(value);
         const rules=[
@@ -10,6 +21,7 @@
             [/^Gate Change(?:d)?\b/i,'登機閘口更改','登机闸口更改','warn'],
             [/^Cancell?ed\b/i,'已取消','已取消','danger'],
             [/^Delayed\b/i,'延誤','延误','warn'],
+            [/^Arr(?:ived)?\b/i,'已抵達','已抵达','good'],
             [/^Landed\b/i,'已著陸','已着陆','good'],
             [/^At gate\b/i,'已抵達停機位','已抵达停机位','good'],
             [/^Dep(?:arted)?\b/i,'已離港','已离港','good'],

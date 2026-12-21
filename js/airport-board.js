@@ -17,21 +17,37 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
         const from=point(origin,airportName(origin),'is-origin'),to=point(destination,airportName(destination),'is-destination');
         const path=document.createElement('div');path.className='airport-flight-route-path';const icon=document.createElement('span');icon.className='material-icons';icon.textContent='flight';path.append(icon);
         const routeMeta=document.createElement('small');routeMeta.textContent=(row.no||'--')+'  ·  '+(row.date||'--');route.append(from,path,to,routeMeta);content.append(route);
-        const status=String(row.status||'').trim(),parsed=status.match(/(\d{2}:\d{2})(?:\s*\((\d{2}\/\d{2}\/\d{4})\))?/),statusInfo=window.naviFlightStatus(status,sc),flightStatus=statusInfo.text;
-        const clockMinutes=value=>{const match=String(value||'').match(/(\d{2}):(\d{2})/);return match?Number(match[1])*60+Number(match[2]):null;};
-        const dateMinutes=(date,time)=>{const minutes=clockMinutes(time);if(minutes===null)return null;const match=String(date||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return match?Date.UTC(Number(match[1]),Number(match[2])-1,Number(match[3]),0,minutes):minutes;};
-        const reportedDate=parsed?.[2]?parsed[2].split('/').reverse().join('-'):row.date;
-        let scheduledMinutes=dateMinutes(row.date,row.time),reportedMinutes=dateMinutes(reportedDate,parsed?.[1]);
-        if(scheduledMinutes!==null&&reportedMinutes!==null&&reportedMinutes<scheduledMinutes&&typeof scheduledMinutes==='number'&&scheduledMinutes<2000)reportedMinutes+=24*60;
-        const delayed=scheduledMinutes!==null&&reportedMinutes!==null&&reportedMinutes>scheduledMinutes;
+        const statusInfo=window.naviFlightStatus(row.status,sc);
+        const {actual,cancelled,time,date}=window.naviFlightTiming(row.status,row.departure);
+        const reportedDate=date||row.date;
+        const delayed=!!time&&Date.parse(reportedDate+'T'+time+':00+08:00')>row.scheduledAt;
         route.classList.toggle('is-delayed',delayed);path.classList.toggle('is-delayed',delayed);routeMeta.classList.toggle('is-delayed',delayed);route.classList.add('airport-flight-state-'+statusInfo.state);
-        const actual=/\b(?:Arr|At|Dep)\b|已抵達|已到達|已起飛|已登機|抵達|到達|起飛/i.test(status);
         const timing=document.createElement('section');timing.className='airport-flight-detail-timing';
-        const scheduled=document.createElement('div');scheduled.className='airport-flight-time-card';const scheduledLabel=document.createElement('span');scheduledLabel.textContent=local(row.departure?'預計起飛時間':'預計抵達時間',row.departure?'預計起飛時間':'預計抵達時間');const scheduledValue=document.createElement('strong');scheduledValue.textContent=row.time||'--';scheduled.append(scheduledLabel,scheduledValue);timing.append(scheduled);
-        if(parsed){const secondary=document.createElement('div');secondary.className='airport-flight-time-card '+(actual?'is-actual':'is-estimated')+(delayed?' is-delayed':'');const secondaryLabel=document.createElement('span');secondaryLabel.textContent=actual?local(row.departure?'實際起飛時間':'實際抵達時間',row.departure?'實際起飛時間':'實際抵達時間'):local(row.departure?'預計起飛時間':'預計抵達時間',row.departure?'預計起飛時間':'預計抵達時間');const secondaryValue=document.createElement('strong');secondaryValue.textContent=parsed[1];secondary.append(secondaryLabel,secondaryValue);timing.append(secondary);}
+        const addTime=(label,value,kind,day)=>{
+            const card=document.createElement('div');
+            card.className='airport-flight-time-card '+kind;
+            const name=document.createElement('span');name.textContent=label;
+            const clock=document.createElement('strong');clock.textContent=value;
+            card.append(name,clock);
+            if(day&&day!==row.date){
+                const stamp=document.createElement('span');stamp.textContent=day;card.append(stamp);
+            }
+            timing.append(card);
+        };
+        addTime(row.departure?local('计划起飞时间','計劃起飛時間'):local('计划到达时间','計劃到達時間'),row.time||'--','is-scheduled');
+        if(!cancelled){
+            const label=actual
+                ?(row.departure?local('实际起飞时间','實際起飛時間'):local('实际抵达时间','實際抵達時間'))
+                :(row.departure?local('预计起飞时间','預計起飛時間'):local('预计抵达时间','預計抵達時間'));
+            addTime(label,time||(actual?'--':'待定'),(actual?'is-actual':'is-estimated')+(delayed?' is-delayed':''),date);
+        }
         content.append(timing);
-        const details=sc?['最新状态','客运大楼','登机闸口／停机位','航空公司']:['最新狀態','客運大樓','登機閘口／停機位','航空公司'];
-        const values=[flightStatus,row.terminal,row.gate||row.stand||row.hall||local('待定','待定'),row.type];
+        const details=[local('最新状态','最新狀態'),local('客运大楼','客運大樓'),row.departure?local('登机闸口','登機閘口'):local('停机位','停機位'),local('航空公司','航空公司')];
+        const values=[statusInfo.text,row.terminal,row.gate||row.stand||'待定',row.type];
+        if(!row.departure){
+            details.push(local('行李转盘','行李轉盤'),local('接机大堂','接機大堂'));
+            values.push(row.baggage||'待定',row.hall||'待定');
+        }
         content.append(...details.map((name,i)=>{const item=document.createElement('div');item.className='airport-flight-detail-item'+(i===0?' airport-flight-status-item airport-flight-state-'+statusInfo.state:'');const key=document.createElement('span');key.textContent=name;const value=document.createElement('strong');value.textContent=values[i]||'--';item.append(key,value);return item;}));
         flightDialog.open=true;
     }
@@ -315,7 +331,7 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
                 const arrivals = data.arrivals || [];
                 const departures = data.departures || [];
                 const sc=cityCurrentLanguage()==='sc';
-                const heading=departure=>`<div class="city-flight-row city-flight-table-head"><span>原定</span><span>航班</span><span>${departure?'目的地':sc?'出发地':'出發地'}</span><span>${sc?'最新状态':'最新狀態'}</span></div>`;
+                const heading=departure=>`<div class="city-flight-row city-flight-table-head"><span>${sc?'计划':'計劃'}</span><span>航班</span><span>${departure?'目的地':sc?'出发地':'出發地'}</span><span>${sc?'最新状态':'最新狀態'}</span></div>`;
                 const scrollText=(text,cls='')=>`<span class="city-flight-scroll ${cls}" title="${cityEsc(text)}"><span class="city-flight-code-track"><span class="city-flight-code-group">${cityEsc(text)}</span><span class="city-flight-code-group" aria-hidden="true">${cityEsc(text)}</span></span></span>`;
                 const renderFlight = (row,detailId) => {
                     const departure=row.departure;
@@ -324,10 +340,10 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
                     const codeGroup=shared.map(code=>`<b>${cityEsc(code)}</b>`).join('');
                     const location=String(row.place||'--').split(/\s*\/\s*/).map(code=>cityAirportPlace(code,sc)).join(' / ');
                     const {text:status,state}=window.naviFlightStatus(row.status,sc);
-                    const latest=[status,row.terminal, row.gate?(departure?(sc?'登机闸口 ':'登機閘口 '):(sc?'停机位 ':'停機位 '))+row.gate:departure?(sc?'登机闸口待定':'登機閘口待定'):row.hall?(sc?'接机大堂 ':'接機大堂 ')+row.hall:''].filter(Boolean).join('  ');
+                    const latest=[status,row.terminal, row.gate?(departure?(sc?'登机闸口 ':'登機閘口 '):(sc?'停机位 ':'停機位 '))+row.gate:departure?(sc?'登机闸口待定':'登機閘口待定'):row.hall?(sc?'接机大堂 ':'接機大堂 ')+row.hall:'',!departure&&row.baggage?(sc?'行李转盘 ':'行李轉盤 ')+row.baggage:''].filter(Boolean).join('  ');
                     const primary=`<span class="city-flight-codes" title="${cityEsc(codes[0])}"><b>${cityEsc(codes[0])}</b></span>`;
                     const codeshare=shared.length?`<span class="city-flight-codes city-flight-codeshare ${shared.length>1?'is-marquee':''}" aria-label="${cityEsc(shared.join(' / '))}" title="${cityEsc(shared.join(' / '))}"><span class="city-flight-code-track"><span class="city-flight-code-group">${codeGroup}</span>${shared.length>1?`<span class="city-flight-code-group" aria-hidden="true">${codeGroup}</span>`:''}</span></span>`:'';
-                    return `<div tabindex="0" role="button" data-flight-detail="${detailId}" data-flight-time="${Number(row.effectiveAt)||0}" class="city-flight-row ${shared.length?'has-codeshare':''}" data-flight-state="${state}"><strong title="${sc?'原定时间':'原定時間'}">${Number(row.effectiveAt)>=Date.parse(data.date+'T00:00:00+08:00')+86400000?`<small class="city-flight-day">翌日</small>`:''}${cityEsc(row.time||'--')}</strong>${primary}${scrollText(location,'city-flight-place')}<span class="city-flight-latest">${scrollText(latest)}</span>${codeshare}</div>`;
+                    return `<div tabindex="0" role="button" data-flight-detail="${detailId}" data-flight-time="${Number(row.effectiveAt)||0}" class="city-flight-row ${shared.length?'has-codeshare':''}" data-flight-state="${state}"><strong title="${sc?'计划时间':'計劃時間'}">${Number(row.effectiveAt)>=Date.parse(data.date+'T00:00:00+08:00')+86400000?`<small class="city-flight-day">翌日</small>`:''}${cityEsc(row.time||'--')}</strong>${primary}${scrollText(location,'city-flight-place')}<span class="city-flight-latest">${scrollText(latest)}</span>${codeshare}</div>`;
                 };
                 // A data response may arrive mid-turn. Finish that turn before
                 // touching either list so the preview always lands on its target.

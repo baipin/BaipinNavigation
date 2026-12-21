@@ -16,6 +16,7 @@ export const normalize=(days,direction,now=Date.now())=>days.flatMap(day=>(day.l
     type:(row.flight||[]).map(item=>item.airline).join(' / '),
     place:((direction==='arrival'?row.origin:row.destination)||[]).join(' / ')||'--',
     time:row.time||'--',status:row.status||'--',
+    baggage:direction==='arrival'?String(row.baggage??'').trim():'',
     gate:direction==='departure'?(row.gate||''):(row.stand||''),terminal:row.terminal||'',hall:row.hall||'',date:row.date,scheduledAt:scheduled,effectiveAt:effective
 };}).filter(row=>{
     const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Hong_Kong',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(now));
