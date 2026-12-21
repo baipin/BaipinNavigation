@@ -32,10 +32,12 @@ assert.equal(window.naviFlightTiming('Cancelled',false).cancelled,true);
 
 const arrival={date:'2026-12-21',time:'10:00',gate:'N30'};
 for(const [status,text,state] of [
-    ['Est at 10:01','延誤 預計 10:01','danger'],
+    ['Est at 10:14','預計 10:14','info'],
+    ['Est at 10:15','延誤 預計 10:15','danger'],
     ['Est at 10:00','預計 10:00','info'],
     ['Est at 09:59','預計 09:59','info'],
-    ['Landed 10:02','延誤 已著陸 10:02','danger'],
+    ['Landed 10:14','已著陸 10:14','good'],
+    ['Landed 10:15','延誤 已著陸 10:15','danger'],
     ['At gate 10:08','已抵達停機位 10:08','good'],
     ['Delayed','延誤','danger'],
     ['Cancelled','已取消','danger']
@@ -83,3 +85,10 @@ for(const [status,tc,sc] of [
 }
 assert.equal(window.naviFlightReport({...departure,status:'--'},false,now+30*60000).text,'狀態未更新');
 assert.equal(window.naviFlightReport({...departure,status:'--'},false,now+30*60000).state,'stale');
+
+for(const [minute,delayed] of [['04',false],['05',true]]){
+    for(const event of ['Est at','Landed','At gate']){
+        const report=window.naviFlightReport({...arrival,time:'23:50',status:event+' 00:'+minute+' (22/12/2026)'});
+        assert.equal(report.delayed,delayed);
+    }
+}

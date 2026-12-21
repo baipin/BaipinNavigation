@@ -16,7 +16,18 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
         const point=(code,label,align)=>{const box=document.createElement('div');box.className='airport-flight-route-point '+align;const airport=document.createElement('strong');airport.textContent=code;const place=document.createElement('span');place.textContent=label;box.append(airport,place);return box;};
         const from=point(origin,airportName(origin),'is-origin'),to=point(destination,airportName(destination),'is-destination');
         const path=document.createElement('div');path.className='airport-flight-route-path';const icon=document.createElement('span');icon.className='material-icons';icon.textContent='flight';path.append(icon);
-        const routeMeta=document.createElement('small');routeMeta.textContent=(row.no||'--')+'  ·  '+(row.date||'--');route.append(from,path,to,routeMeta);content.append(route);
+        const routeMeta=document.createElement('small');
+        // Allow line breaks between codeshares, keeping each airline and number together.
+        const codes=String(row.no||'--').split(/\s*\/\s*/);
+        codes.forEach((code,index)=>{
+            const part=document.createElement('span');
+            part.textContent=code+(index<codes.length-1?' /':'');
+            routeMeta.append(part);
+        });
+        const flightDate=document.createElement('span');
+        flightDate.textContent='· '+(row.date||'--');
+        routeMeta.append(flightDate);
+        route.append(from,path,to,routeMeta);content.append(route);
         const statusInfo=window.naviFlightReport(row,sc);
         const {timing:{actual,cancelled,time,date},useSchedule,pendingDelay}=statusInfo;
         const delayed=!row.departure&&statusInfo.delayed;

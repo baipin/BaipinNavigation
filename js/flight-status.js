@@ -44,7 +44,8 @@
         const timing=window.naviFlightTiming(raw,row.departure);
         const {time,date}=timing;
         const scheduled=row.scheduledAt??Date.parse(row.date+'T'+row.time+':00+08:00');
-        const delayed=!!time&&Date.parse((date||row.date)+'T'+time+':00+08:00')>scheduled;
+        const reported=time?Date.parse((date||row.date)+'T'+time+':00+08:00'):NaN;
+        const delayed=reported-scheduled>=15*60*1000;
         const atGate=!row.departure&&/^At gate\b/i.test(raw);
         let {text,state}=window.naviFlightStatus(raw,simple);
         if(!atGate&&!row.departure&&!timing.cancelled&&(delayed||/^Delayed\b/i.test(raw))){
