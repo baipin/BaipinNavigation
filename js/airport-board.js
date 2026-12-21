@@ -202,7 +202,7 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
                 if(!row.isConnected)continue;
                 for(const cell of row.querySelectorAll('.city-flight-codes.is-marquee,.city-flight-scroll')){
                     const group=cell.querySelector('.city-flight-code-group');if(!group)continue;
-                    reads.push({cell,width:group.getBoundingClientRect().width,available:cell.clientWidth});
+                    reads.push({cell,width:group.offsetWidth,available:cell.clientWidth});
                 }
             }
             for(const {cell,width,available} of reads){
@@ -287,10 +287,34 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
                 row.remove();
             }
             list.querySelector('.city-card-caption')?.remove();
+            // insertBefore restarts CSS animations on reparented rows in WebKit.
+            // Batch playback reads before the moves and restore only moved tracks.
+            const playback=new Map();
+            if(!list.moveBefore){
+                for(const row of visible){
+                    for(const track of row.querySelectorAll('.is-marquee .city-flight-code-track')){
+                        const time=track.getAnimations?.()[0]?.currentTime;
+                        if(time!=null)playback.set(track,time);
+                    }
+                }
+            }
             let cursor=list.firstElementChild.nextElementSibling;
+            const moved=[];
             for(const {row} of next.values()){
-                if(row!==cursor)list.insertBefore(row,cursor);
-                else cursor=cursor.nextElementSibling;
+                if(row===cursor){cursor=cursor.nextElementSibling;continue;}
+                if(row.parentNode===list&&list.moveBefore)list.moveBefore(row,cursor);
+                else{
+                    if(before.has(row))moved.push(row);
+                    list.insertBefore(row,cursor);
+                }
+            }
+            for(const row of moved){
+                for(const track of row.querySelectorAll('.is-marquee .city-flight-code-track')){
+                    const time=playback.get(track);
+                    if(time==null)continue;
+                    const animation=track.getAnimations()[0];
+                    if(animation)animation.currentTime=time;
+                }
             }
             for(const [id,{row}] of next)if(!records.has(id))cityFlightRowObserver.observe(row);
             flightLists.set(list,next);
@@ -340,7 +364,12 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
                     const codeGroup=shared.map(code=>`<b>${cityEsc(code)}</b>`).join('');
                     const location=String(row.place||'--').split(/\s*\/\s*/).map(code=>cityAirportPlace(code,sc)).join(' / ');
                     const {text:status,state}=window.naviFlightStatus(row.status,sc);
-                    const latest=[status,row.terminal, row.gate?(departure?(sc?'登机闸口 ':'登機閘口 '):(sc?'停机位 ':'停機位 '))+row.gate:departure?(sc?'登机闸口待定':'登機閘口待定'):row.hall?(sc?'接机大堂 ':'接機大堂 ')+row.hall:'',!departure&&row.baggage?(sc?'行李转盘 ':'行李轉盤 ')+row.baggage:''].filter(Boolean).join('  ');
+                    const gate=departure
+                        ?(row.gate?(sc?'登机闸口 ':'登機閘口 ')+row.gate:(sc?'登机闸口待定':'登機閘口待定'))
+                        :(row.gate?(sc?'停机位 ':'停機位 ')+row.gate:'');
+                    const hall=!departure&&row.hall?(sc?'接机大堂 ':'接機大堂 ')+row.hall:'';
+                    const belt=!departure&&row.baggage?(sc?'行李转盘 ':'行李轉盤 ')+row.baggage:'';
+                    const latest=[status,row.terminal,gate,hall,belt].filter(Boolean).join('  ');
                     const primary=`<span class="city-flight-codes" title="${cityEsc(codes[0])}"><b>${cityEsc(codes[0])}</b></span>`;
                     const codeshare=shared.length?`<span class="city-flight-codes city-flight-codeshare ${shared.length>1?'is-marquee':''}" aria-label="${cityEsc(shared.join(' / '))}" title="${cityEsc(shared.join(' / '))}"><span class="city-flight-code-track"><span class="city-flight-code-group">${codeGroup}</span>${shared.length>1?`<span class="city-flight-code-group" aria-hidden="true">${codeGroup}</span>`:''}</span></span>`:'';
                     return `<div tabindex="0" role="button" data-flight-detail="${detailId}" data-flight-time="${Number(row.effectiveAt)||0}" class="city-flight-row ${shared.length?'has-codeshare':''}" data-flight-state="${state}"><strong title="${sc?'计划时间':'計劃時間'}">${Number(row.effectiveAt)>=Date.parse(data.date+'T00:00:00+08:00')+86400000?`<small class="city-flight-day">翌日</small>`:''}${cityEsc(row.time||'--')}</strong>${primary}${scrollText(location,'city-flight-place')}<span class="city-flight-latest">${scrollText(latest)}</span>${codeshare}</div>`;
