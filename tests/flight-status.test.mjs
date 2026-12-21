@@ -32,10 +32,10 @@ assert.equal(window.naviFlightTiming('Cancelled',false).cancelled,true);
 
 const arrival={date:'2026-12-21',time:'10:00',gate:'N30'};
 for(const [status,text,state] of [
-    ['Est at 10:01','延誤 · 預計 10:01','danger'],
+    ['Est at 10:01','延誤 預計 10:01','danger'],
     ['Est at 10:00','預計 10:00','info'],
     ['Est at 09:59','預計 09:59','info'],
-    ['Landed 10:02','延誤 · 已著陸 10:02','danger'],
+    ['Landed 10:02','延誤 已著陸 10:02','danger'],
     ['At gate 10:08','已抵達停機位 10:08','good'],
     ['Delayed','延誤','danger'],
     ['Cancelled','已取消','danger']

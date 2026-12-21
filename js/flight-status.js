@@ -41,7 +41,7 @@
         let {text,state}=window.naviFlightStatus(raw,simple);
         if(!atGate&&!row.departure&&!timing.cancelled&&(delayed||/^Delayed\b/i.test(raw))){
             // Touchdown alone does not mean the aircraft has reached its stand.
-            if(!/^Delayed\b/i.test(raw))text=(simple?'延误':'延誤')+' · '+text;
+            if(!/^Delayed\b/i.test(raw))text=(simple?'延误':'延誤')+' '+text;
             state='danger';
         }
         // Keep the airport's estimate separate from a schedule-based fallback.
