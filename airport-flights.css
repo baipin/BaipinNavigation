@@ -16,7 +16,6 @@
         .city-flight-row > strong { white-space:nowrap; }
         .city-flight-place { min-width:0; }
         .city-flight-scroll { display:block; min-width:0; overflow:hidden; white-space:nowrap; }
-        .city-flight-scroll.is-marquee .city-flight-code-track { animation:flight-codes-marquee var(--flight-code-duration,12s) linear infinite; }
         .city-flight-scroll:not(.is-marquee) .city-flight-code-group[aria-hidden] { display:none; }
         .city-flight-latest { display:flex; align-items:center; gap:6px; min-width:0; font-size:.65rem; }
         .city-flight-latest-label { flex:none; opacity:.65; }
@@ -28,10 +27,13 @@
         .city-flight-row > .city-flight-codes > b { white-space:nowrap; font-size:inherit; }
         .city-flight-code-group { display:flex; flex:none; align-items:center; gap:18px; padding-right:18px; }
         .city-flight-row .city-flight-codes b { display:block; flex:none; white-space:nowrap; overflow:visible; text-overflow:clip; }
-        .city-flight-codes.is-marquee .city-flight-code-track { animation:flight-codes-marquee var(--flight-code-duration,12s) linear infinite; }
-        @keyframes flight-codes-marquee { to { transform:translateX(-50%); } }
-        .city-flight-row .city-flight-code-track { animation-play-state:paused!important; }
-        .city-flight-row:is(.flight-row-visible,.flight-turning-in) .city-flight-code-track { animation-play-state:running!important; }
+        /* Offscreen tracks must release their animations, not keep paused layers. */
+        @media (prefers-reduced-motion:no-preference) {
+            .city-flight-row:is(.flight-row-visible,.flight-turning-in) .is-marquee .city-flight-code-track {
+                animation:flight-codes-marquee var(--flight-code-duration,12s) linear infinite;
+            }
+        }
+        @keyframes flight-codes-marquee { from { transform:translate3d(0,0,0); } to { transform:translate3d(-50%,0,0); } }
         #city-flights.flight-board-paused .city-flight-code-track { animation-play-state:paused!important; }
         .city-flight-row .city-flight-status { grid-column:2 / -1; max-width:none; white-space:normal; overflow:visible; text-overflow:clip; text-align:left; overflow-wrap:anywhere; font-size:.7rem; }
         .city-flight-table-head { position:sticky; top:0; z-index:1; min-height:26px; background:#e2eeeb; font-size:.63rem; font-weight:600; }

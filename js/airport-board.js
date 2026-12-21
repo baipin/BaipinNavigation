@@ -359,7 +359,9 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
             // insertBefore restarts CSS animations on reparented rows in WebKit.
             // Batch playback reads before the moves and restore only moved tracks.
             const playback=new Map();
-            if(!list.moveBefore){
+            const previousOrder=records.keys();
+            const orderChanged=records.size!==next.size||[...next.keys()].some(id=>previousOrder.next().value!==id);
+            if(orderChanged&&!list.moveBefore){
                 for(const row of visible){
                     for(const track of row.querySelectorAll('.is-marquee .city-flight-code-track')){
                         const time=track.getAnimations?.()[0]?.currentTime;
@@ -369,7 +371,7 @@ window.naviInstallAirportBoard = function({language,escapeHtml}){
             }
             let cursor=list.firstElementChild.nextElementSibling;
             const moved=[];
-            for(const {row} of next.values()){
+            if(orderChanged)for(const {row} of next.values()){
                 if(row===cursor){cursor=cursor.nextElementSibling;continue;}
                 if(row.parentNode===list&&list.moveBefore)list.moveBefore(row,cursor);
                 else{
