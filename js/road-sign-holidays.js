@@ -1,6 +1,7 @@
 export function holidayGreeting(name){
     if(!name||/星期日|Sunday/i.test(name))return null;
     const greetings=[
+        [/平安夜|Christmas Eve/i,'HAPPY CHRISTMAS EVE','平安夜快樂'],
         [/聖誕|圣诞|Christmas/i,'MERRY CHRISTMAS','聖誕快樂'],
         [/農曆|农历|Lunar New Year/i,'HAPPY LUNAR NEW YEAR','新春快樂　恭喜發財'],
         [/一月一日|元旦|New Year/i,'HAPPY NEW YEAR','新年快樂'],
@@ -20,7 +21,9 @@ export function holidayGreeting(name){
 export function holidayMessages(root=document,now=new Date()){
     const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Hong_Kong',month:'2-digit',day:'2-digit'}).formatToParts(now);
     const date=parts.find(p=>p.type==='month').value+'/'+parts.find(p=>p.type==='day').value;
-    const messages=[];
+    // Christmas Eve is not a public holiday. Keep both greetings available offline.
+    const fixed={'12/24':'平安夜','12/25':'聖誕節'}[date];
+    const messages=fixed?[holidayGreeting(fixed)]:[];
     for(const row of root.querySelectorAll('#city-holidays .city-mini-row')){
         if(row.querySelector('.city-chip')?.textContent.trim()!==date)continue;
         const greeting=holidayGreeting(row.querySelector('strong')?.textContent.trim());
